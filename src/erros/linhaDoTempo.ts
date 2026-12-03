@@ -203,7 +203,7 @@ export const montarLinhaDoTempo = (): Linha => {
     c.erro("sfx/fahhh.wav");
     c.aval(-2.7, "−2.7");
     c.titulo("ERROU FEIO!", "#FF3B30");
-    c.pausa(1.25);
+    c.pausa(1.7);
     c.seta("g6", "e5", "#22C55E", 3.4);
     c.titulo("CAVALO TOMA E5!", "#22C55E");
     c.fala("c3", 0.3);
@@ -238,7 +238,7 @@ export const montarLinhaDoTempo = (): Linha => {
     c.erro("sfx/fahhh.wav");
     c.aval(-6.1, "−6.1");
     c.titulo("PERDEU TUDO!", "#FF3B30");
-    c.pausa(1.25);
+    c.pausa(1.7);
     // 55...Rxf2 56.Kxf2 Bd5 57.Bxd5 Kxd5 58.Ke3 Ke5 enquanto fala
     for (let i = 0; i < 7; i++) c.lance(0.1 + i * 0.36, 0.28);
     c.titulo("FINAL DE PEÕES PERDIDO", "#FFB800", 0.1);
@@ -277,7 +277,7 @@ export const montarLinhaDoTempo = (): Linha => {
     c.aval("brancasMate", "1-0");
     c.faixa("XEQUE-MATE", "mate", 3.6);
     c.titulo("MATE EM 1", "#FF3B30");
-    c.pausa(1.6);
+    c.pausa(1.9);
     c.fala("k5", 0.7);
   });
 
