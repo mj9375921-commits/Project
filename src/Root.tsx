@@ -17,8 +17,8 @@ export const RemotionRoot: React.FC = () => {
         defaultProps={{ faixas: "tudo" as const }}
       />
       <Still id="FotoPerfilRei" component={FotoPerfil} width={1080} height={1080} defaultProps={{ variante: "rei" as const }} />
-      <Still id="FotoPerfilInterrogacao" component={FotoPerfil} width={1080} height={1080} defaultProps={{ variante: "interrogacao" as const }} />
-      <Still id="FotoPerfilTexto" component={FotoPerfil} width={1080} height={1080} defaultProps={{ variante: "texto" as const }} />
+      <Still id="FotoPerfilCavalo" component={FotoPerfil} width={1080} height={1080} defaultProps={{ variante: "cavalo" as const }} />
+      <Still id="FotoPerfilTabuleiro" component={FotoPerfil} width={1080} height={1080} defaultProps={{ variante: "tabuleiro" as const }} />
       <Composition
         id="CenaTeste"
         component={CenaTeste}

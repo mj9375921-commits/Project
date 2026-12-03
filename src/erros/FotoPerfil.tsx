@@ -1,113 +1,79 @@
 import React from "react";
 import { AbsoluteFill, Img, staticFile } from "remotion";
-import { CORES, FONTE_TITULO } from "./estilo";
+import { CORES } from "./estilo";
 
-// Foto de perfil do canal (1080x1080). Tudo importante fica dentro do
-// círculo central, porque as redes cortam a foto em círculo.
-export type PropsFoto = { variante: "rei" | "interrogacao" | "texto" };
+// Foto de perfil do canal (1080x1080): só uma peça de xadrez, tudo reto e
+// centralizado (as redes cortam a foto em círculo).
+export type PropsFoto = { variante: "rei" | "cavalo" | "tabuleiro" };
 
-const Fundo: React.FC = () => (
-  <AbsoluteFill
-    style={{ background: `radial-gradient(circle at 50% 45%, ${CORES.fundoBrilho} 0%, ${CORES.fundo} 72%)` }}
+const Peca: React.FC<{ arquivo: string; tamanho: number; sombra?: string }> = ({ arquivo, tamanho, sombra }) => (
+  <Img
+    src={staticFile(`pecas/${arquivo}.svg`)}
+    style={{ width: tamanho, height: tamanho, filter: sombra ?? "drop-shadow(0 24px 30px rgba(0,0,0,0.45))" }}
   />
-);
-
-const Badge: React.FC<{ tamanho: number; style?: React.CSSProperties }> = ({ tamanho, style }) => (
-  <div
-    style={{
-      position: "absolute",
-      width: tamanho,
-      height: tamanho,
-      borderRadius: "50%",
-      backgroundColor: CORES.vermelho,
-      border: `${tamanho * 0.07}px solid #fff`,
-      color: "#fff",
-      fontFamily: FONTE_TITULO,
-      fontSize: tamanho * 0.56,
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      rotate: "-10deg",
-      boxShadow: "0 18px 50px rgba(0,0,0,0.55)",
-      ...style,
-    }}
-  >
-    ??
-  </div>
 );
 
 export const FotoPerfil: React.FC<PropsFoto> = ({ variante }) => {
   if (variante === "rei")
     return (
-      <AbsoluteFill>
-        <Fundo />
-        {/* casa do tabuleiro atrás do rei */}
+      <AbsoluteFill
+        style={{
+          alignItems: "center",
+          justifyContent: "center",
+          background: `radial-gradient(circle at 50% 40%, #D0784A 0%, ${CORES.casaEscura} 45%, #6E3520 100%)`,
+        }}
+      >
+        <Peca arquivo="wk" tamanho={760} />
+      </AbsoluteFill>
+    );
+
+  if (variante === "cavalo")
+    return (
+      <AbsoluteFill
+        style={{
+          alignItems: "center",
+          justifyContent: "center",
+          background: `radial-gradient(circle at 50% 42%, ${CORES.fundoBrilho} 0%, ${CORES.fundo} 70%)`,
+        }}
+      >
         <div
+          style={{
+            width: 740,
+            height: 740,
+            borderRadius: "50%",
+            border: `18px solid ${CORES.ambar}`,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Peca arquivo="wn" tamanho={600} />
+        </div>
+      </AbsoluteFill>
+    );
+
+  // Tabuleiro 4x4 de fundo com o rei no centro
+  const casas = [];
+  for (let l = 0; l < 4; l++)
+    for (let c = 0; c < 4; c++)
+      casas.push(
+        <div
+          key={`${l}${c}`}
           style={{
             position: "absolute",
-            left: 240,
-            top: 240,
-            width: 600,
-            height: 600,
-            borderRadius: 60,
-            background: `linear-gradient(135deg, ${CORES.casaClara} 0 50%, ${CORES.casaEscura} 50% 100%)`,
-            rotate: "-8deg",
-            boxShadow: "0 30px 80px rgba(0,0,0,0.6)",
+            left: c * 270,
+            top: l * 270,
+            width: 270,
+            height: 270,
+            backgroundColor: (l + c) % 2 === 0 ? CORES.casaClara : CORES.casaEscura,
           }}
-        />
-        <Img
-          src={staticFile("pecas/bk.svg")}
-          style={{ position: "absolute", left: 215, top: 250, width: 620, height: 620, rotate: "-14deg", filter: "drop-shadow(0 20px 30px rgba(0,0,0,0.5))" }}
-        />
-        <Badge tamanho={270} style={{ left: 650, top: 175 }} />
-      </AbsoluteFill>
-    );
-
-  if (variante === "interrogacao")
-    return (
-      <AbsoluteFill style={{ alignItems: "center", justifyContent: "center" }}>
-        <AbsoluteFill style={{ backgroundColor: CORES.vermelho }} />
-        <div
-          style={{
-            fontFamily: FONTE_TITULO,
-            fontSize: 640,
-            lineHeight: 1,
-            color: "#fff",
-            rotate: "-8deg",
-            textShadow: `22px 22px 0 ${CORES.fundo}`,
-            marginTop: -40,
-          }}
-        >
-          ??
-        </div>
-        <Img
-          src={staticFile("pecas/wk.svg")}
-          style={{ position: "absolute", left: 640, top: 600, width: 260, height: 260, rotate: "30deg", filter: "drop-shadow(0 12px 18px rgba(0,0,0,0.5))" }}
-        />
-      </AbsoluteFill>
-    );
-
+        />,
+      );
   return (
     <AbsoluteFill style={{ alignItems: "center", justifyContent: "center" }}>
-      <Fundo />
-      <div style={{ textAlign: "center", rotate: "-4deg", marginTop: 110 }}>
-        <div style={{ fontFamily: FONTE_TITULO, fontSize: 250, lineHeight: 0.95, color: "#fff" }}>ERROS</div>
-        <div
-          style={{
-            display: "inline-block",
-            fontFamily: FONTE_TITULO,
-            fontSize: 118,
-            lineHeight: 1.1,
-            color: "#fff",
-            backgroundColor: CORES.vermelho,
-            padding: "0 26px 8px",
-            marginTop: 10,
-          }}
-        >
-          1 EM 1 MILHÃO
-        </div>
-      </div>
-      <Badge tamanho={200} style={{ left: 440, top: 170 }} />
+      {casas}
+      <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 50%, transparent 30%, rgba(13,9,8,0.55) 75%)" }} />
+      <Peca arquivo="bk" tamanho={720} sombra="drop-shadow(0 0 14px rgba(255,255,255,0.9)) drop-shadow(0 30px 40px rgba(0,0,0,0.5))" />
     </AbsoluteFill>
   );
 };
