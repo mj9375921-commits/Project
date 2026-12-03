@@ -52,3 +52,25 @@ Found an issue with Remotion? [File an issue here](https://github.com/remotion-d
 ## License
 
 Note that for some entities a company license is needed. [Read the terms here](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md).
+
+## Vídeo "Erros 1 em 1 milhão" (xadrez)
+
+Composição `ErrosXadrez` (1080x1920, ~61 s). Arquivos principais:
+
+- `src/roteiro.json` — falas da narração (`fala` = legenda, `tts` = como a voz pronuncia).
+- `src/erros/partidas.ts` — as 3 partidas reais, lance a lance.
+- `src/erros/linhaDoTempo.ts` — ordem das cenas, lances, carimbos "??", sons e títulos.
+- `public/sfx/` — efeitos. Para usar os sons originais de meme, troque `fahhh.wav` e `aiaiai.wav` por arquivos com o mesmo nome.
+
+Refazer a narração (Kokoro TTS, voz `pm_alex`):
+
+```console
+python3 scripts/gerar_voz.py <pasta com kokoro-v1.0.onnx e voices-v1.0.bin>
+python3 scripts/gerar_sfx.py   # efeitos e música de fundo
+```
+
+Renderizar:
+
+```console
+npx remotion render ErrosXadrez out/erros_1_em_1_milhao.mp4
+```

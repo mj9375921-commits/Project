@@ -1,0 +1,22 @@
+[
+  {"id": "h1", "fala": "Campeões mundiais errando igual a gente."},
+  {"id": "h2", "fala": "E o último… é mate em um.", "tts": "E o último... é mate em um."},
+  {"id": "c1", "fala": "Número três. Mundial de 2014.", "tts": "Número três. Mundial de dois mil e catorze."},
+  {"id": "c2", "fala": "Magnus Carlsen, o melhor do mundo, coloca o rei em d2…", "tts": "Magnus Carlsen, o melhor do mundo, coloca o rei em dê dois..."},
+  {"id": "c3", "fala": "Era só o Anand tomar o peão de e5 com o cavalo.", "tts": "Era só o Ânand tomar o peão de é cinco com o cavalo."},
+  {"id": "c4", "fala": "E o Anand…", "tts": "E o Ânand..."},
+  {"id": "c5", "fala": "…não viu!", "tts": "não viu!"},
+  {"id": "c6", "fala": "Os dois erraram no mesmo lance."},
+  {"id": "d1", "fala": "Número dois. Mundial de 2024. Última partida.", "tts": "Número dois. Mundial de dois mil e vinte e quatro. Última partida."},
+  {"id": "d2", "fala": "Posição de empate. Era só o Ding segurar.", "tts": "Posição de empate. Era só o Dín segurar."},
+  {"id": "d3", "fala": "Aí ele coloca a torre em f2…", "tts": "Aí ele coloca a torre em éfe dois..."},
+  {"id": "d4", "fala": "Troca tudo… e o final de peões tá perdido.", "tts": "Troca tudo... e o final de peões tá perdido."},
+  {"id": "d5", "fala": "Gukesh vira campeão mundial com 18 anos.", "tts": "Gúkech vira campeão mundial com dezoito anos."},
+  {"id": "k1", "fala": "E o número um."},
+  {"id": "k2", "fala": "Kramnik, campeão mundial, contra o computador Deep Fritz.", "tts": "Crâmnik, campeão mundial, contra o computador Díp Fritz."},
+  {"id": "k3", "fala": "Posição empatada. Ele joga a dama em e3…", "tts": "Posição empatada. Ele joga a dama em é três..."},
+  {"id": "k4", "fala": "…e esquece de um detalhe.", "tts": "e esquece de um detalhe."},
+  {"id": "k5", "fala": "Mate em um. Contra uma máquina."},
+  {"id": "o1", "fala": "Qual desses doeu mais? Comenta aí."},
+  {"id": "o2", "fala": "E manda pro amigo que entrega a dama toda partida."}
+]
