@@ -4,7 +4,7 @@ import { CORES } from "./estilo";
 
 // Foto de perfil do canal (1080x1080): só uma peça de xadrez, tudo reto e
 // centralizado (as redes cortam a foto em círculo).
-export type PropsFoto = { variante: "rei" | "cavalo" | "tabuleiro" };
+export type PropsFoto = { variante: "dama" | "rei" | "cavalo" | "tabuleiro" };
 
 const Peca: React.FC<{ arquivo: string; tamanho: number; sombra?: string }> = ({ arquivo, tamanho, sombra }) => (
   <Img
@@ -14,6 +14,33 @@ const Peca: React.FC<{ arquivo: string; tamanho: number; sombra?: string }> = ({
 );
 
 export const FotoPerfil: React.FC<PropsFoto> = ({ variante }) => {
+  // "Entregou a Dama": a dama branca no anel âmbar
+  if (variante === "dama")
+    return (
+      <AbsoluteFill
+        style={{
+          alignItems: "center",
+          justifyContent: "center",
+          background: `radial-gradient(circle at 50% 40%, #D0784A 0%, ${CORES.casaEscura} 45%, #6E3520 100%)`,
+        }}
+      >
+        <div
+          style={{
+            width: 800,
+            height: 800,
+            borderRadius: "50%",
+            border: `20px solid ${CORES.ambar}`,
+            backgroundColor: "rgba(13,9,8,0.35)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Peca arquivo="wq" tamanho={640} />
+        </div>
+      </AbsoluteFill>
+    );
+
   if (variante === "rei")
     return (
       <AbsoluteFill

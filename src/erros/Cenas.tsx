@@ -55,7 +55,7 @@ const Selo: React.FC<{ numero?: number }> = ({ numero }) => (
         rotate: "-2deg",
       }}
     >
-      ERROS 1 EM 1 MILHÃO
+      ENTREGOU A DAMA
     </div>
     {numero ? (
       <div

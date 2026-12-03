@@ -1,5 +1,7 @@
 """Gera a narração com o ElevenLabs a partir de src/roteiro.json.
-Uso: python3 scripts/gerar_voz_elevenlabs.py [voice_id] [velocidade]
+Uso: python3 scripts/gerar_voz_elevenlabs.py [voice_id] [velocidade] [roteiro.json] [pasta_wav] [duracoes.json]
+Padrão: src/roteiro.json -> public/voz/ e src/duracoes-voz.json (vídeo "Erros 1 em 1 milhão").
+Vídeos novos: passe os caminhos da pasta do vídeo (ver CLAUDE.md).
 A chave vai no cabeçalho xi-api-key (no ambiente da nuvem o proxy coloca sozinho;
 no seu PC, defina ELEVENLABS_API_KEY).
 Escreve public/voz/<id>.wav e src/duracoes-voz.json."""
@@ -10,7 +12,11 @@ vel = float(sys.argv[2]) if len(sys.argv) > 2 else 1.08
 chave = os.environ.get("ELEVENLABS_API_KEY", "proxy-injected")
 # Como falar as casas do tabuleiro
 TROCAS = {"d2": "dê dois", "e5": "é cinco", "f2": "éfe dois", "e3": "é três", "…": "..."}
-roteiro = json.load(open(os.path.join(raiz, "src", "roteiro.json")))
+arq_roteiro = sys.argv[3] if len(sys.argv) > 3 else os.path.join(raiz, "src", "roteiro.json")
+pasta_wav = sys.argv[4] if len(sys.argv) > 4 else os.path.join(raiz, "public", "voz")
+arq_dur = sys.argv[5] if len(sys.argv) > 5 else os.path.join(raiz, "src", "duracoes-voz.json")
+os.makedirs(pasta_wav, exist_ok=True)
+roteiro = json.load(open(arq_roteiro))
 textos = []
 for b in roteiro:
     t = b["fala"]
@@ -34,7 +40,7 @@ for i, b in enumerate(roteiro):
     )
     with urllib.request.urlopen(req, timeout=120) as r, tempfile.NamedTemporaryFile(suffix=".mp3") as tmp:
         tmp.write(r.read()); tmp.flush()
-        saida = os.path.join(raiz, "public", "voz", b["id"] + ".wav")
+        saida = os.path.join(pasta_wav, b["id"] + ".wav")
         # corta silêncio do começo e do fim
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp.name, "-af",
             "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.06,areverse",
@@ -42,5 +48,5 @@ for i, b in enumerate(roteiro):
     d = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", saida]))
     dur[b["id"]] = round(d, 3)
     print(b["id"], dur[b["id"]], textos[i])
-json.dump(dur, open(os.path.join(raiz, "src", "duracoes-voz.json"), "w"), indent=1)
+json.dump(dur, open(arq_dur, "w"), indent=1)
 print("total fala:", round(sum(dur.values()), 2), "s")

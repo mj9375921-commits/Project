@@ -1,0 +1,20 @@
+# Ideias (confira tudo antes de usar — veja as regras no CLAUDE.md)
+
+## Shorts
+- A Partida do Século: Donald Byrne x Bobby Fischer, Nova York 1956 (Fischer com 13 anos, sacrifício de dama 17...Be6).
+- Kasparov x Deep Blue 1997, partida 6: 7...h6 e a derrota em 19 lances.
+- Fischer x Spassky 1972, partida 1: o bispo envenenado (29...Bxh2).
+- Mate do louco (mate em 2) e mate do pastor: como não cair.
+- Mate de Légal: a armadilha que entrega a dama de propósito.
+- Lasker x Thomas, Londres 1912: a caça ao rei que atravessa o tabuleiro.
+- Carlsen x Nepomniachtchi 2021, partida 6: a partida mais longa da história dos Mundiais (136 lances).
+- "Você acharia esse lance?": 3 posições famosas com cronômetro.
+- Série "Entregou a dama": sacrifícios de dama que deram certo.
+
+## Vídeos longos
+- Fischer x Spassky 1972: a Guerra Fria no tabuleiro.
+- Deep Blue x Kasparov: o dia em que a máquina venceu.
+- A Partida do Século explicada lance a lance.
+- Gukesh: como um garoto de 18 anos virou campeão mundial.
+- AlphaZero x Stockfish (2017): a IA que aprendeu sozinha.
+- A história do xadrez: do chaturanga ao xadrez online.
