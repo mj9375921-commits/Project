@@ -62,7 +62,8 @@ Composição `ErrosXadrez` (1080x1920, ~61 s). Arquivos principais:
 - `src/erros/linhaDoTempo.ts` — ordem das cenas, lances, carimbos "??", sons e títulos.
 - `public/sfx/` — efeitos. Para usar os sons originais de meme, troque `fahhh.wav` e `aiaiai.wav` por arquivos com o mesmo nome.
 
-Refazer a narração (Kokoro TTS, voz `pm_alex`):
+Refazer a narração com ElevenLabs (voz Brian): `python3 scripts/gerar_voz_elevenlabs.py [voice_id]`.
+Ou com o Kokoro (local, sem chave):
 
 ```console
 python3 scripts/gerar_voz.py <pasta com kokoro-v1.0.onnx e voices-v1.0.bin>

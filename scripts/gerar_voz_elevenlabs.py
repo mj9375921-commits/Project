@@ -1,0 +1,46 @@
+"""Gera a narração com o ElevenLabs a partir de src/roteiro.json.
+Uso: python3 scripts/gerar_voz_elevenlabs.py [voice_id] [velocidade]
+A chave vai no cabeçalho xi-api-key (no ambiente da nuvem o proxy coloca sozinho;
+no seu PC, defina ELEVENLABS_API_KEY).
+Escreve public/voz/<id>.wav e src/duracoes-voz.json."""
+import json, os, sys, subprocess, tempfile, urllib.request
+raiz = os.path.join(os.path.dirname(__file__), "..")
+voz = sys.argv[1] if len(sys.argv) > 1 else "nPczCjzI2devNBz1zQrb"  # Brian
+vel = float(sys.argv[2]) if len(sys.argv) > 2 else 1.08
+chave = os.environ.get("ELEVENLABS_API_KEY", "proxy-injected")
+# Como falar as casas do tabuleiro
+TROCAS = {"d2": "dê dois", "e5": "é cinco", "f2": "éfe dois", "e3": "é três", "…": "..."}
+roteiro = json.load(open(os.path.join(raiz, "src", "roteiro.json")))
+textos = []
+for b in roteiro:
+    t = b["fala"]
+    for a, c in TROCAS.items():
+        t = t.replace(a, c)
+    textos.append(t)
+dur = {}
+for i, b in enumerate(roteiro):
+    corpo = {
+        "text": textos[i],
+        "model_id": "eleven_multilingual_v2",
+        "language_code": "pt",
+        "previous_text": textos[i - 1] if i else None,
+        "next_text": textos[i + 1] if i + 1 < len(textos) else None,
+        "voice_settings": {"stability": 0.4, "similarity_boost": 0.8, "style": 0.35, "use_speaker_boost": True, "speed": vel},
+    }
+    req = urllib.request.Request(
+        f"https://api.elevenlabs.io/v1/text-to-speech/{voz}?output_format=mp3_44100_128",
+        data=json.dumps(corpo).encode(),
+        headers={"Content-Type": "application/json", "xi-api-key": chave},
+    )
+    with urllib.request.urlopen(req, timeout=120) as r, tempfile.NamedTemporaryFile(suffix=".mp3") as tmp:
+        tmp.write(r.read()); tmp.flush()
+        saida = os.path.join(raiz, "public", "voz", b["id"] + ".wav")
+        # corta silêncio do começo e do fim
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp.name, "-af",
+            "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.06,areverse",
+            "-ar", "44100", "-ac", "1", saida], check=True)
+    d = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", saida]))
+    dur[b["id"]] = round(d, 3)
+    print(b["id"], dur[b["id"]], textos[i])
+json.dump(dur, open(os.path.join(raiz, "src", "duracoes-voz.json"), "w"), indent=1)
+print("total fala:", round(sum(dur.values()), 2), "s")
