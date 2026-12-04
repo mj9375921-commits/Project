@@ -111,8 +111,9 @@ const TituloGrande: React.FC<{ titulos: Titulo[]; frame: number; evento: string 
 const BarraAvaliacao: React.FC<{ avals: Aval[]; frame: number; altura: number }> = ({ avals, frame, altura }) => {
   const { fps } = useVideoConfig();
   const idx = avals.reduce((acc, a, i) => (frame >= a.from ? i : acc), -1);
-  const atual = avals[Math.max(0, idx)];
-  const anterior = idx > 0 ? avals[idx - 1] : atual;
+  // antes da primeira avaliação: barra neutra, sem número
+  const atual = idx < 0 ? { from: 0, branco: 0.5, rotulo: "" } : avals[idx];
+  const anterior = idx > 0 ? avals[idx - 1] : { ...atual, branco: 0.5 };
   const s = idx < 0 ? 1 : spring({ frame: frame - atual.from, fps, config: { damping: 15, stiffness: 120 } });
   const branco = anterior.branco + (atual.branco - anterior.branco) * s;
   const brancasNaFrente = atual.branco >= 0.5;
@@ -184,7 +185,7 @@ const FaixaComp: React.FC<{ faixa: Faixa; frame: number }> = ({ faixa, frame }) 
           backgroundColor: mate ? CORES.vermelho : CORES.ambar,
           color: mate ? "#fff" : "#1a0d00",
           textAlign: "center",
-          rotate: "-7deg",
+          rotate: "-3deg",
           boxShadow: "0 20px 60px rgba(0,0,0,0.6)",
           scale: String(interpolate(pop, [0, 1], [2.2, 1])),
           opacity: interpolate(pop, [0, 0.3], [0, 1], clamp),
@@ -215,7 +216,9 @@ const Cartao: React.FC<{ cena: CenaPartida; frame: number }> = ({ cena, frame })
         zIndex: 8,
       }}
     >
-      <div style={{ fontFamily: FONTE_TEXTO, fontWeight: 900, fontSize: 48, color: CORES.textoSuave, letterSpacing: 8 }}>ERRO</div>
+      <div style={{ fontFamily: FONTE_TEXTO, fontWeight: 900, fontSize: 48, color: CORES.textoSuave, letterSpacing: 8 }}>
+        {cena.carta?.rotulo ?? "ERRO"}
+      </div>
       <div
         style={{
           fontFamily: FONTE_TITULO,
@@ -224,10 +227,10 @@ const Cartao: React.FC<{ cena: CenaPartida; frame: number }> = ({ cena, frame })
           color: CORES.ambar,
           textShadow: `14px 14px 0 ${CORES.vermelho}`,
           scale: String(interpolate(entrada, [0, 1], [0.4, 1])),
-          rotate: `${interpolate(entrada, [0, 1], [-18, -4])}deg`,
+          rotate: `${interpolate(entrada, [0, 1], [-10, 0])}deg`,
         }}
       >
-        #{cena.numero}
+        {cena.carta?.grande ?? `#${cena.numero}`}
       </div>
       <div style={{ fontFamily: FONTE_TITULO, fontSize: 104, color: "#fff", marginTop: 20 }}>{cena.partida.confronto}</div>
       <div style={{ fontFamily: FONTE_TEXTO, fontWeight: 800, fontSize: 32, color: CORES.ambar, marginTop: 14, letterSpacing: 2 }}>

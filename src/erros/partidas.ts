@@ -4,7 +4,7 @@
 export type Jogador = { nome: string; tag: string };
 
 export type Partida = {
-  id: "carlsen" | "ding" | "kramnik";
+  id: string;
   lances: string;
   brancas: Jogador;
   pretas: Jogador;
@@ -14,7 +14,7 @@ export type Partida = {
   plyInicial: number;
 };
 
-export const PARTIDAS: Record<Partida["id"], Partida> = {
+export const PARTIDAS: Record<"carlsen" | "ding" | "kramnik", Partida> = {
   // Carlsen x Anand, Mundial 2014 (Sóchi), partida 6.
   // 26.Kd2?? (avaliação +0.3 -> -2.7, 26...Nxe5! ganhava) 26...a4?? (volta a +0.5)
   carlsen: {

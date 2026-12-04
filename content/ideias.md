@@ -6,7 +6,6 @@
 - Fischer x Spassky 1972, partida 1: o bispo envenenado (29...Bxh2).
 - Mate do louco (mate em 2) e mate do pastor: como não cair.
 - Mate de Légal: a armadilha que entrega a dama de propósito.
-- Lasker x Thomas, Londres 1912: a caça ao rei que atravessa o tabuleiro.
 - Carlsen x Nepomniachtchi 2021, partida 6: a partida mais longa da história dos Mundiais (136 lances).
 - "Você acharia esse lance?": 3 posições famosas com cronômetro.
 - Série "Entregou a dama": sacrifícios de dama que deram certo.

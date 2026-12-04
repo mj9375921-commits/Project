@@ -112,7 +112,7 @@ export const Tabuleiro: React.FC<Props> = ({
       {quadrados}
       {ultimo ? [destaque(ultimo.de, CORES.lance, "ld"), destaque(ultimo.para, CORES.lance, "lp")] : null}
       {errosVisiveis.map((e, i) =>
-        destaque(e.casa, CORES.erroCasa, `ec${i}`, interpolate(frame - e.from, [0, 4], [0, 1], { extrapolateRight: "clamp" })),
+        destaque(e.casa, e.simbolo === "!!" ? "rgba(34, 197, 94, 0.5)" : CORES.erroCasa, `ec${i}`, interpolate(frame - e.from, [0, 4], [0, 1], { extrapolateRight: "clamp" })),
       )}
       {coordenadas ? <Coordenadas casa={casa} /> : null}
       {pecas}
@@ -131,12 +131,12 @@ export const Tabuleiro: React.FC<Props> = ({
             key={`b${i}`}
             style={{
               position: "absolute",
-              left: x + casa * 0.52,
-              top: y - casa * 0.2,
+              left: x + (x >= casa * 6.5 ? -casa * 0.2 : casa * 0.52),
+              top: y + (y < casa * 0.5 ? casa * 0.05 : -casa * 0.2),
               width: casa * 0.68,
               height: casa * 0.68,
               borderRadius: "50%",
-              backgroundColor: CORES.vermelho,
+              backgroundColor: e.simbolo === "!!" ? CORES.verde : CORES.vermelho,
               border: `${casa * 0.05}px solid #fff`,
               color: "#fff",
               fontFamily: FONTE_TITULO,
@@ -151,7 +151,7 @@ export const Tabuleiro: React.FC<Props> = ({
               rotate: "-10deg",
             }}
           >
-            ??
+            {e.simbolo ?? "??"}
           </div>
         );
       })}

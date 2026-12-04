@@ -11,7 +11,7 @@ voz = sys.argv[1] if len(sys.argv) > 1 else "nPczCjzI2devNBz1zQrb"  # Brian
 vel = float(sys.argv[2]) if len(sys.argv) > 2 else 1.08
 chave = os.environ.get("ELEVENLABS_API_KEY", "proxy-injected")
 # Como falar as casas do tabuleiro
-TROCAS = {"d2": "dê dois", "e5": "é cinco", "f2": "éfe dois", "e3": "é três", "…": "..."}
+TROCAS = {"d2": "dê dois", "e5": "é cinco", "f2": "éfe dois", "e3": "é três", "h7": "agá sete", "g1": "gê um", "…": "..."}
 arq_roteiro = sys.argv[3] if len(sys.argv) > 3 else os.path.join(raiz, "src", "roteiro.json")
 pasta_wav = sys.argv[4] if len(sys.argv) > 4 else os.path.join(raiz, "public", "voz")
 arq_dur = sys.argv[5] if len(sys.argv) > 5 else os.path.join(raiz, "src", "duracoes-voz.json")
