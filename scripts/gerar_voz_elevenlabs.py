@@ -50,3 +50,19 @@ for i, b in enumerate(roteiro):
     print(b["id"], dur[b["id"]], textos[i])
 json.dump(dur, open(arq_dur, "w"), indent=1)
 print("total fala:", round(sum(dur.values()), 2), "s")
+# Conta os créditos gastos (a chave não tem permissão de ler o saldo): 1 caractere = 1 crédito
+import datetime
+arq_uso = os.path.join(raiz, "content", "elevenlabs-uso.json")
+uso = json.load(open(arq_uso))
+gasto = sum(len(t) for t in textos)
+uso["historico"].append({"data": datetime.date.today().isoformat(), "o_que": os.path.relpath(arq_roteiro, raiz), "caracteres": gasto})
+json.dump(uso, open(arq_uso, "w"), ensure_ascii=False, indent=1)
+inicio = datetime.date.fromisoformat(uso["ciclo_comeca"])
+hoje = datetime.date.today()
+meses = (hoje.year - inicio.year) * 12 + hoje.month - inicio.month - (hoje.day < inicio.day)
+ciclo = inicio.replace(year=inicio.year + (inicio.month - 1 + meses) // 12, month=(inicio.month - 1 + meses) % 12 + 1)
+no_ciclo = sum(h["caracteres"] for h in uso["historico"] if datetime.date.fromisoformat(h["data"]) >= ciclo)
+resta = uso["limite_mensal"] - no_ciclo
+print(f"créditos ElevenLabs: gastos {no_ciclo} no ciclo que começou em {ciclo}, restam ~{resta}")
+if resta <= uso["avisar_quando_restar"]:
+    print("AVISO: créditos do ElevenLabs acabando — avise o dono no resumo!")

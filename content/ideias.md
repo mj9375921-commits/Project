@@ -3,6 +3,13 @@
 ## Próximos (aprovados)
 - **2026-12-05 — Short:** "A armadilha que entrega a dama de propósito" (mate de Légal: 1.e4 e5 2.Nf3 d6 3.Bc4 Bg4 4.Nc3 g6 5.Nxe5!? Bxd1?? 6.Bxf7+ Ke7 7.Nd5#). Já validado no chess.js; Stockfish: 5...Bxd1?? = mate em 2, o certo era 5...dxe5. Formato tutorial "não caia nessa". **Loop:** abre com "…essa armadilha ganha em sete lances. E começa entregando a dama." e fecha com "Manda pro amigo que sempre come a dama, porque…" (sem pausa no fim, pra emendar no começo). Aprovado pelo dono.
 
+## Do momento (pesquisa de 05/12)
+- **Mundial 2026 ao vivo (Genebra, até 12/12):** Sindarov lidera Gukesh por 5–3 após 8 partidas; 7,5 pontos levam o título; 7–7 vai pro desempate.
+  Sem acesso ao lichess (rede), fazer só formato notícia/placar SEM lances no tabuleiro, conferindo o placar na web no dia
+  (ex.: "O campeão mais jovem da história pode perder o título", ligando com o vídeo do Ding 2024).
+- **"Puzzle do dia" / "Você acharia?":** série diária com cronômetro de 3 s (formato que mais funciona em Shorts de xadrez).
+- **Memes com armadilhas:** "como punir quem joga X" — títulos de piada, lances reais de armadilhas conhecidas.
+
 ## Shorts (avaliados em 05/12 — ordem sugerida)
 - Fischer 13 anos, Partida do Século (nota 8). Loop: "E tudo começou quando…" -> "…um menino de 13 anos deixou a dama ser comida de propósito."
 - Mate do louco, o mais rápido possível (nota 6). Loop: "…mostra pra ele que…" -> "…esse é o mate mais rápido que existe."

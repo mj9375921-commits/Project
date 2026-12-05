@@ -46,6 +46,9 @@ Antes de escolher o tema, leia `content/historico.md` (pra não repetir) e `cont
   `python3 scripts/gerar_voz_elevenlabs.py nPczCjzI2devNBz1zQrb 1.08 <roteiro.json> <pasta_wav> <duracoes.json>`.
   A chave é injetada pelo proxy (cabeçalho `xi-api-key`); não precisa de variável.
   Escreva casas como fala: "dê dois", "é cinco" (o script troca d2/e5/f2/e3; acrescente outras em `TROCAS`).
+- **Créditos:** o script soma o que gasta em `content/elevenlabs-uso.json` (a chave não lê o saldo).
+  Quando imprimir "AVISO: créditos do ElevenLabs acabando", avise o dono logo no começo do resumo,
+  com quantos restam e a sugestão do plano Starter (~US$ 5/mês, 30 mil créditos).
 - Se o ElevenLabs recusar por falta de créditos, use o Kokoro (`scripts/gerar_voz.py`, modelos em
   github.com/thewh1teagle/kokoro-onnx releases `model-files-v1.0`) e **avise o dono** no resumo.
 - Efeitos em `public/sfx/` (fahhh, aiaiai, boom = vine boom, trombone, carimbo, whoosh, peca,

@@ -1,0 +1,18 @@
+{
+ "plano": "grátis",
+ "limite_mensal": 10000,
+ "ciclo_comeca": "2026-12-03",
+ "avisar_quando_restar": 2500,
+ "historico": [
+  {
+   "data": "2026-12-03",
+   "o_que": "Erros 1 em 1 milhão (Brian, Adam, Chris) + 3 testes",
+   "caracteres": 2352
+  },
+  {
+   "data": "2026-12-04",
+   "o_que": "Lasker x Thomas",
+   "caracteres": 462
+  }
+ ]
+}
