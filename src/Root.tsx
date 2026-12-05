@@ -5,6 +5,8 @@ import { FotoPerfil } from "./erros/FotoPerfil";
 import { FPS, LINHA } from "./erros/linhaDoTempo";
 import { LINHA_LASKER } from "./videos/2026-12-04-lasker/linha";
 import { VideoLasker } from "./videos/2026-12-04-lasker/Video";
+import { REIS } from "./videos/2026-12-05-reis/linha";
+import { VideoReis } from "./videos/2026-12-05-reis/Video";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -22,6 +24,15 @@ export const RemotionRoot: React.FC = () => {
         id="LaskerCacaAoRei"
         component={VideoLasker}
         durationInFrames={LINHA_LASKER.total}
+        fps={FPS}
+        width={1080}
+        height={1920}
+        defaultProps={{ faixas: "tudo" as const }}
+      />
+      <Composition
+        id="ReisDoXadrez"
+        component={VideoReis}
+        durationInFrames={REIS.linha.total}
         fps={FPS}
         width={1080}
         height={1920}

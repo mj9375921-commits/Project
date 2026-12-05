@@ -4,3 +4,4 @@
 |---|---|---|---|---|
 | 2026-12-03 | Short | Erros 1 em 1 milhão | Carlsen x Anand 2014 (26.Kd2?? 26...a4??), Ding x Gukesh 2024 (55.Rf2??), Deep Fritz x Kramnik 2006 (34...Qe3?? 35.Qh7#) | `ErrosXadrez` |
 | 2026-12-04 | Short | Ele entregou a dama e o rei atravessou o tabuleiro | Edward Lasker x George Thomas, Londres 1912 (11.Qxh7+!! ... 18.Kd2#) | `LaskerCacaAoRei` |
+| 2026-12-05 | Short | Quem segurou a coroa por mais tempo (top 5) | Lasker 27, Alekhine 17, Kasparov 15, Botvinnik 13, Karpov 10; menção Carlsen. Gancho: Mundial 2026 | `ReisDoXadrez` |

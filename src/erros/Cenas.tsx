@@ -41,7 +41,7 @@ const tremidaEm = (frame: number, momentos: number[]) => {
 };
 
 // ---------- Selo do topo ----------
-const Selo: React.FC<{ numero?: number }> = ({ numero }) => (
+export const Selo: React.FC<{ numero?: number }> = ({ numero }) => (
   <div style={{ position: "absolute", top: 100, left: 90, right: 90, display: "flex", justifyContent: "space-between" }}>
     <div
       style={{

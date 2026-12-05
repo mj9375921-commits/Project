@@ -54,6 +54,7 @@ export type Linha = {
   sons: Som[];
   falas: Fala[];
   silenciosMusica: [number, number][];
+  loop?: boolean; // vídeo em loop: música sem fade no fim
 };
 
 export const posicaoDe = (c: Chess): Posicao =>

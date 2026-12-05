@@ -13,7 +13,7 @@ export const Trilha: React.FC<{ linha: Linha; voz?: boolean; fundo?: boolean }> 
     for (const fala of linha.falas) abaixa = Math.max(abaixa, rampa(f, fala.from, fala.from + fala.dur, 6));
     let silencio = 0;
     for (const [a, b] of linha.silenciosMusica) silencio = Math.max(silencio, rampa(f, a, b, 3));
-    const saida = Math.min(1, Math.max(0, (linha.total - f) / 45));
+    const saida = linha.loop ? 1 : Math.min(1, Math.max(0, (linha.total - f) / 45));
     return 0.2 * (1 - 0.55 * abaixa) * (1 - silencio) * saida;
   };
   return (
