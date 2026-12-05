@@ -13,6 +13,9 @@ Fale com o dono do canal em português, informal e direto.
 
 - **Shorts:** top 3, "você acharia esse lance?", erro ou lance genial de uma partida famosa, armadilhas.
   Gancho forte nos 2 primeiros segundos, final com pergunta pra comentar.
+  **Todo short tem loop:** a última frase fica em aberto ("…porque…") e é completada pela
+  primeira frase do vídeo, sem pausa no fim, pra quem assiste emendar e rever sem perceber.
+  Pergunta/CTA vem antes da frase de loop.
 - **Longos:** histórias e explicações mais complexas (ex.: Fischer x Spassky 1972, Deep Blue x
   Kasparov, a Partida do Século). Divididos em capítulos, com momentos de tabuleiro animado.
 
