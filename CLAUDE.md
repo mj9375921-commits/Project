@@ -20,6 +20,8 @@ Fale com o dono do canal em português, informal e direto.
   Kasparov, a Partida do Século). Divididos em capítulos, com momentos de tabuleiro animado.
 
 Antes de escolher o tema, leia `content/historico.md` (pra não repetir) e `content/ideias.md`.
+A cada vídeo novo, acrescente uma linha em `content/metricas.md`. Ao chegar em 30 vídeos postados,
+lembre o dono de mandar os números para a análise do que mais deu certo.
 
 ## Identidade visual (não mudar sem o dono pedir)
 

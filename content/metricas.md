@@ -1,0 +1,12 @@
+# Métricas do canal (preencher com os números do YouTube Studio e do Instagram)
+
+**Combinado (05/12):** depois de **30 vídeos postados**, fazer a análise do que mais deu certo:
+formato (top 5, erro, lance genial, armadilha, notícia do Mundial), gancho, duração, sons, tema.
+O dono manda prints/números; Claude monta o ranking e ajusta os próximos vídeos.
+Meta paralela: 100 inscritos até 31/12/2026.
+
+| # | Data post | Vídeo | Formato | Duração | Views YT | % assistida YT | Inscritos ganhos | Views IG | Curtidas IG | Comentários |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | | Erros 1 em 1 milhão (`ErrosXadrez`) | top 3 erros | 63 s | | | | | | |
+| 2 | | Lasker x Thomas (`LaskerCacaAoRei`) | lance genial | 38 s | | | | | | |
+| 3 | | Quem segurou a coroa (`ReisDoXadrez`) | top 5 curiosidade | 52 s | | | | | | |
