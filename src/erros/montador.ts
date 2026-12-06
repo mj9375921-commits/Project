@@ -31,6 +31,7 @@ export type CenaPartida = {
   tipo: "partida";
   numero?: number; // "#N" no selo e no cartão (top 3)
   carta?: { rotulo: string; grande: string }; // cartão de abertura da cena, se não for top 3
+  semCarta?: boolean; // cena que continua outra (ex.: "voltando a fita"), sem cartão
   partida: Partida;
   from: number;
   dur: number;
@@ -107,7 +108,7 @@ export const criarMontador = (textos: Record<string, string>, dur: Record<string
     t += s;
   };
 
-  type Opcoes = { numero?: number; carta?: CenaPartida["carta"] };
+  type Opcoes = { numero?: number; carta?: CenaPartida["carta"]; semCarta?: boolean };
   const cenaPartida = (opcoes: Opcoes, partida: Partida, roteiroCena: (c: Ctx) => void) => {
     const inicio = fr(t);
     const lancesSan = listaDeLances(partida);
@@ -117,6 +118,7 @@ export const criarMontador = (textos: Record<string, string>, dur: Record<string
       tipo: "partida",
       numero: opcoes.numero,
       carta: opcoes.carta,
+      semCarta: opcoes.semCarta,
       partida,
       from: inicio,
       dur: 0,

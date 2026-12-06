@@ -1,0 +1,11 @@
+[
+  {"id": "h1", "fala": "…essa armadilha ganha em sete lances. E começa entregando a dama."},
+  {"id": "c1", "fala": "As brancas jogam e4, cavalo f3 e bispo c4."},
+  {"id": "c2", "fala": "As pretas prendem o cavalo com o bispo. Parece que ele não pode sair…"},
+  {"id": "c3", "fala": "…mas ele sai! E a dama fica de graça."},
+  {"id": "c4", "fala": "O preto come a dama, todo feliz…"},
+  {"id": "c5", "fala": "Bispo toma f7, xeque. O rei vai pra e7…"},
+  {"id": "c6", "fala": "Cavalo d5. Mate!"},
+  {"id": "c7", "fala": "O certo era tomar o cavalo com o peão. Perdia um peão, não a partida."},
+  {"id": "o1", "fala": "Manda pro amigo que sempre come a dama, porque…"}
+]

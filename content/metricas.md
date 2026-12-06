@@ -10,3 +10,4 @@ Meta paralela: 100 inscritos até 31/12/2026.
 | 1 | | Erros 1 em 1 milhão (`ErrosXadrez`) | top 3 erros | 63 s | | | | | | |
 | 2 | | Lasker x Thomas (`LaskerCacaAoRei`) | lance genial | 38 s | | | | | | |
 | 3 | | Quem segurou a coroa (`ReisDoXadrez`) | top 5 curiosidade | 52 s | | | | | | |
+| 4 | | Armadilha de Légal (`ArmadilhaLegal`) | armadilha / tutorial | 36 s | | | | | | |

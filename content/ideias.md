@@ -1,7 +1,7 @@
 # Ideias (confira tudo antes de usar — veja as regras no CLAUDE.md)
 
 ## Próximos (aprovados)
-- **2026-12-05 — Short:** "A armadilha que entrega a dama de propósito" (mate de Légal: 1.e4 e5 2.Nf3 d6 3.Bc4 Bg4 4.Nc3 g6 5.Nxe5!? Bxd1?? 6.Bxf7+ Ke7 7.Nd5#). Já validado no chess.js; Stockfish: 5...Bxd1?? = mate em 2, o certo era 5...dxe5. Formato tutorial "não caia nessa". **Loop:** abre com "…essa armadilha ganha em sete lances. E começa entregando a dama." e fecha com "Manda pro amigo que sempre come a dama, porque…" (sem pausa no fim, pra emendar no começo). Aprovado pelo dono.
+- (nenhum no momento)
 
 ## Do momento (pesquisa de 05/12)
 - **Mundial 2026 ao vivo (Genebra, até 12/12):** Sindarov lidera Gukesh por 5–3 após 8 partidas; 7,5 pontos levam o título; 7–7 vai pro desempate.

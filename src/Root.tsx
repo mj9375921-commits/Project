@@ -7,6 +7,8 @@ import { LINHA_LASKER } from "./videos/2026-12-04-lasker/linha";
 import { VideoLasker } from "./videos/2026-12-04-lasker/Video";
 import { REIS } from "./videos/2026-12-05-reis/linha";
 import { VideoReis } from "./videos/2026-12-05-reis/Video";
+import { LINHA_LEGAL } from "./videos/2026-12-06-legal/linha";
+import { VideoLegal } from "./videos/2026-12-06-legal/Video";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -33,6 +35,15 @@ export const RemotionRoot: React.FC = () => {
         id="ReisDoXadrez"
         component={VideoReis}
         durationInFrames={REIS.linha.total}
+        fps={FPS}
+        width={1080}
+        height={1920}
+        defaultProps={{ faixas: "tudo" as const }}
+      />
+      <Composition
+        id="ArmadilhaLegal"
+        component={VideoLegal}
+        durationInFrames={LINHA_LEGAL.total}
         fps={FPS}
         width={1080}
         height={1920}

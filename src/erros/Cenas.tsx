@@ -205,7 +205,7 @@ const Cartao: React.FC<{ cena: CenaPartida; frame: number }> = ({ cena, frame })
   const { fps } = useVideoConfig();
   const entrada = spring({ frame, fps, config: { damping: 13, stiffness: 140 } });
   const saida = interpolate(frame, [cena.cartaAte - 2, cena.cartaAte + 8], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
-  if (saida >= 1) return null;
+  if (saida >= 1 || cena.semCarta) return null;
   return (
     <AbsoluteFill
       style={{
