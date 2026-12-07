@@ -12,3 +12,4 @@ Meta paralela: 100 inscritos até 31/12/2026.
 | 3 | | Quem segurou a coroa (`ReisDoXadrez`) | top 5 curiosidade | 52 s | | | | | | |
 | 4 | | Armadilha de Légal (`ArmadilhaLegal`) | armadilha / tutorial | 36 s | | | | | | |
 | 5 | | Fischer, Partida do Século (`FischerPartidaDoSeculo`) | lance genial / história | 41 s | | | | | | |
+| 6 | | Erro que não era erro (`FischerErroQueNaoEra`) | mito x motor | 30 s | | | | | | |

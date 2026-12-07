@@ -7,3 +7,4 @@
 | 2026-12-05 | Short | Quem segurou a coroa por mais tempo (top 5) | Lasker 27, Alekhine 17, Kasparov 15, Botvinnik 13, Karpov 10; menção Carlsen. Gancho: Mundial 2026 | `ReisDoXadrez` |
 | 2026-12-06 | Short | A armadilha que entrega a dama de propósito | Mate de Légal (5.Nxe5! Bxd1?? 6.Bxf7+ Ke7 7.Nd5#), com volta ao lance certo 5...dxe5 | `ArmadilhaLegal` |
 | 2026-12-07 | Short | Um menino de 13 anos deixou a dama ser comida | Byrne x Fischer, Nova York 1956 (17...Be6!! ... 41...Rc2#) | `FischerPartidaDoSeculo` |
+| 2026-12-07 | Short | O erro mais famoso do xadrez… que não era erro | Spassky x Fischer, Reykjavik 1972, partida 1 (29...Bxh2; Stockfish ~+0.2 mesmo após 35.Kxg3) | `FischerErroQueNaoEra` |

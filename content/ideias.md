@@ -12,7 +12,6 @@
 
 ## Shorts (avaliados em 05/12 — ordem sugerida)
 - Mate do louco, o mais rápido possível (nota 6). Loop: "…mostra pra ele que…" -> "…esse é o mate mais rápido que existe."
-- Spassky x Fischer 1972 jogo 1: o "erro" 29...Bxh2 que o Stockfish dá como empate (+0.04 -> +0.23) (nota 7). Falar com cuidado: "o computador diz que ainda era empate".
 - A Partida do Século: Donald Byrne x Bobby Fischer, Nova York 1956 (Fischer com 13 anos, sacrifício de dama 17...Be6).
 - Kasparov x Deep Blue 1997, partida 6: 7...h6 e a derrota em 19 lances.
 - Fischer x Spassky 1972, partida 1: o bispo envenenado (29...Bxh2).

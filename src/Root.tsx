@@ -11,6 +11,8 @@ import { LINHA_LEGAL } from "./videos/2026-12-06-legal/linha";
 import { VideoLegal } from "./videos/2026-12-06-legal/Video";
 import { LINHA_FISCHER } from "./videos/2026-12-07-fischer/linha";
 import { VideoFischer } from "./videos/2026-12-07-fischer/Video";
+import { LINHA_SPASSKY } from "./videos/2026-12-07-spassky/linha";
+import { VideoSpassky } from "./videos/2026-12-07-spassky/Video";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -55,6 +57,15 @@ export const RemotionRoot: React.FC = () => {
         id="FischerPartidaDoSeculo"
         component={VideoFischer}
         durationInFrames={LINHA_FISCHER.total}
+        fps={FPS}
+        width={1080}
+        height={1920}
+        defaultProps={{ faixas: "tudo" as const }}
+      />
+      <Composition
+        id="FischerErroQueNaoEra"
+        component={VideoSpassky}
+        durationInFrames={LINHA_SPASSKY.total}
         fps={FPS}
         width={1080}
         height={1920}
