@@ -9,6 +9,8 @@ import { REIS } from "./videos/2026-12-05-reis/linha";
 import { VideoReis } from "./videos/2026-12-05-reis/Video";
 import { LINHA_LEGAL } from "./videos/2026-12-06-legal/linha";
 import { VideoLegal } from "./videos/2026-12-06-legal/Video";
+import { LINHA_FISCHER } from "./videos/2026-12-07-fischer/linha";
+import { VideoFischer } from "./videos/2026-12-07-fischer/Video";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -44,6 +46,15 @@ export const RemotionRoot: React.FC = () => {
         id="ArmadilhaLegal"
         component={VideoLegal}
         durationInFrames={LINHA_LEGAL.total}
+        fps={FPS}
+        width={1080}
+        height={1920}
+        defaultProps={{ faixas: "tudo" as const }}
+      />
+      <Composition
+        id="FischerPartidaDoSeculo"
+        component={VideoFischer}
+        durationInFrames={LINHA_FISCHER.total}
         fps={FPS}
         width={1080}
         height={1920}

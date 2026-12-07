@@ -23,6 +23,11 @@
    "data": "2026-12-06",
    "o_que": "src/videos/2026-12-06-legal/roteiro.json",
    "caracteres": 463
+  },
+  {
+   "data": "2026-12-07",
+   "o_que": "src/videos/2026-12-07-fischer/roteiro.json",
+   "caracteres": 523
   }
  ]
 }

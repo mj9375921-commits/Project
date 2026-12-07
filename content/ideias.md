@@ -11,7 +11,6 @@
 - **Memes com armadilhas:** "como punir quem joga X" — títulos de piada, lances reais de armadilhas conhecidas.
 
 ## Shorts (avaliados em 05/12 — ordem sugerida)
-- Fischer 13 anos, Partida do Século (nota 8). Loop: "E tudo começou quando…" -> "…um menino de 13 anos deixou a dama ser comida de propósito."
 - Mate do louco, o mais rápido possível (nota 6). Loop: "…mostra pra ele que…" -> "…esse é o mate mais rápido que existe."
 - Spassky x Fischer 1972 jogo 1: o "erro" 29...Bxh2 que o Stockfish dá como empate (+0.04 -> +0.23) (nota 7). Falar com cuidado: "o computador diz que ainda era empate".
 - A Partida do Século: Donald Byrne x Bobby Fischer, Nova York 1956 (Fischer com 13 anos, sacrifício de dama 17...Be6).

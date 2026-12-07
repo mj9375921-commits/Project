@@ -80,7 +80,7 @@ export type Ctx = {
   pausa: (s: number) => void;
   som: (arquivo: string, volume?: number, offset?: number) => void;
   fimDaCarta: () => void;
-  lance: (em?: number, durS?: number) => void;
+  lance: (em?: number, durS?: number, comSom?: boolean) => void;
   erro: (meme: string | null, volumeMeme?: number, simbolo?: "??" | "!!") => void;
   aval: (peoes: number | "brancasMate" | "pretasMate", rotulo: string, em?: number) => void;
   seta: (de: Square, para: Square, cor: string, durS: number, em?: number) => void;
@@ -141,7 +141,7 @@ export const criarMontador = (textos: Record<string, string>, dur: Record<string
         cena.cartaAte = rel();
       },
       // agenda um lance começando `em` segundos à frente, sem mover o cursor
-      lance: (em = 0, durS = 0.4) => {
+      lance: (em = 0, durS = 0.4, comSom = true) => {
         const antes = posicaoDe(jogo);
         const m = jogo.move(lancesSan[ply++]);
         cena.lances.push({
@@ -153,7 +153,7 @@ export const criarMontador = (textos: Record<string, string>, dur: Record<string
           depois: posicaoDe(jogo),
           captura: Boolean(m.captured),
         });
-        som("sfx/peca.wav", 0.9, em + durS * 0.85);
+        if (comSom) som("sfx/peca.wav", 0.9, em + durS * 0.85);
         // um selo some quando outro lance passa pela mesma casa
         for (const e of cena.erros)
           if (e.some === undefined && (e.casa === m.from || e.casa === m.to)) e.some = rel(em);
