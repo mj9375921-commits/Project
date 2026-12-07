@@ -39,7 +39,6 @@ const montar = (): Linha => {
       c.lance(i * 0.55, 0.3);
       if (i % 2 === 1) c.seta(passosDoRei[(i - 1) / 2][0], passosDoRei[(i - 1) / 2][1], "#FF3B30", 0.7, i * 0.55);
     }
-    c.som("sfx/aiaiai.wav", 0.55, 3.4);
     c.fala("c5", 0.2);
     c.fala("c6", 0.1);
     c.titulo("O REI FOI PARAR EM G1!", "#FFB800");

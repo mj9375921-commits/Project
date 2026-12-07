@@ -53,8 +53,8 @@ lembre o dono de mandar os números para a análise do que mais deu certo.
   com quantos restam e a sugestão do plano Starter (~US$ 5/mês, 30 mil créditos).
 - Se o ElevenLabs recusar por falta de créditos, use o Kokoro (`scripts/gerar_voz.py`, modelos em
   github.com/thewh1teagle/kokoro-onnx releases `model-files-v1.0`) e **avise o dono** no resumo.
-- Efeitos em `public/sfx/` (fahhh, aiaiai, boom = vine boom, trombone, carimbo, whoosh, peca,
-  riser, arranhao) e música em `public/musica/fundo.wav`. Mais memes: www.myinstants.com e
+- Efeitos em `public/sfx/` (fahhh, boom = vine boom, trombone, carimbo, whoosh, peca,
+  riser, arranhao, bruh). **Não usar o "ai ai ai" (`aiaiai.wav`): o dono não curtiu.** e música em `public/musica/fundo.wav`. Mais memes: www.myinstants.com e
   remotion.media estão liberados na rede. Varie os efeitos entre vídeos.
 - Mixagem: voz por cima, música abaixando sob a voz (ver `src/erros/Trilha.tsx`), final em -14 LUFS.
 

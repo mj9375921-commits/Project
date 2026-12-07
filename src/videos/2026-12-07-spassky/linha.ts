@@ -19,7 +19,7 @@ const montar = (): Linha => {
     c.fala("c2", 0.0);
     c.lance(0, 0.4);
     c.pausa(0.45);
-    c.erro("sfx/aiaiai.wav", 0.55);
+    c.erro(null);
     c.titulo("O MUNDO: ERRO!", "#FF3B30");
     // 30.g3 h5 31.Ke2 h4 32.Kf3 Ke7 33.Kg2 hxg3 34.fxg3 Bxg3 35.Kxg3 (o bispo cai)
     for (let i = 0; i < 11; i++) c.lance(0.3 + i * 0.5, 0.3);

@@ -32,7 +32,6 @@ const montar = (): Linha => {
     c.titulo("O SHOW", "#FFB800");
     for (let i = 0; i < 11; i++) c.lance(i * 0.42, 0.25);
     c.aval(-7, "−7.0", 0.5);
-    c.som("sfx/aiaiai.wav", 0.45, 3.6);
     c.fala("c5", 0.1);
     c.pausa(Math.max(0, 11 * 0.42 - (duracoes as Record<string, number>).c5 - 0.1));
     // 24.Qb4 ... 41.Kc1 em velocidade (sem clique em cada lance)

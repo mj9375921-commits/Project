@@ -31,7 +31,7 @@ const montar = (): Linha => {
     // 5...Bxd1??
     c.lance(0, 0.4);
     c.pausa(0.45);
-    c.erro("sfx/aiaiai.wav", 0.65);
+    c.erro(null);
     c.aval("brancasMate", "M2");
     c.titulo("COMEU A DAMA?!", "#FF3B30");
     c.pausa(0.4);

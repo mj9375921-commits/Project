@@ -60,7 +60,6 @@ export const montarLinhaDoTempo = (): Linha => {
     c.aval(0.5, "+0.5");
     c.titulo("NÃO VIU!", "#FF3B30");
     c.fala("c5", 0.05);
-    c.som("sfx/aiaiai.wav", 0.8);
     c.pausa(1.25);
     c.titulo("ERRO DUPLO", "#FFB800");
     c.fala("c6", 0.55);
