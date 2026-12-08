@@ -1,0 +1,170 @@
+[
+ {
+  "id": "a1",
+  "fala": "Onze de maio de 1997. Nova York."
+ },
+ {
+  "id": "a2",
+  "fala": "O campeão mundial Garry Kasparov se levanta da mesa, abre os braços… e vai embora."
+ },
+ {
+  "id": "a3",
+  "fala": "Ele tinha acabado de perder. Pra um computador."
+ },
+ {
+  "id": "a4",
+  "fala": "Mas a pergunta mais estranha dessa história é outra: por que, uma semana antes, ele desistiu de uma partida que ainda tinha salvação?"
+ },
+ {
+  "id": "b1",
+  "fala": "Capítulo um. O melhor do mundo."
+ },
+ {
+  "id": "b2",
+  "fala": "Kasparov virou campeão mundial em 1985, com só 22 anos. E ficou quinze anos no topo."
+ },
+ {
+  "id": "b2b",
+  "fala": "Ele jogava atacando, calculando rápido, e quase ninguém conseguia acompanhar."
+ },
+ {
+  "id": "b3",
+  "fala": "Do outro lado, a IBM montou uma máquina só pra jogar xadrez: o Deep Blue."
+ },
+ {
+  "id": "b4",
+  "fala": "Ele calculava cerca de duzentos milhões de posições… por segundo."
+ },
+ {
+  "id": "b4b",
+  "fala": "Era um supercomputador com trinta e dois processadores trabalhando juntos. Força bruta pura."
+ },
+ {
+  "id": "b4c",
+  "fala": "A pergunta era simples: o melhor cérebro humano aguenta isso?"
+ },
+ {
+  "id": "c1",
+  "fala": "Capítulo dois. O primeiro round."
+ },
+ {
+  "id": "c2",
+  "fala": "Filadélfia, 1996. Logo na primeira partida, o Deep Blue vence."
+ },
+ {
+  "id": "c3",
+  "fala": "Foi a primeira vez que um campeão mundial perdeu uma partida pra um computador, com tempo de torneio."
+ },
+ {
+  "id": "c3b",
+  "fala": "O mundo inteiro ficou em choque. Será que tinha acabado a era dos humanos?"
+ },
+ {
+  "id": "c4",
+  "fala": "Mas o Kasparov se recupera e ganha o match por quatro a dois."
+ },
+ {
+  "id": "c4b",
+  "fala": "Ele vence três partidas, empata duas, e mostra que ainda dava pra vencer a máquina."
+ },
+ {
+  "id": "c5",
+  "fala": "Humanos na frente. Só que a IBM não desistiu… e melhorou a máquina."
+ },
+ {
+  "id": "d1",
+  "fala": "Capítulo três. A revanche."
+ },
+ {
+  "id": "d2",
+  "fala": "Nova York, maio de 1997. O Kasparov ganha a primeira partida."
+ },
+ {
+  "id": "d2b",
+  "fala": "Parecia que a história ia se repetir."
+ },
+ {
+  "id": "d3",
+  "fala": "Na segunda, o Deep Blue joga de um jeito que ele não esperava de uma máquina."
+ },
+ {
+  "id": "d4",
+  "fala": "Pressionado, o Kasparov desiste."
+ },
+ {
+  "id": "d5",
+  "fala": "Só que depois os analistas encontraram uma defesa: dama em e3. A partida não estava perdida."
+ },
+ {
+  "id": "d6",
+  "fala": "O campeão tinha desistido cedo demais. E isso mexeu com a cabeça dele."
+ },
+ {
+  "id": "d7",
+  "fala": "As três partidas seguintes terminam empatadas. Dois e meio a dois e meio. Tudo decidido na última."
+ },
+ {
+  "id": "d7b",
+  "fala": "Seis partidas. Uma vitória pra cada lado e três empates. O mundo inteiro assistindo."
+ },
+ {
+  "id": "e1",
+  "fala": "Capítulo quatro. A última partida."
+ },
+ {
+  "id": "e2",
+  "fala": "O Kasparov escolhe a defesa Caro-Kann. E no lance sete, joga peão em h6."
+ },
+ {
+  "id": "e3",
+  "fala": "Um lance que a teoria já sabia ser perigoso. E o Deep Blue sabia."
+ },
+ {
+  "id": "e4",
+  "fala": "Cavalo toma e6. A máquina entrega uma peça pra abrir o rei preto."
+ },
+ {
+  "id": "e4b",
+  "fala": "O rei preto não consegue rocar. A dama vai pra e7, o bispo branco dá xeque em g6, e o rei fica preso no meio do tabuleiro."
+ },
+ {
+  "id": "e4c",
+  "fala": "A cada lance, a posição do Kasparov piora. A máquina não tem pressa, não tem medo, não cansa."
+ },
+ {
+  "id": "e5",
+  "fala": "Em dezenove lances, o Kasparov desiste. Deep Blue vence o match: três e meio a dois e meio."
+ },
+ {
+  "id": "f1",
+  "fala": "Capítulo cinco. Depois."
+ },
+ {
+  "id": "f2",
+  "fala": "Foi a primeira vez que um campeão mundial perdeu um match pra um computador."
+ },
+ {
+  "id": "f3",
+  "fala": "O Deep Blue nunca mais jogou. Hoje, uma parte dele está num museu em Washington."
+ },
+ {
+  "id": "f4",
+  "fala": "E o celular no seu bolso joga melhor que ele."
+ },
+ {
+  "id": "f4b",
+  "fala": "Hoje, nenhum humano ganha dos melhores programas de xadrez. Eles viraram professores: todo grande mestre treina com eles."
+ },
+ {
+  "id": "f4c",
+  "fala": "E aquela pergunta do começo? Ninguém sabe a resposta com certeza. O que dá pra dizer é que a máquina jogou tão bem que convenceu o campeão de que estava tudo perdido."
+ },
+ {
+  "id": "f5",
+  "fala": "E você? Acha que um humano ainda consegue ganhar de uma máquina? Comenta aí."
+ },
+ {
+  "id": "f6",
+  "fala": "Se curtiu a história, se inscreve no Entregou a Dama. Toda semana tem uma nova."
+ }
+]

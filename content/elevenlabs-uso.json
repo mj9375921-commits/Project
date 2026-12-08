@@ -33,6 +33,11 @@
    "data": "2026-12-07",
    "o_que": "src/videos/2026-12-07-spassky/roteiro.json",
    "caracteres": 414
+  },
+  {
+   "data": "2026-12-08",
+   "o_que": "src/videos/2026-12-08-deepblue/roteiro.json",
+   "caracteres": 3066
   }
  ]
 }

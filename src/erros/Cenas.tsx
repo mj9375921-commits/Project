@@ -25,7 +25,7 @@ export const Fundo: React.FC = () => (
 );
 
 // Tremida + clarão vermelho nos momentos de erro
-const tremidaEm = (frame: number, momentos: number[]) => {
+export const tremidaEm = (frame: number, momentos: number[]) => {
   let x = 0;
   let y = 0;
   let flash = 0;
@@ -108,7 +108,7 @@ const TituloGrande: React.FC<{ titulos: Titulo[]; frame: number; evento: string 
 };
 
 // ---------- Barra de avaliação ----------
-const BarraAvaliacao: React.FC<{ avals: Aval[]; frame: number; altura: number }> = ({ avals, frame, altura }) => {
+export const BarraAvaliacao: React.FC<{ avals: Aval[]; frame: number; altura: number }> = ({ avals, frame, altura }) => {
   const { fps } = useVideoConfig();
   const idx = avals.reduce((acc, a, i) => (frame >= a.from ? i : acc), -1);
   // antes da primeira avaliação: barra neutra, sem número
@@ -141,7 +141,7 @@ const BarraAvaliacao: React.FC<{ avals: Aval[]; frame: number; altura: number }>
 };
 
 // ---------- Placa do jogador ----------
-const Placa: React.FC<{ jogador: Jogador; cor: "w" | "b" }> = ({ jogador, cor }) => (
+export const Placa: React.FC<{ jogador: Jogador; cor: "w" | "b" }> = ({ jogador, cor }) => (
   <div style={{ display: "flex", alignItems: "center", gap: 16, height: 56 }}>
     <div
       style={{
@@ -170,7 +170,7 @@ const Placa: React.FC<{ jogador: Jogador; cor: "w" | "b" }> = ({ jogador, cor })
 );
 
 // ---------- Faixas (XEQUE-MATE / campeão) ----------
-const FaixaComp: React.FC<{ faixa: Faixa; frame: number }> = ({ faixa, frame }) => {
+export const FaixaComp: React.FC<{ faixa: Faixa; frame: number }> = ({ faixa, frame }) => {
   const { fps } = useVideoConfig();
   if (frame < faixa.from || frame >= faixa.ate) return null;
   const pop = spring({ frame: frame - faixa.from, fps, config: { damping: 11, stiffness: 160 } });

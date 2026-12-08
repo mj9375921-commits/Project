@@ -13,6 +13,8 @@ import { LINHA_FISCHER } from "./videos/2026-12-07-fischer/linha";
 import { VideoFischer } from "./videos/2026-12-07-fischer/Video";
 import { LINHA_SPASSKY } from "./videos/2026-12-07-spassky/linha";
 import { VideoSpassky } from "./videos/2026-12-07-spassky/Video";
+import { DEEPBLUE } from "./videos/2026-12-08-deepblue/linha";
+import { VideoDeepBlue } from "./videos/2026-12-08-deepblue/Video";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -69,6 +71,15 @@ export const RemotionRoot: React.FC = () => {
         fps={FPS}
         width={1080}
         height={1920}
+        defaultProps={{ faixas: "tudo" as const }}
+      />
+      <Composition
+        id="LongoDeepBlue"
+        component={VideoDeepBlue}
+        durationInFrames={DEEPBLUE.linha.total}
+        fps={FPS}
+        width={1920}
+        height={1080}
         defaultProps={{ faixas: "tudo" as const }}
       />
       <Still id="FotoPerfilDama" component={FotoPerfil} width={1080} height={1080} defaultProps={{ variante: "dama" as const }} />

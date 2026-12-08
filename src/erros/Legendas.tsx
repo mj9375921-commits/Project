@@ -5,7 +5,10 @@ import type { Fala } from "./linhaDoTempo";
 
 // Legenda estilo karaokê: a palavra falada no momento fica em âmbar.
 // O tempo de cada palavra é estimado pelo tamanho dela dentro da fala.
-export const Legendas: React.FC<{ falas: Fala[] }> = ({ falas }) => {
+type Posicao = { top: number; left: number; right: number; height: number; fontSize: number };
+const VERTICAL: Posicao = { top: 1440, left: 80, right: 80, height: 260, fontSize: 62 };
+
+export const Legendas: React.FC<{ falas: Fala[]; posicao?: Posicao }> = ({ falas, posicao = VERTICAL }) => {
   const frame = useCurrentFrame();
   const i = falas.findIndex((f, k) => {
     const fim = Math.min(falas[k + 1]?.from ?? Infinity, f.from + f.dur + 18);
@@ -24,10 +27,10 @@ export const Legendas: React.FC<{ falas: Fala[] }> = ({ falas }) => {
     <div
       style={{
         position: "absolute",
-        top: 1440,
-        left: 80,
-        right: 80,
-        height: 260,
+        top: posicao.top,
+        left: posicao.left,
+        right: posicao.right,
+        height: posicao.height,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -38,7 +41,7 @@ export const Legendas: React.FC<{ falas: Fala[] }> = ({ falas }) => {
           textAlign: "center",
           fontFamily: FONTE_TEXTO,
           fontWeight: 900,
-          fontSize: 62,
+          fontSize: posicao.fontSize,
           lineHeight: 1.18,
           color: "#fff",
           opacity: entrada,

@@ -21,7 +21,8 @@
 - Série "Entregou a dama": sacrifícios de dama que deram certo.
 
 ## Vídeos longos
-- **Próximo (terça 08/12):** Kasparov x Deep Blue 1996–1997 ("O dia em que a máquina venceu o homem"). Abrir no clímax (Kasparov levantando da mesa na partida 6, 1997) (jogo 6: 7...h6, Stockfish +0.4 -> +1.5; desistiu no lance 19).
+- **Próximo (terça 15/12):** Fischer x Spassky 1972 — "a partida que parou a Guerra Fria" (abrir no W.O. do jogo 2; mistério: por que ele nunca defendeu o título?).
+- (feito em 08/12) Kasparov x Deep Blue 1996–1997 ("O dia em que a máquina venceu o homem"). Abrir no clímax (Kasparov levantando da mesa na partida 6, 1997) (jogo 6: 7...h6, Stockfish +0.4 -> +1.5; desistiu no lance 19).
 - Fischer x Spassky 1972: a Guerra Fria no tabuleiro.
 - Deep Blue x Kasparov: o dia em que a máquina venceu.
 - A Partida do Século explicada lance a lance.
