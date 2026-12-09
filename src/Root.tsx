@@ -15,6 +15,8 @@ import { LINHA_SPASSKY } from "./videos/2026-12-07-spassky/linha";
 import { VideoSpassky } from "./videos/2026-12-07-spassky/Video";
 import { DEEPBLUE } from "./videos/2026-12-08-deepblue/linha";
 import { VideoDeepBlue } from "./videos/2026-12-08-deepblue/Video";
+import { LINHA_LOUCO } from "./videos/2026-12-09-louco/linha";
+import { VideoLouco } from "./videos/2026-12-09-louco/Video";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -80,6 +82,15 @@ export const RemotionRoot: React.FC = () => {
         fps={FPS}
         width={1920}
         height={1080}
+        defaultProps={{ faixas: "tudo" as const }}
+      />
+      <Composition
+        id="MateDoLouco"
+        component={VideoLouco}
+        durationInFrames={LINHA_LOUCO.total}
+        fps={FPS}
+        width={1080}
+        height={1920}
         defaultProps={{ faixas: "tudo" as const }}
       />
       <Still id="FotoPerfilDama" component={FotoPerfil} width={1080} height={1080} defaultProps={{ variante: "dama" as const }} />

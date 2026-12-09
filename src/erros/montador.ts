@@ -87,6 +87,7 @@ export type Ctx = {
   titulo: (texto: string, cor: string, em?: number) => void;
   faixa: (texto: string, estilo: Faixa["estilo"], durS: number, sub?: string) => void;
   tremor: () => void;
+  apagaErros: () => void;
   silencioMusica: (durS: number) => void;
 };
 
@@ -179,6 +180,10 @@ export const criarMontador = (textos: Record<string, string>, dur: Record<string
         cena.faixas.push({ from: rel(), ate: rel(durS), texto, sub, estilo });
       },
       tremor: () => cena.tremores.push(rel()),
+      // tira os selos "??"/"!!" que ainda estão na tela
+      apagaErros: () => {
+        for (const e of cena.erros) if (e.some === undefined) e.some = rel();
+      },
       silencioMusica: (durS) => silenciosMusica.push([fr(t), fr(t + durS)]),
     };
     som("sfx/whoosh.wav", 0.7);

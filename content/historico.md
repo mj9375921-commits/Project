@@ -9,3 +9,4 @@
 | 2026-12-07 | Short | Um menino de 13 anos deixou a dama ser comida | Byrne x Fischer, Nova York 1956 (17...Be6!! ... 41...Rc2#) | `FischerPartidaDoSeculo` |
 | 2026-12-07 | Short | O erro mais famoso do xadrez… que não era erro | Spassky x Fischer, Reykjavik 1972, partida 1 (29...Bxh2; Stockfish ~+0.2 mesmo após 35.Kxg3) | `FischerErroQueNaoEra` |
 | 2026-12-08 | Longo (3:57) | O dia em que a máquina venceu o homem | Kasparov x Deep Blue 1996–97; partida 2 (45.Ra6, desistência com defesa 45...Qe3, Stockfish +1.0) e partida 6 (7...h6, 8.Nxe6, 19.c4) | `LongoDeepBlue` |
+| 2026-12-09 | Short | O mate mais rápido que existe | Mate do louco (1.f3 e5 2.g4?? Qh4#) | `MateDoLouco` |
