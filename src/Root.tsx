@@ -17,6 +17,8 @@ import { DEEPBLUE } from "./videos/2026-12-08-deepblue/linha";
 import { VideoDeepBlue } from "./videos/2026-12-08-deepblue/Video";
 import { LINHA_LOUCO } from "./videos/2026-12-09-louco/linha";
 import { VideoLouco } from "./videos/2026-12-09-louco/Video";
+import { LINHA_RETI } from "./videos/2026-12-10-reti/linha";
+import { VideoReti } from "./videos/2026-12-10-reti/Video";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -88,6 +90,15 @@ export const RemotionRoot: React.FC = () => {
         id="MateDoLouco"
         component={VideoLouco}
         durationInFrames={LINHA_LOUCO.total}
+        fps={FPS}
+        width={1080}
+        height={1920}
+        defaultProps={{ faixas: "tudo" as const }}
+      />
+      <Composition
+        id="VoceAchariaReti"
+        component={VideoReti}
+        durationInFrames={LINHA_RETI.total}
         fps={FPS}
         width={1080}
         height={1920}

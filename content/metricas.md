@@ -15,3 +15,4 @@ Meta paralela: 100 inscritos até 31/12/2026.
 | 6 | | Erro que não era erro (`FischerErroQueNaoEra`) | mito x motor | 30 s | | | | | | |
 | 7 | | Kasparov x Deep Blue (`LongoDeepBlue`) | vídeo longo / história | 3:57 | | | | | | |
 | 8 | | Mate do louco (`MateDoLouco`) | curiosidade / iniciante | 27 s | | | | | | |
+| 9 | | Você acharia? Réti x Tartakower (`VoceAchariaReti`) | puzzle "você acharia?" | 31 s | | | | | | |
