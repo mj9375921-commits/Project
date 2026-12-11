@@ -11,3 +11,4 @@
 | 2026-12-08 | Longo (3:57) | O dia em que a máquina venceu o homem | Kasparov x Deep Blue 1996–97; partida 2 (45.Ra6, desistência com defesa 45...Qe3, Stockfish +1.0) e partida 6 (7...h6, 8.Nxe6, 19.c4) | `LongoDeepBlue` |
 | 2026-12-09 | Short | O mate mais rápido que existe | Mate do louco (1.f3 e5 2.g4?? Qh4#) | `MateDoLouco` |
 | 2026-12-10 | Short | Você acharia? Mate em 3 entregando a dama | Réti x Tartakower, Viena 1910 (9.Qd8+!! Kxd8 10.Bg5+ Kc7 11.Bd8#) | `VoceAchariaReti` |
+| 2026-12-11 | Short | O campeão mais jovem perdeu a coroa (notícia) | Mundial 2026: Sindarov 7½ x 5½ Gukesh (partida 12 no aniversário, empate na 13). Sem lances | `NovoCampeaoSindarov` |

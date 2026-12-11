@@ -4,7 +4,7 @@
 - (nenhum no momento)
 
 ## Do momento (pesquisa de 05/12)
-- **Mundial 2026 ao vivo (Genebra, até 12/12):** Sindarov lidera Gukesh por 5–3 após 8 partidas; 7,5 pontos levam o título; 7–7 vai pro desempate.
+- **Mundial 2026 (encerrado em 10/12):** Sindarov campeão, 7½ x 5½ (feito o short em 11/12).
   Sem acesso ao lichess (rede), fazer só formato notícia/placar SEM lances no tabuleiro, conferindo o placar na web no dia
   (ex.: "O campeão mais jovem da história pode perder o título", ligando com o vídeo do Ding 2024).
 - **"Puzzle do dia" / "Você acharia?":** série diária com cronômetro de 3 s (formato que mais funciona em Shorts de xadrez).
