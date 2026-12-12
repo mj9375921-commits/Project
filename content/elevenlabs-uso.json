@@ -53,6 +53,18 @@
    "data": "2026-12-11",
    "o_que": "src/videos/2026-12-11-sindarov/roteiro.json",
    "caracteres": 398
+  },
+  {
+   "data": "2026-12-12",
+   "o_que": "ajuste: saldo real 7855 usados",
+   "caracteres": 0
+  },
+  {
+   "data": "2026-12-12",
+   "o_que": "src/videos/2026-12-12-pastor/roteiro.json",
+   "caracteres": 380
   }
- ]
+ ],
+ "observacao": "Saldo real conferido no conector ElevenLabs em 2026-12-12: 7855/10000 usados. Prefira account_get_usage (conector) quando disponível; este histórico é só estimativa.",
+ "reset": "2027-01-02"
 }

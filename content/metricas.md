@@ -17,3 +17,4 @@ Meta paralela: 100 inscritos até 31/12/2026.
 | 8 | | Mate do louco (`MateDoLouco`) | curiosidade / iniciante | 27 s | | | | | | |
 | 9 | | Você acharia? Réti x Tartakower (`VoceAchariaReti`) | puzzle "você acharia?" | 31 s | | | | | | |
 | 10 | | Novo campeão Sindarov (`NovoCampeaoSindarov`) | notícia | 28 s | | | | | | |
+| 11 | | Mate do pastor (`MateDoPastor`) | armadilha / tutorial | 30 s | | | | | | |

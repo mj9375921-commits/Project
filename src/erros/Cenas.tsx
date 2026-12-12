@@ -216,7 +216,17 @@ const Cartao: React.FC<{ cena: CenaPartida; frame: number }> = ({ cena, frame })
         zIndex: 8,
       }}
     >
-      <div style={{ fontFamily: FONTE_TEXTO, fontWeight: 900, fontSize: 48, color: CORES.textoSuave, letterSpacing: 8 }}>
+      <div
+        style={{
+          fontFamily: FONTE_TEXTO,
+          fontWeight: 900,
+          fontSize: Math.min(48, 1250 / ((cena.carta?.rotulo ?? "ERRO").length * 0.62)),
+          color: CORES.textoSuave,
+          letterSpacing: 8,
+          textAlign: "center",
+          padding: "0 70px",
+        }}
+      >
         {cena.carta?.rotulo ?? "ERRO"}
       </div>
       <div

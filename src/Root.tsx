@@ -21,6 +21,8 @@ import { LINHA_RETI } from "./videos/2026-12-10-reti/linha";
 import { VideoReti } from "./videos/2026-12-10-reti/Video";
 import { SINDAROV } from "./videos/2026-12-11-sindarov/linha";
 import { VideoSindarov } from "./videos/2026-12-11-sindarov/Video";
+import { LINHA_PASTOR } from "./videos/2026-12-12-pastor/linha";
+import { VideoPastor } from "./videos/2026-12-12-pastor/Video";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -110,6 +112,15 @@ export const RemotionRoot: React.FC = () => {
         id="NovoCampeaoSindarov"
         component={VideoSindarov}
         durationInFrames={SINDAROV.linha.total}
+        fps={FPS}
+        width={1080}
+        height={1920}
+        defaultProps={{ faixas: "tudo" as const }}
+      />
+      <Composition
+        id="MateDoPastor"
+        component={VideoPastor}
+        durationInFrames={LINHA_PASTOR.total}
         fps={FPS}
         width={1080}
         height={1920}

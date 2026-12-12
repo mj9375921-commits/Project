@@ -12,3 +12,4 @@
 | 2026-12-09 | Short | O mate mais rápido que existe | Mate do louco (1.f3 e5 2.g4?? Qh4#) | `MateDoLouco` |
 | 2026-12-10 | Short | Você acharia? Mate em 3 entregando a dama | Réti x Tartakower, Viena 1910 (9.Qd8+!! Kxd8 10.Bg5+ Kc7 11.Bd8#) | `VoceAchariaReti` |
 | 2026-12-11 | Short | O campeão mais jovem perdeu a coroa (notícia) | Mundial 2026: Sindarov 7½ x 5½ Gukesh (partida 12 no aniversário, empate na 13). Sem lances | `NovoCampeaoSindarov` |
+| 2026-12-12 | Short | O mate que pega todo iniciante | Mate do pastor (1.e4 e5 2.Bc4 Nc6 3.Qh5 Nf6?? 4.Qxf7#), com a defesa 3...g6 | `MateDoPastor` |

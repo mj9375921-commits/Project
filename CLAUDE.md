@@ -48,7 +48,8 @@ lembre o dono de mandar os números para a análise do que mais deu certo.
   `python3 scripts/gerar_voz_elevenlabs.py nPczCjzI2devNBz1zQrb 1.08 <roteiro.json> <pasta_wav> <duracoes.json>`.
   A chave é injetada pelo proxy (cabeçalho `xi-api-key`); não precisa de variável.
   Escreva casas como fala: "dê dois", "é cinco" (o script troca d2/e5/f2/e3; acrescente outras em `TROCAS`).
-- **Créditos:** o script soma o que gasta em `content/elevenlabs-uso.json` (a chave não lê o saldo).
+- **Créditos:** quando o conector ElevenLabs estiver disponível, confira o saldo real com
+  `account_get_usage` (o histórico em `content/elevenlabs-uso.json` é só estimativa e superestima o gasto).
   Quando imprimir "AVISO: créditos do ElevenLabs acabando", avise o dono logo no começo do resumo,
   com quantos restam e a sugestão do plano Starter (~US$ 5/mês, 30 mil créditos).
 - Se o ElevenLabs recusar por falta de créditos, use o Kokoro (`scripts/gerar_voz.py`, modelos em
