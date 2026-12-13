@@ -23,6 +23,8 @@ import { SINDAROV } from "./videos/2026-12-11-sindarov/linha";
 import { VideoSindarov } from "./videos/2026-12-11-sindarov/Video";
 import { LINHA_PASTOR } from "./videos/2026-12-12-pastor/linha";
 import { VideoPastor } from "./videos/2026-12-12-pastor/Video";
+import { LINHA_IMORTAL } from "./videos/2026-12-13-imortal/linha";
+import { VideoImortal } from "./videos/2026-12-13-imortal/Video";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -121,6 +123,15 @@ export const RemotionRoot: React.FC = () => {
         id="MateDoPastor"
         component={VideoPastor}
         durationInFrames={LINHA_PASTOR.total}
+        fps={FPS}
+        width={1080}
+        height={1920}
+        defaultProps={{ faixas: "tudo" as const }}
+      />
+      <Composition
+        id="PartidaImortal"
+        component={VideoImortal}
+        durationInFrames={LINHA_IMORTAL.total}
         fps={FPS}
         width={1080}
         height={1920}
