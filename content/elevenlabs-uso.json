@@ -68,6 +68,16 @@
    "data": "2026-12-13",
    "o_que": "src/videos/2026-12-13-imortal/roteiro.json",
    "caracteres": 363
+  },
+  {
+   "data": "2026-12-14",
+   "o_que": "reconciliação com account_get_usage (real: 8449 usados)",
+   "caracteres": -1355
+  },
+  {
+   "data": "2026-12-14",
+   "o_que": "src/videos/2026-12-14-opera/roteiro.json",
+   "caracteres": 271
   }
  ],
  "observacao": "Saldo real conferido no conector ElevenLabs em 2026-12-12: 7855/10000 usados. Prefira account_get_usage (conector) quando disponível; este histórico é só estimativa.",

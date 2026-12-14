@@ -25,6 +25,8 @@ import { LINHA_PASTOR } from "./videos/2026-12-12-pastor/linha";
 import { VideoPastor } from "./videos/2026-12-12-pastor/Video";
 import { LINHA_IMORTAL } from "./videos/2026-12-13-imortal/linha";
 import { VideoImortal } from "./videos/2026-12-13-imortal/Video";
+import { LINHA_OPERA } from "./videos/2026-12-14-opera/linha";
+import { VideoOpera } from "./videos/2026-12-14-opera/Video";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -132,6 +134,15 @@ export const RemotionRoot: React.FC = () => {
         id="PartidaImortal"
         component={VideoImortal}
         durationInFrames={LINHA_IMORTAL.total}
+        fps={FPS}
+        width={1080}
+        height={1920}
+        defaultProps={{ faixas: "tudo" as const }}
+      />
+      <Composition
+        id="PartidaDaOpera"
+        component={VideoOpera}
+        durationInFrames={LINHA_OPERA.total}
         fps={FPS}
         width={1080}
         height={1920}
