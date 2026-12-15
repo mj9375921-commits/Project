@@ -20,3 +20,4 @@ Meta paralela: 100 inscritos até 31/12/2026.
 | 11 | | Mate do pastor (`MateDoPastor`) | armadilha / tutorial | 30 s | | | | | | |
 | 12 | | Partida Imortal (`PartidaImortal`) | lance genial / história | 35 s | | | | | | |
 | 13 | | Partida da Ópera (`PartidaDaOpera`) | puzzle "você acharia?" | 25 s | | | | | | |
+| 14 | | Partida Sempre-Viva (`PartidaSempreViva`) | lance genial / história | 36 s | | | | | | |

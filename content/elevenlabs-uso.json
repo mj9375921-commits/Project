@@ -78,6 +78,11 @@
    "data": "2026-12-14",
    "o_que": "src/videos/2026-12-14-opera/roteiro.json",
    "caracteres": 271
+  },
+  {
+   "data": "2026-12-15",
+   "o_que": "src/videos/2026-12-15-sempreviva/roteiro.json",
+   "caracteres": 434
   }
  ],
  "observacao": "Saldo real conferido no conector ElevenLabs em 2026-12-12: 7855/10000 usados. Prefira account_get_usage (conector) quando disponível; este histórico é só estimativa.",

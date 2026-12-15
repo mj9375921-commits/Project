@@ -27,6 +27,8 @@ import { LINHA_IMORTAL } from "./videos/2026-12-13-imortal/linha";
 import { VideoImortal } from "./videos/2026-12-13-imortal/Video";
 import { LINHA_OPERA } from "./videos/2026-12-14-opera/linha";
 import { VideoOpera } from "./videos/2026-12-14-opera/Video";
+import { LINHA_SEMPREVIVA } from "./videos/2026-12-15-sempreviva/linha";
+import { VideoSempreViva } from "./videos/2026-12-15-sempreviva/Video";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -143,6 +145,15 @@ export const RemotionRoot: React.FC = () => {
         id="PartidaDaOpera"
         component={VideoOpera}
         durationInFrames={LINHA_OPERA.total}
+        fps={FPS}
+        width={1080}
+        height={1920}
+        defaultProps={{ faixas: "tudo" as const }}
+      />
+      <Composition
+        id="PartidaSempreViva"
+        component={VideoSempreViva}
+        durationInFrames={LINHA_SEMPREVIVA.total}
         fps={FPS}
         width={1080}
         height={1920}

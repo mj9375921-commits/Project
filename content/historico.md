@@ -15,3 +15,4 @@
 | 2026-12-12 | Short | O mate que pega todo iniciante | Mate do pastor (1.e4 e5 2.Bc4 Nc6 3.Qh5 Nf6?? 4.Qxf7#), com a defesa 3...g6 | `MateDoPastor` |
 | 2026-12-13 | Short | Entregou as duas torres e a dama (Partida Imortal) | Anderssen x Kieseritzky, Londres 1851 (18.Bd6, 19.e5, 22.Qf6+!! 23.Be7#) | `PartidaImortal` |
 | 2026-12-14 | Short | Você acharia? Mate em 2 na Partida da Ópera | Morphy x Duque e Conde, Paris 1858 (16.Qb8+!! Nxb8 17.Rd8#) | `PartidaDaOpera` |
+| 2026-12-15 | Short | Entregou a dama pra matar com dois bispos (Sempre-Viva) | Anderssen x Dufresne, Berlim 1852 (19...Qxf3 perde; 21.Qxd7+!! ... 24.Bxe7#) | `PartidaSempreViva` |
