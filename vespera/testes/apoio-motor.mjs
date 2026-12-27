@@ -84,3 +84,4 @@ export function manso(p, acoes) {
 export const partida = (seed, extra = {}) => novoJogo({ seed, dificuldade: 'diplomata', ...extra });
 /** Leva a partida até o primeiro passo do tipo pedido no dia pedido (ou até o fim, se ele não vier). */
 export const ate = (e, dia, tipo) => jogar(e, manso, (p) => e.dia >= dia && p.tipo === tipo);
+export const aoAcaso = (rnd) => (_, acoes) => acoes[Math.floor(rnd() * acoes.length)];

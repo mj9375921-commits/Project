@@ -58,8 +58,8 @@ export function criarHud(ctx) {
   }
   const [povo, tensao, ...relacoes] = MEDIDORES.map(criarMedidor);
 
-  const dentro = h('div', { classe: 'hud-dentro' }, dia, horas, tesouro,
-    h('div', { classe: 'hud-medidores' }, povo, tensao, h('div', { classe: 'hud-relacoes', dados: { tut: 'relacoes' } }, relacoes)),
+  const medidores = h('div', { classe: 'hud-medidores' }, povo, tensao, h('div', { classe: 'hud-relacoes', dados: { tut: 'relacoes' } }, relacoes));
+  const dentro = h('div', { classe: 'hud-dentro' }, dia, horas, tesouro, medidores,
     botaoIcone({ icone: 'pausa', rotulo: 'Pausa', t: 'pausa', classe: 'hud-pausa', aoTocar: () => { ctx.audio.sfx('toque'); ctx.abrirMenu('pausa'); } }));
   const ar = h('div', { classe: 'hud-ar', 'aria-hidden': 'true' });
   const el = h('header', { classe: 'hud', 'aria-label': 'Situação de Véspera' }, dentro, ar);
@@ -83,6 +83,7 @@ export function criarHud(ctx) {
     horas.classList.toggle('poucas', restam <= POUCAS_HORAS);
     horas.setAttribute('aria-label', `Horas: ${restam === 1 ? 'resta' : 'restam'} ${restam} de ${horasMax}`);
     if (pontos.childElementCount !== horasMax) limpar(pontos, Array.from({ length: horasMax }, () => h('i')));
+    pontos.classList.toggle('muitos', horasMax > 9);
     [...pontos.children].forEach((x, i) => x.classList.toggle('apagada', i >= restam));
   }
 
@@ -94,8 +95,10 @@ export function criarHud(ctx) {
     ar.append(ficha);
     const r = peca.el.getBoundingClientRect();
     const meia = ficha.offsetWidth / 2;
-    const x = Math.max(4, Math.min(innerWidth - 2 * meia - 4, r.left + r.width / 2 - meia));
-    const y = r.bottom + 4;
+    // Em duas linhas, embaixo do Tesouro estão outros medidores: ali o número pousa à esquerda dele.
+    const deLado = peca === pecas.tesouro && medidores.getBoundingClientRect().top >= r.bottom - 6;
+    const x = deLado ? r.left - 2 * meia - 2 : Math.max(4, Math.min(innerWidth - 2 * meia - 4, r.left + r.width / 2 - meia));
+    const y = deLado ? r.top + (r.height - ficha.offsetHeight) / 2 : dentro.getBoundingClientRect().bottom + 9;
     const pousar = () => {
       if (peca.destino !== para) return;
       peca.destino = undefined;

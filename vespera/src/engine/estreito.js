@@ -47,7 +47,7 @@ function reagir(e, n, r, acao) {
     if (acao === 'inspecionar' || acao === 'acusar') n.achados.unshift({ campo: null, texto: verFalas(e, [{ texto: ao.texto }], { navio: n.nome })[0].texto, grave: false });
     else avisar(r, 'info', n.nome, verFalas(e, [{ texto: ao.texto }], { navio: n.nome })[0].texto);
   }
-  if (ao.evento) chamarCena(e, ao.evento, { navio: n.nome, capitao: n.capitao });
+  if (ao.evento) chamarCena(e, ao.evento, n);
 }
 
 function acertar(e, n) {

@@ -3,7 +3,7 @@ import { BENS, EXPORTA, NECESSIDADES, POTENCIAS } from './vocabulario.js';
 import { avaliar } from './condicoes.js';
 import { conteudo } from './conteudo.js';
 import { precoMercado, situacaoEstoque, valorMercado } from './economia.js';
-import { comparar, fotografar, premiar, resultadoVazio } from './mudancas.js';
+import { comparar, fotografar, lembrar, premiar, resultadoVazio } from './mudancas.js';
 import { estadoInicial, recuperar } from './estado.js';
 import { agendarEspeciais } from './navios.js';
 import { cenaAindaVale, cenaDoTurno, proximaCena, responderEvento, verPassoEvento, vigiarCrises } from './cenas.js';
@@ -72,6 +72,8 @@ function encerrar(e) {
   e.pendentes = [{ tipo: 'fim' }];
 }
 
+const VERBETE_DA_TENSAO = { seguro: 50, bloqueio: 75 };
+
 /** Anda com a fila até haver algo para mostrar, vigiando as crises a cada mudança. */
 function assentar(e, r) {
   for (let voltas = 0; voltas < 200; voltas++) {
@@ -81,6 +83,10 @@ function assentar(e, r) {
     if (PREPARAR[frente.tipo](e, frente, r) && e.pendentes[0] === frente) return;
   }
   throw new Error('A fila de passos não assentou.');
+}
+
+function lembrarDaTensao(e, r) {
+  for (const [verbete, nivel] of Object.entries(VERBETE_DA_TENSAO)) if (e.tensao >= nivel) lembrar(e, r, verbete);
 }
 
 function conferirConquistas(e, r) {
@@ -132,6 +138,7 @@ export function agir(e, acao) {
   const erro = acao && typeof acao === 'object' ? AGIR[e.pendentes[0].tipo](e, acao, r) : 'Ação vazia.';
   if (erro) return { ...resultadoVazio(), ok: false, erro };
   assentar(e, r);
+  lembrarDaTensao(e, r);
   conferirConquistas(e, r);
   r.deltas = comparar(antes, fotografar(e));
   return r;

@@ -11,6 +11,9 @@ import { apurar } from './votacao.js';
 import { arrastarCarta } from './arrastar.js';
 
 export const NOME_CURTO = { tal: 'Talássia', bor: 'Boreal', mer: 'Meridiana', ves: 'Véspera', cardume: 'Cardume', salina: 'Salina', pomar: 'Pomar', vidro: 'Vidro', coral: 'Coral' };
+/** Quem senta nas cadeiras das potências e da ilha, se o conteúdo não disser. */
+const CADEIRA = { tal: 'cassandra', bor: 'anatol', mer: 'zaira', ves: 'otavio' };
+export const rostoDe = (d) => d.retrato ?? CADEIRA[d.id] ?? d.id;
 const NOME_CARTA = { favor: 'Favor', segredo: 'Segredo', ouro: 'Ouro', promessa: 'Promessa' };
 const FORCA = ['fraco hoje', 'morno hoje', 'forte hoje', 'fortíssimo hoje'];
 
@@ -88,11 +91,11 @@ export function montar(ctx, inicial) {
       'aria-label': `${d.nome}, ${d.pais}: ${lugarPorExtenso(d.posicao)}. Prefere ${NOME_CARTA[d.gosta]}.${carta ? ` Com ${NOME_CARTA[carta]}, ${passo ? `iria para: ${lugarPorExtenso(destino)}` : 'não se move mais'}.` : ''}`,
       aoClick: (ev) => (carta ? jogar(d.id) : dica(ev.currentTarget, `${d.nome}, ${d.pais}. ${d.frase ? `“${d.frase}” ` : ''}Cede mais com a carta ${NOME_CARTA[d.gosta]}.`)),
     },
-    h('span', { classe: 'cons-foto' }, svg(retrato(d.retrato ?? d.id, humor), 'cons-retrato')),
+    h('span', { classe: 'cons-foto' }, svg(retrato(rostoDe(d), humor), 'cons-retrato')),
     h('span', { classe: 'cons-gosta', 'aria-hidden': 'true' }, svg(icone(d.gosta))),
     carta && h('span', { classe: 'cons-passo', 'aria-hidden': 'true' }, passo ? `+${passo}` : '0'),
     h('span', { classe: 'cons-nome' }, NOME_CURTO[d.id] ?? d.pais), regua(d.posicao, destino),
-    h('span', { classe: `cons-lugar ${d.posicao > 0 ? 'sim' : d.posicao < 0 ? 'nao' : ''}` }, lugarDe(carta ? destino : d.posicao)));
+    h('span', { classe: `cons-lugar ${destino > 0 ? 'sim' : destino < 0 ? 'nao' : ''}` }, lugarDe(destino)));
   }
 
   function desenharPlacar() {
@@ -166,7 +169,7 @@ export function montar(ctx, inicial) {
     el.dataset.etapa = agora;
     el.classList.toggle('escolhendo', Boolean(carta));
     desenharPlacar();
-    trocarNoLugar(plenario, p.delegados.map(delegado));
+    trocarNoLugar(plenario, agora === 'projeto' ? p.delegados.map((d) => h('span', { classe: 'cons-foto' }, svg(retrato(rostoDe(d)), 'cons-retrato'))) : p.delegados.map(delegado));
     if (agora !== etapaAnterior) { limpar(painel, ETAPAS[agora]()); painel.scrollTop = 0; } else trocarNoLugar(painel, ETAPAS[agora]());
     if (etapaAnterior && agora !== etapaAnterior) ctx.tutorial.gatilho('conselho', p);
     etapaAnterior = agora;
@@ -180,7 +183,7 @@ export function montar(ctx, inicial) {
     ocupado = true;
     carta = null;
     if (r.votos) {
-      votacao = apurar(ctx, { p: antes, r, nomes: NOME_CURTO, el });
+      votacao = apurar(ctx, { p: antes, r, nomes: NOME_CURTO, rosto: rostoDe, el });
       await votacao.fim;
       if (!viva) return;
     } else ctx.audio.sfx('corrente_sobe');

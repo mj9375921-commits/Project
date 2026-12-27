@@ -52,11 +52,12 @@ export function mudar(e, chave, delta) {
   const atual = valorDe(e, chave);
   const [min, max] = faixa(e, chave, atual);
   const total = atual + pesar(e, chave, delta) + (e.restos[chave] ?? 0);
-  const novo = Math.min(max, Math.max(min, Math.round(total))) + 0; // o + 0 evita o zero negativo, que não sobrevive ao JSON
+  const redondo = Math.round(total);
+  const novo = Math.min(max, Math.max(min, redondo)) + 0; // o + 0 evita o zero negativo, que não sobrevive ao JSON
   alvo.dono[alvo.ultima] = novo;
   delete e.restos[chave];
   const resto = Math.round((total - novo) * 1000) / 1000;
-  if (ehBarra(chave) && resto && Math.abs(resto) <= 0.5) e.restos[chave] = resto;
+  if (ehBarra(chave) && resto && novo === redondo) e.restos[chave] = resto;
 }
 
 export function lembrar(e, r, ids) {

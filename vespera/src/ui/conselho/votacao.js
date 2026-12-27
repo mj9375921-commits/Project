@@ -32,7 +32,7 @@ export function votoDecisivo(ordem) {
   return ordem.length - 1;
 }
 
-export function apurar(ctx, { p, r, nomes, el }) {
+export function apurar(ctx, { p, r, nomes, rosto, el }) {
   const ordem = ordemDramatica(r.votos);
   const decisivo = votoDecisivo(ordem);
   const conta = { sim: 0, nao: 0, neutro: 0 };
@@ -46,7 +46,7 @@ export function apurar(ctx, { p, r, nomes, el }) {
   const numeros = Object.fromEntries(['sim', 'nao', 'neutro'].map((v) => [v, h('strong', {}, '0')]));
   const urna = (v, nome) => h('div', { classe: `vot-urna ${v}` }, svg(icone(`voto_${v}`), 'vot-icone'), numeros[v], h('span', {}, nome));
   const palco = h('div', { classe: 'vot-palco', 'aria-live': 'polite' });
-  const fila = h('ol', { classe: 'vot-fila', 'aria-hidden': 'true' }, ordem.map((v) => h('li', { dados: { quem: v.delegado } }, svg(retrato(quem[v.delegado].retrato ?? v.delegado), 'vot-mini'))));
+  const fila = h('ol', { classe: 'vot-fila', 'aria-hidden': 'true' }, ordem.map((v) => h('li', { dados: { quem: v.delegado } }, svg(retrato(rosto(quem[v.delegado])), 'vot-mini'))));
   const caixa = h('div', { classe: 'vot', role: 'dialog', 'aria-label': 'Votação', tabindex: '-1', aoClick: () => adiantar() },
     h('div', { classe: 'vot-urnas' }, urna('sim', 'Sim'), urna('nao', 'Não'), urna('neutro', 'Abstenções')), palco, fila);
 
@@ -63,7 +63,7 @@ export function apurar(ctx, { p, r, nomes, el }) {
     const li = fila.children[i];
     li.classList.add(v.voto);
     li.append(svg(icone(`voto_${v.voto}`), 'vot-marca'));
-    limpar(palco, h('div', { classe: 'vot-quem' }, h('div', { classe: 'vot-foto' }, svg(retrato(d.retrato ?? d.id, v.voto === 'sim' ? 'feliz' : v.voto === 'nao' ? 'serio' : 'neutro'), 'cons-retrato')),
+    limpar(palco, h('div', { classe: 'vot-quem' }, h('div', { classe: 'vot-foto' }, svg(retrato(rosto(d), v.voto === 'sim' ? 'feliz' : v.voto === 'nao' ? 'serio' : 'neutro'), 'cons-retrato')),
       h('div', {}, h('p', { classe: 'vot-nome' }, nomes[d.id] ?? d.pais), carimbo(VOTO[v.voto], { bate: true, classe: `vot-selo ${v.voto}` }), v.fala && h('p', { classe: 'vot-fala' }, v.fala))));
     depois(v.fala ? 1700 : 1000, proximo);
   }
@@ -74,7 +74,7 @@ export function apurar(ctx, { p, r, nomes, el }) {
     if (i === decisivo) {
       const d = quem[ordem[i].delegado];
       ctx.audio.sfx('suspense');
-      limpar(palco, h('div', { classe: 'vot-suspense' }, h('div', { classe: 'vot-foto' }, svg(retrato(d.retrato ?? d.id, 'serio'), 'cons-retrato')), h('p', {}, 'O voto que decide'), h('strong', {}, nomes[d.id] ?? d.pais)));
+      limpar(palco, h('div', { classe: 'vot-suspense' }, h('div', { classe: 'vot-foto' }, svg(retrato(rosto(d), 'serio'), 'cons-retrato')), h('p', {}, 'O voto que decide'), h('strong', {}, nomes[d.id] ?? d.pais)));
       depois(1900, mostrarVoto);
     } else mostrarVoto();
   }

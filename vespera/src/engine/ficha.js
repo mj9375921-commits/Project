@@ -3,6 +3,7 @@ import { ACOLHER, DIAS, DIA_CHAMAR, DIA_COMPRAR, DIA_DO_CAMPO, DIA_INSPECIONAR, 
 import { BENS, CAMPO_DA_MENTIRA, CAMPOS, EXPORTA, NOME_BEM, NOME_TIPO, PREFIXO, falar, florins, maiuscula, plural } from './vocabulario.js';
 import { precisa, precoMercado, situacaoEstoque, valorMercado } from './economia.js';
 import { espaco, temObra } from './mudancas.js';
+import { texto } from './texto.js';
 
 export const camposEnsinados = (e) => CAMPOS.filter((c) => e.dia >= DIA_DO_CAMPO[c]);
 export const caladoNormal = (e, n) => n.qtd + (e.clima === 'tempestade' ? 1 : 0);
@@ -72,8 +73,8 @@ export function verNavio(e, n) {
     id: n.id, nome: n.nome, tipo: n.tipo, bandeira: n.bandeira, registro: n.registro, origem: n.origem, destino: n.destino,
     carga: n.carga, cargaTexto: n.cargaTexto, qtd: n.qtd, valor: n.valor,
     calado: seEnsinado('calado'), transponder: seEnsinado('transponder'), tripulacao: seEnsinado('tripulacao'),
-    capitao: { ...n.capitao }, fala: n.fala, passe: n.passe, campos, visual: { ...n.visual }, alertas: alertas(e, n),
-    revelado: n.revelado, achados: n.revelado ? n.achados.map((a) => ({ ...a })) : [], conteudo: n.revelado ? n.real.conteudo : null,
+    capitao: { ...n.capitao }, fala: texto(n.fala, e, { navio: n.nome }), passe: n.passe, campos, visual: { ...n.visual }, alertas: alertas(e, n),
+    revelado: n.revelado, achados: n.revelado ? n.achados.map((a) => ({ ...a, texto: texto(a.texto, e, { navio: n.nome }) })) : [], conteudo: n.revelado ? n.real.conteudo : null,
     suborno: n.revelado ? n.suborno : 0, especial: n.especial,
   };
 }

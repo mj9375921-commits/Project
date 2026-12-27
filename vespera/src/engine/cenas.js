@@ -20,9 +20,11 @@ function momentoAtual(e) {
 const podeAparecer = (e, ev) => !(ev.id in e.vistos.eventos) || (ev.repete && e.dia - e.vistos.eventos[ev.id] >= DESCANSO_DA_REPETICAO);
 const ehDoMomento = (ev, momento) => lista(ev.momento).includes(momento);
 
-export function chamarCena(e, id, extra = {}) {
+/** `navio` é o navio que puxou a cena ({ nome, capitao }), se houver. */
+export function chamarCena(e, id, navio = null) {
   if (!eventoPorId(id)) return;
-  e.pendentes.unshift({ tipo: 'evento', id, momento: momentoAtual(e), ...extra });
+  const passo = { tipo: 'evento', id, momento: momentoAtual(e) };
+  e.pendentes.unshift(navio ? { ...passo, navio: navio.nome, capitao: navio.capitao } : passo);
 }
 
 function daAgenda(e, momento) {
@@ -178,7 +180,7 @@ export function responderEvento(e, acao, r) {
   };
   seguir(bruta);
   if (bruta.aposta) seguir(sorte(e, bruta.aposta.chance) ? bruta.aposta.sucesso : bruta.aposta.falha);
-  if (bruta.proximo) chamarCena(e, bruta.proximo, { navio: p.navio, capitao: p.capitao });
+  if (bruta.proximo) chamarCena(e, bruta.proximo, p.navio ? { nome: p.navio, capitao: p.capitao } : null);
   return '';
 }
 

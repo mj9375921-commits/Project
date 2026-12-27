@@ -42,14 +42,15 @@
   .gab-vela { width: 28px; height: 66px; } .gab-figura { width: 100%; }
 }
 @media (min-width: 1100px) and (min-height: 521px) {
-  .gab-mesa { max-width: 1320px; grid-template-columns: repeat(6, 1fr); padding-bottom: 7vh; column-gap: var(--e8); }
-  .gab-figura { max-width: 260px; transform: scale(1.16); transform-origin: 50% 100%; }
+  .gab-mesa { max-width: 1320px; grid-template-columns: repeat(6, 1fr); padding-bottom: 7vh; column-gap: 0; }
+  .gab-figura { max-width: 260px; }
   .gab-objeto.mapa, .gab-objeto.armazem { margin-bottom: 9vh; } .gab-objeto.lampada { margin-bottom: 5vh; } .gab-objeto.obras { margin-bottom: 1vh; }
   .gab-bilhete { padding: var(--e16) var(--e16); flex-basis: 300px; } .gab-bilhete h2 { font-size: var(--f18); } .gab-bilhete li { font-size: var(--f16); } .gab-bilhete .soma { font-size: var(--f18); }
 }
 
 /* Peças das folhas */
 .folha-gab { max-width: 620px; }
+.folha h4 { margin: 0; }
 .gab-intro, .gab-vazio { font: 400 var(--f16)/1.45 var(--texto); color: var(--tinta-2); }
 .gab-vazio { padding: var(--e16) 0; }
 .gab-aviso { display: flex; align-items: center; gap: var(--e8); margin: var(--e8) 0; padding: var(--e8) var(--e12); background: var(--via-amarela); border-left: 6px solid var(--comprar); font: 500 var(--f16)/1.35 var(--texto); }

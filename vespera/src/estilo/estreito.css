@@ -6,13 +6,13 @@
   content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 7px; pointer-events: none;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='7'%3E%3Cpath fill='%2324122b' d='M0 0h26v3.5H0z'/%3E%3Crect x='1' y='.9' width='14' height='5.2' rx='2.6' fill='%2324122b' stroke='%23a97a9f' stroke-width='1.5'/%3E%3Cpath d='M15.6 3.5h9.6' stroke='%23a97a9f' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x;
 }
-.hud-dentro { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; column-gap: var(--e4); padding: 0 var(--e4) 2px var(--e8); }
+.hud-dentro { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; column-gap: var(--e4); padding: 7px var(--e4) 2px var(--e8); }
 .hud-item { display: flex; align-items: center; min-width: 44px; min-height: 44px; padding: 0 var(--e4); border: 0; border-radius: var(--e8); background: none; color: inherit; font: 600 var(--f16)/1 var(--dado); cursor: pointer; }
 .hud-item .t-dado { line-height: 1; }
 .hud-dia { flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; }
-.hud-dia-n { font: 400 var(--f22)/1 var(--titulo); white-space: nowrap; }
+.hud-dia-n { font: 400 var(--f22)/1.1 var(--titulo); white-space: nowrap; }
 .hud-faltam { font: 500 var(--f13)/1 var(--dado); color: var(--suave); white-space: nowrap; }
-.hud-horas { justify-self: center; gap: 6px; color: var(--damasco); }
+.hud-horas { justify-self: start; margin-left: var(--e4); gap: 6px; color: var(--damasco); }
 .hud-pontos { display: grid; grid-auto-flow: column; gap: 4px; }
 .hud-pontos i { width: 9px; height: 9px; border-radius: 50%; background: currentColor; transition: transform 260ms var(--suave-sai), opacity 260ms; }
 .hud-pontos i.apagada { transform: scale(.5); opacity: .35; background: var(--suave); }
@@ -48,6 +48,7 @@
 .hud-voo.bom { color: var(--bom); } .hud-voo.ruim { color: var(--ruim); }
 
 @media (max-width: 379px) { .hud-pontos { grid-template-rows: repeat(2, 9px); } }
+@media (max-width: 699px) { .hud-pontos.muitos, html:not([data-texto='normal']) .hud-pontos { grid-template-rows: repeat(2, 9px); } }
 /* Uma linha só: computador, tabuleta e celular deitado */
 @media (min-width: 700px), (max-height: 519px) and (min-width: 560px) {
   .hud-dentro { grid-template-columns: auto auto auto minmax(0, 1fr) auto; column-gap: var(--e8); min-height: 48px; }
@@ -198,11 +199,11 @@
 /* Telas baixas em pé: aperta o que dá, sem perder alvo */
 @media (max-height: 700px) and (max-width: 699px) {
   /* fila e capitão passam por cima do mar, para sobrar papel */
-  .estreito { grid-template-rows: auto minmax(120px, 1fr) minmax(0, auto) auto; grid-template-areas: 'faixa' 'vista' 'mesa' 'acoes'; }
-  .capitao { grid-area: vista; align-self: end; }
+  .estreito { grid-template-rows: minmax(132px, 1fr) minmax(0, auto) auto; grid-template-areas: 'vista' 'mesa' 'acoes'; }
+  .faixa { grid-area: vista; align-self: start; } .capitao { grid-area: vista; align-self: end; }
   .capitao-balao { font-size: var(--f14); line-height: 1.25; }
   .capitao-retrato { width: 54px; margin-bottom: -38px; }
-  .ficha-topo { padding: 4px 78px 4px 10px; } .ficha-brasao { width: 30px; height: 30px; }
+  .ficha-topo { grid-template-columns: minmax(0, 1fr); padding: 3px 74px 3px 12px; } .ficha-brasao { display: none; }
   .campo { min-height: 44px; padding-top: 2px; padding-bottom: 2px; }
   .acoes { gap: 7px; padding-top: 7px; padding-bottom: calc(9px + var(--seg-baixo)); }
   .acoes .botao { min-height: 46px; padding: 3px 8px; } .acoes .botao > .ico { width: 24px; height: 24px; }
@@ -216,7 +217,7 @@
   .mesa::before { left: -12px; right: -100vw; top: -10vh; background: var(--noite-800) linear-gradient(var(--noite-500), var(--noite-500)) 0 0 / 3px 100% no-repeat; }
   .acoes { padding: 8px var(--beira) calc(10px + var(--seg-baixo)) 0; gap: 7px; } .acoes .botao { min-height: 44px; padding: 3px 8px; } .acoes .botao > .ico { width: 22px; height: 22px; }
   .capitao { padding: 0 20px 10px var(--beira); } .capitao-balao { font-size: var(--f14); } .capitao-retrato { margin-bottom: 0; width: 60px; }
-  .ficha-topo { padding: 4px 12px; } .ficha-brasao { width: 30px; height: 30px; }
+  .ficha-topo { grid-template-columns: minmax(0, 1fr); padding: 3px 12px; } .ficha-brasao { display: none; } .ficha-topo h1 { text-wrap: wrap; }
   .campo { min-height: 44px; padding-top: 2px; padding-bottom: 2px; }
 }
 

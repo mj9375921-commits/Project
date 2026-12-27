@@ -244,12 +244,14 @@ function cantarolar(gestos, voz, q, calibre = 1) {
   const abre = voz.sopro > 0.5 ? 0.8 : 0.62;
   const tilt = 1 - Math.exp(-2 * Math.PI * 4200 * voz.ataque / sr);
   const suave = 1 - Math.exp(-2 * Math.PI * Math.min(voz.brilho * 1.3, 10000) / sr);
+  const corpo = 1 - Math.exp(-2 * Math.PI * 800 / sr);
+  const presenca = voz.f0 < 135 ? 3.6 : 2.1;
   const nivel = dB(voz.ganho) * calibre;
   const fHz = [0, 0, 0, Math.min(3550 * voz.trato, 8000)];
   const bw = [75, 95, 140, 240];
   const A = new Float64Array(4), B = new Float64Array(4), C = new Float64Array(4), y1 = new Float64Array(4), y2 = new Float64Array(4);
   let ig = 0, resta = 0, g = null, av = 0, ah = 0, af = 0, tom = 0, nariz = 0, hz = 2000;
-  let fase = 0, tremor = 1, brilhoCiclo = 1, par = 0, inclina = 0, saiu = 0, saiu2 = 0, s1 = 0, s2 = 0, nx1 = 0, nx2 = 0, ny1 = 0, ny2 = 0, dc = 0, primeiro = true, vib = q() * 6;
+  let fase = 0, tremor = 1, brilhoCiclo = 1, par = 0, inclina = 0, saiu = 0, saiu2 = 0, s1 = 0, s2 = 0, nx1 = 0, nx2 = 0, ny1 = 0, ny2 = 0, dc = 0, peito = 0, primeiro = true, vib = q() * 6;
   let rnd = (q() * 4294967296) | 0;
 
   return (blocos) => {
@@ -269,7 +271,7 @@ function cantarolar(gestos, voz, q, calibre = 1) {
       tom += (g.tom - tom) * kT;
       nariz += (g.nariz - nariz) * kF;
       const av0 = av, ah0 = ah, af0 = af;
-      av += (g.voz * (1 - 0.72 * voz.sopro) - av) * kA;
+      av += (g.voz * (1 - 0.9 * voz.sopro) - av) * kA;
       ah += (g.sopro * g.voz * voz.sopro - ah) * kA;
       af += (g.ruido - af) * kA * 1.6;
       vib += 0.066;
@@ -283,7 +285,7 @@ function cantarolar(gestos, voz, q, calibre = 1) {
       // Nariz: um polo fixo e um zero que se afasta dele quanto mais fanha a voz.
       const fp = 285 * voz.trato, fz = fp * (1 + 1.25 * nariz);
       const rp = Math.exp(-Math.PI * 100 / sr), pc = -rp * rp, pb = 2 * rp * Math.cos(2 * Math.PI * fp / sr), pa = 1 - pb - pc;
-      const zb = 2 * rp * Math.cos(2 * Math.PI * fz / sr), za = 1 / (1 - zb - pc), claro = 1 + 1.6 * nariz;
+      const zb = 2 * rp * Math.cos(2 * Math.PI * fz / sr), za = 1 / (1 - zb - pc), claro = 1 + 3 * nariz;
       const gs = Math.tan(Math.PI * hz / sr), kq = 0.7, ga = 1 / (1 + gs * (gs + kq)), gb = gs * ga, gc = gs * gb;
       const dv = (av - av0) / BLOCO, dh = (ah - ah0) / BLOCO, dfr = (af - af0) / BLOCO;
       let a = av0, h = ah0, fr = af0;
@@ -308,7 +310,7 @@ function cantarolar(gestos, voz, q, calibre = 1) {
         if (antes > 0 && antes < 1) glote += 0.5 * (1 - antes) * (1 - antes);
         else if (antes <= 0 && antes > -1) glote -= 0.5 * (1 + antes) * (1 + antes);
         inclina += (glote * brilhoCiclo - inclina) * tilt;
-        let v = inclina * a + r * h * (fase < oq ? 0.17 : 0.07);
+        let v = inclina * a + r * h * (fase < oq ? 0.5 : 0.24);
         const nz = (v - zb * nx1 - pc * nx2) * za * claro;
         nx2 = nx1; nx1 = v;
         v = pa * nz + pb * ny1 + pc * ny2;
@@ -316,7 +318,8 @@ function cantarolar(gestos, voz, q, calibre = 1) {
         for (let k = 0; k < 4; k++) { v = A[k] * v + B[k] * y1[k] + C[k] * y2[k]; y2[k] = y1[k]; y1[k] = v; }
         const v3 = r - s2, b1 = ga * s1 + gb * v3, b2 = s2 + gb * s1 + gc * v3;
         s1 = 2 * b1 - s1; s2 = 2 * b2 - s2;
-        v += b1 * kq * fr * 0.2;
+        peito += (v - peito) * corpo;
+        v += (v - peito) * presenca + b1 * kq * fr * 0.55; // presença: é o que faz a voz existir em caixinha de celular
         saiu += (v - saiu) * suave;
         saiu2 += (saiu - saiu2) * suave;
         dc += (saiu2 - dc) * 0.018; // passa-altas perto de 70 Hz
@@ -340,12 +343,12 @@ function calibrar(id) {
   return calibres.get(id);
 }
 
-/** Fala inteira de uma vez, sem contexto: serve para medir. */
-export function sintetizar(id, texto, { humor = 'neutro', semente = 1 } = {}) {
+/** Fala inteira num só pedaço de memória, aos poucos: é a multidão da cidade, e serve para medir. */
+export function* sintetizar(id, texto, { humor = 'neutro', semente = 1 } = {}) {
   const q = acaso(semente), voz = perfil(id, humor);
   const proximo = cantarolar(escrever(texto, voz, q), voz, q, calibrar(id));
   const partes = [];
-  for (let p = proximo(60); p; p = proximo(60)) partes.push(p);
+  for (let p = proximo(120); p; p = proximo(120)) { partes.push(p); yield; }
   const x = new Float32Array(partes.reduce((s, p) => s + p.length, 0));
   let i = 0;
   for (const p of partes) { x.set(p, i); i += p.length; }
