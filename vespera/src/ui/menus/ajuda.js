@@ -24,7 +24,7 @@ const DETALHES = [
     ['multar', 'Multar', 'Só depois de revelada a irregularidade. O navio passa e paga.'], ['apreender', 'Apreender', 'Armas e carga escondida ficam com você. A bandeira não gosta nada.'],
   ]],
   ['O mundo', [
-    ['energia', 'Reservas', 'Cada potência gasta seus bens toda noite. Quem fica sem culpa você, e a Tensão sobe.'],
+    ['energia', 'Reservas', 'Cada potência gasta seus bens toda noite. Quem fica sem culpa você, e a Tensão sobe.'], ['povo', 'Desgaste', 'Toda noite o Povo e as relações caem um pouco, mais a cada ato. O relatório avisa antes.'],
     ['florim', 'Pedágio', '5% agrada, 10% ninguém comenta, 20% irrita.'], ['militar', 'Navios de guerra', 'Encher só um arsenal desequilibra o mar. Diferença grande alimenta a Tensão.'],
     ['alerta', 'Última chance', 'Antes de cada derrota há uma cena de crise. Nada acaba de surpresa.'],
   ]],

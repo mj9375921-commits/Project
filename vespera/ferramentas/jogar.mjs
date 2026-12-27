@@ -173,6 +173,7 @@ async function jogar(semente) {
         const objeto = escolher(abertos);
         await acionar(`objeto-${objeto}`);
         await pagina.waitForTimeout(120);
+        if (await existe('dica-ok')) { await acionar('dica-ok'); await pagina.waitForTimeout(120); }
         await olhar(`folha-${objeto}`);
         const prefixo = { telefone: 'ligar-', mapa: 'tarifa-', obras: 'obra-', armazem: 'armazem-', rua: 'rua-' }[objeto];
         const itens = pagina.locator(`.folha [data-t^="${prefixo}"]:visible:not([aria-disabled="true"]):not([disabled])`);
