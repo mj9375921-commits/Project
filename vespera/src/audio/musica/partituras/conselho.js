@@ -1,6 +1,6 @@
 // Conselho. Marcha torta em Sol menor: compassos de 4 e de 3 se revezam, como uma cerimônia com uma perna mais curta.
 export const CONSELHO = {
-  tom: 'Sol menor', compasso: [4, 3], andamento: 104, rubato: 0, volume: 1,
+  tom: 'Sol menor', compasso: [4, 3], andamento: 104, rubato: 0, volume: 1.72,
   laco: ['A', 'A2', 'B', 'A', 'C', 'B'],
   secoes: {
     A: {

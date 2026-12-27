@@ -98,7 +98,7 @@ export const EVENTOS_CRISE = [
     id: 'crise_povo', momento: ['manha', 'turno', 'noite'], prioridade: 50, quando: { max: { povo: 12 } }, lugar: 'doca',
     falas: [
       n('Na porta da Torre há umas trezentas velas. Todas apagadas. Ninguém grita. Vieram mostrar que estão ali e que não vão acender.'),
-      f('baltazar', 'triste', 'Eu disse para trazerem cartazes. Eles disseram que quem está de um lado da porta sabe o que quem está do outro fez.', { diaMin: 7 }),
+      f('baltazar', 'triste', 'Eu disse para trazerem cartazes. Eles disseram que não precisa, que do lado de dentro já sabem o motivo.', { diaMin: 7 }),
       f('iris', 'serio', 'Raiva tem conserto. Isto é cansaço. Amanhã eles não vêm mais, e aí a Torre só tem paredes.'),
     ],
     escolhas: [

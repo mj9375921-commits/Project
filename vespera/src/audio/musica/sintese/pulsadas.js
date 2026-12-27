@@ -200,7 +200,7 @@ export function* contrabaixo(midi) {
   const beta = 0.17 + 0.04 * s();
   yield* corda(x, sr, caixa, { f0: f0 * 2 ** (-0.4 / 1200), t60: t60 * 0.7, fAgudo: 900, t60Agudo: 0.5, beta, chiado: 0.5, ganho: 0.75 });
   yield* corda(x, sr, caixa, { f0: f0 * 2 ** (0.9 / 1200), t60: t60 * 1.2, fAgudo: 900, t60Agudo: 0.42, beta: beta * 0.9, chiado: 0, ganho: 0.35 });
-  passaAlta(x, 26, sr);
+  passaAlta(passaAlta(x, 48, sr), 40, sr); // o subgrave só gasta volume: caixinha nenhuma o toca
   aparar(x, 24, Math.floor(x.length * 0.3));
   return { sr, dados: x, medir: [0, 0.45] };
 }

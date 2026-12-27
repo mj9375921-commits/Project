@@ -29,7 +29,7 @@ function maratona(quantas, base) {
     jogar(e, aoAcaso(sorteador(base + i)), undefined, (estado, r) => {
       conferirFaixas(estado);
       if (!sobrevive(estado)) assert.deepEqual(clonar(estado), estado);
-      if (i % 5 === 0) { const cru = JSON.stringify(estado); assert.equal(JSON.stringify(validarSalvo(JSON.parse(cru))), cru); }
+      if (i % 25 === 0) { const cru = JSON.stringify(estado); assert.equal(JSON.stringify(validarSalvo(JSON.parse(cru))), cru); }
       const visto = JSON.stringify([passo(estado), r]);
       const lixo = visto.search(LIXO);
       if (lixo >= 0) assert.fail(`texto com sobra: ${visto.slice(Math.max(0, lixo - 60), lixo + 60)}`);

@@ -1,6 +1,6 @@
 // Tensa. Suspense em ré frígio: o tema não passa da primeira célula, e o relógio de madeira conta.
 export const TENSA = {
-  tom: 'Ré frígio', compasso: 4, andamento: 66, rubato: 0, volume: 1, retoma: true,
+  tom: 'Ré frígio', compasso: 4, andamento: 66, rubato: 0, volume: 1.80, retoma: true,
   laco: ['P', 'Q', 'P', 'R'],
   secoes: {
     P: {
@@ -17,7 +17,7 @@ export const TENSA = {
     Q: {
       harmonia: 'Dm | Bbm6/Db | Dm9/A | Ebm6 | Dm | Bbm6 | Gm6 | A7b9',
       linhas: {
-        cobra: 'p D4:4 | Db4:4 | D4:2 F4:2 | < Gb4:4 | mp F4:4 | Db4:4 | p D4:2 Bb3:2 | C#4:4',
+        cobra: 'p F4:4 | Db4:4 | D4:2 F4:2 | < Gb4:4 | mp F4:4 | Db4:4 | p D4:2 Bb3:2 | C#4:4',
         pedal: 'mp D2:1.5 D2:2.5 | Db2:1.5 Db2:2.5 | A1:1.5 A1:2.5 | Eb2:1.5 Eb2:2.5 | D2:1.5 D2:2.5 | Bb1:1.5 Bb1:2.5 | G1:1.5 G1:2.5 | A1:1.5 A1:2.5',
       },
       vestes: [

@@ -36,13 +36,13 @@ function criarConversa(ctx, { lugar = 'gabinete', capitao = null, sobreCena = fa
   let ultimo = {};
   const lados = { esq: h('div', { classe: 'dlg-retrato esq', 'aria-hidden': 'true' }), dir: h('div', { classe: 'dlg-retrato dir', 'aria-hidden': 'true' }) };
   const placa = h('header', { classe: 'dlg-placa' });
-  const linha = h('p', { classe: 'dlg-texto', 'aria-hidden': 'true' });
+  const linha = h('p', { classe: 'dlg-texto rola', 'aria-hidden': 'true' });
   const ouvido = h('p', { classe: 'so-leitor', 'aria-live': 'polite' });
   const seguir = botaoIcone({ icone: 'seta', rotulo: 'Seguir', classe: 'dlg-seguir', aoTocar: (ev) => { ev.stopPropagation(); avancar(); } });
   const saltar = botao({ texto: 'Pular conversa', tipo: 'noite', t: 'pular-falas', aoTocar: () => { pulou = true; avancar(); if (passar) avancar(); } });
   saltar.classList.add('dlg-pular');
   const papel = h('div', { classe: 'dlg-papel papel' }, crise && h('p', { classe: 'dlg-crise' }, svg(icone('alerta')), 'Crise'), placa, linha, ouvido, seguir);
-  const escolhas = h('div', { classe: 'dlg-escolhas', role: 'group', 'aria-label': 'Escolhas' });
+  const escolhas = h('div', { classe: 'dlg-escolhas rola', role: 'group', 'aria-label': 'Escolhas' });
   const el = h('section', { classe: `dialogo ${sobreCena ? 'sobre-cena' : ''} ${retraido ? 'retraido' : ''}`, 'aria-label': 'Conversa', dados: { lugar }, aoClick: (ev) => { if (!ev.target.closest('button')) avancar(); } },
     !sobreCena && h('div', { classe: 'dlg-fundo', 'aria-hidden': 'true' }, svg(fundo(lugar), 'dlg-fundo-svg')),
     h('div', { classe: 'dlg-palco' }, lados.esq, lados.dir), saltar, h('div', { classe: 'dlg-mesa' }, papel, escolhas));

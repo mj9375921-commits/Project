@@ -1,6 +1,6 @@
 // Noite no gabinete. Ré menor, quase sozinho. O tema desmontado: cada célula espera a outra no escuro.
 export const NOITE = {
-  tom: 'Ré menor', compasso: 4, andamento: 63, rubato: 0.05, preguica: 0.015, volume: 1, retoma: true, sala: 1.25, tenso: 1,
+  tom: 'Ré menor', compasso: 4, andamento: 63, rubato: 0.05, preguica: 0.015, volume: 2.00, retoma: true, sala: 1.25, tenso: 1,
   laco: ['A', 'A2', 'B', 'C'],
   secoes: {
     A: {

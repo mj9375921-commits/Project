@@ -3,7 +3,7 @@ const HARMONIA = 'Dm9 | A7/C# | C7 | G7/B | Bbmaj7 | Gm9 | Em7b5:1.5 A7b9:2.5 | 
 const CANTO = 'mf D4:1 | Bb4:1.5^ A4:1.5 F4:1 | G4:3 E4:1 | C5:1.5^ Bb4:1.5 G4:1 | A4:3 F4:1 | f D5:1.5^ C5:1.5 A4:1 | Bb4:1.5 A4:1.5 F4:1 | G4:1.5 Bb4:1.5 C#4:1 | D4:3';
 
 export const VESPERA = {
-  tom: 'Ré menor', compasso: 4, andamento: 116, rubato: 0, volume: 1, retoma: true,
+  tom: 'Ré menor', compasso: 4, andamento: 116, rubato: 0, volume: 1.08, retoma: true,
   entrada: ['intro'], laco: ['A', 'A2', 'B', 'C', 'A2', 'B'],
   secoes: {
     intro: {
@@ -23,7 +23,7 @@ export const VESPERA = {
       harmonia: HARMONIA,
       linhas: {
         melodia: CANTO,
-        contra: 'mf r:1 F3:1.5 E3:1.5 | E3:1.5 G3:1.5 A3:1 | r:1 Bb3:1.5 A3:1.5 | G3:1.5 B3:1.5 D4:1 | F4:3 E4:1 | D4:3 C4:1 | Bb3:1.5 G3:2.5 | F3:3',
+        contra: 'mf r:1 F3:1.5 D3:1.5 | E3:1.5 G3:1.5 A3:1 | r:1 Bb3:1.5 A3:1.5 | G3:1.5 B3:1.5 D4:1 | F4:3 E4:1 | D4:3 C4:1 | Bb3:1.5 G3:2.5 | F3:3',
       },
       vestes: [
         ['acordeao: melodia', 'clarinete: melodia v70', 'cordas: contra', 'contrabaixo: ~tango', 'violao: ~tango_violao', 'bateria: ~tango_bateria'],

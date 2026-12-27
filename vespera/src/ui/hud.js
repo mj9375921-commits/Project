@@ -98,7 +98,8 @@ export function criarHud(ctx) {
     const r = peca.el.getBoundingClientRect();
     const meia = ficha.offsetWidth / 2;
     // Em duas linhas, embaixo do Tesouro estão outros medidores: ali o número pousa à esquerda dele.
-    const deLado = peca === pecas.tesouro && medidores.getBoundingClientRect().top >= r.bottom - 6;
+    const deLado = peca === pecas.tesouro && medidores.getBoundingClientRect().top >= r.bottom - 6
+      && (horas.hidden || horas.getBoundingClientRect().right <= r.left - 2 * meia);
     const x = deLado ? r.left - 2 * meia - 2 : Math.max(4, Math.min(innerWidth - 2 * meia - 4, r.left + r.width / 2 - meia));
     const y = deLado ? r.top + (r.height - ficha.offsetHeight) / 2 : dentro.getBoundingClientRect().bottom + 9;
     const pousar = () => {

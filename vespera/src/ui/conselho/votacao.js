@@ -47,7 +47,7 @@ export function apurar(ctx, { p, r, nomes, rosto, el }) {
   const urna = (v, nome) => h('div', { classe: `vot-urna ${v}` }, svg(icone(`voto_${v}`), 'vot-icone'), numeros[v], h('span', {}, nome));
   const palco = h('div', { classe: 'vot-palco', 'aria-live': 'polite' });
   const fila = h('ol', { classe: 'vot-fila', 'aria-hidden': 'true' }, ordem.map((v) => h('li', { dados: { quem: v.delegado } }, svg(retrato(rosto(quem[v.delegado])), 'vot-mini'))));
-  const caixa = h('div', { classe: 'vot', role: 'dialog', 'aria-label': 'Votação', tabindex: '-1', aoClick: () => adiantar() },
+  const caixa = h('div', { classe: 'vot fala-em-curso', role: 'dialog', 'aria-label': 'Votação', tabindex: '-1', aoClick: () => adiantar() },
     h('div', { classe: 'vot-urnas' }, urna('sim', 'Sim'), urna('nao', 'Não'), urna('neutro', 'Abstenções')), palco, fila);
 
   const calmo = movimentoReduzido();

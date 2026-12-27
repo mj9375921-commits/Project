@@ -83,7 +83,7 @@
 /* ---------- O Estreito ---------- */
 .estreito {
   --beira: 12px;
-  display: grid; overflow: hidden; padding: calc(var(--seg-topo) + var(--hud) + 7px) var(--seg-dir) 0 var(--seg-esq);
+  display: grid; overflow: hidden; overflow: clip; /* clip: nem o foco consegue rolar a tela */ padding: calc(var(--seg-topo) + var(--hud) + 7px) var(--seg-dir) 0 var(--seg-esq);
   grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(40px, 1fr) auto minmax(0, auto) auto;
   grid-template-areas: 'faixa' 'vista' 'capitao' 'mesa' 'acoes';
 }

@@ -3,7 +3,7 @@ const COMECO = 'mf D4:.25 F#4:.25 G4:.25 | Eb5:.5^ D5:.25 C#5:.25 D5:.25 Bb4:.5 
 const B_COMECO = 'mp F4:.25 A4:.25 Bb4:.25 | D5:.75 C5:.25 Bb4:.5 F4:.5 | D5:.75 F5:.25 Eb5:.25 D5:.25 B4:.5 | C5:.75 Eb5:.25 G5:.5 Eb5:.5 | D5:.25 C5:.5 A4:.25 F4:.5 r:.5';
 
 export const RESSACA = {
-  tom: 'Sol menor', compasso: 2, andamento: 78, rubato: 0.015, ginga: { passo: 0.25, quanto: 0.1 }, volume: 1, retoma: true,
+  tom: 'Sol menor', compasso: 2, andamento: 78, rubato: 0.015, ginga: { passo: 0.25, quanto: 0.1 }, volume: 1.17, retoma: true,
   entrada: ['intro'], laco: ['A', 'A2', 'B', 'B2', 'A', 'C', 'A2'],
   secoes: {
     intro: {

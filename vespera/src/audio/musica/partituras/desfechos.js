@@ -2,8 +2,8 @@ import { TEMA_ABERTO } from '../tema.js';
 
 // Vitória. Ré maior: a sexta vira maior e a corrente, em vez de cair no fim, sobe até o ré.
 export const VITORIA = {
-  tom: 'Ré maior', compasso: 3, andamento: 104, rubato: 0.03, volume: 1, tenso: 0,
-  laco: ['A', 'B', 'A2', 'C'],
+  tom: 'Ré maior', compasso: 3, andamento: 104, rubato: 0.03, volume: 1.20, tenso: 0,
+  laco: ['A', 'B', 'A2', 'C', 'B', 'A2'],
   secoes: {
     A: {
       harmonia: 'D6 | A7/E | Gmaj7 | D6/F# | Bm7 | Em9 | A7sus4:1 A7:2 | Dadd9',
@@ -51,7 +51,7 @@ export const VITORIA = {
 
 // Derrota. O tema quebrado: cada içada para no meio, e a queda (dó sustenido) fica sem o ré que a segurava.
 export const DERROTA = {
-  tom: 'Ré menor', compasso: 4, andamento: 58, rubato: 0.05, preguica: 0.02, volume: 1, sala: 1.4, tenso: 0,
+  tom: 'Ré menor', compasso: 4, andamento: 58, rubato: 0.05, preguica: 0.02, volume: 1.91, sala: 1.4, tenso: 0,
   laco: ['A', 'A2'],
   secoes: {
     A: {
@@ -83,11 +83,11 @@ export const DERROTA = {
 
 // Agridoce. Valsa em que maior e menor se revezam a cada par de compassos, e o acorde final não tem terça.
 export const AGRIDOCE = {
-  tom: 'Ré maior e menor', compasso: 3, andamento: 84, rubato: 0.045, volume: 1, tenso: 0,
+  tom: 'Ré maior e menor', compasso: 3, andamento: 84, rubato: 0.045, volume: 1.58, tenso: 0,
   laco: ['A', 'B', 'A', 'C'],
   secoes: {
     A: {
-      harmonia: 'Dmaj7 | A7/C# | C9 | Fmaj7/A | Bm7 | Gm9 | Em7:1 A7:2 | Dsus2',
+      harmonia: 'Dmaj7 | A7/C# | C9 | Fmaj7 | Bm7 | Gm9 | Em7:1 A7:2 | Dsus2',
       linhas: {
         melodia: 'mp D4:1 | B4:1.5~ A4:.5 F#4:1 | G4:2 E4:1 | C5:1.5 Bb4:.5 G4:1 | A4:2 F4:1 | mf D5:1.5 C#5:.5 A4:1 | Bb4:1.5 A4:.5 F4:1 | mp G4:1 B4:1 C#4:1 | D4:2',
         contracanto: 'p F#3:3 | E3:1 G3:1 A3:1 | Bb3:2 G3:1 | A3:1 C4:2 | D4:2 A3:1 | Bb3:2 A3:1 | G3:3 | A3:3',

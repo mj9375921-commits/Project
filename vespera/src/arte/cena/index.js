@@ -246,7 +246,8 @@ export function criarCena(canvas, { reduzirMovimento = false } = {}) {
   }
   // Aparelho que não acompanha: menos pixels, mesma pintura. No máximo dois degraus.
   function vigiar(dt) {
-    if (animacao || etapas.length || mescla < 1) return; contados++; if (dt > 0.027) lentos++; if (contados < 120) return;
+    if (animacao || etapas.length || mescla < 1) return; contados++; if (dt > 0.04) lentos++; // 30 por segundo é economia de bateria, não lentidão
+    if (contados < 120) return;
     const mal = lentos > 70; contados = lentos = 0; if (mal && dpr > 1.2) { tetoDpr = Math.max(1.2, dpr * 0.78); cena.redimensionar(); }
   }
   const religar = () => { if (ligado && !document.hidden) { cancelAnimationFrame(quadroPedido); ultimo = performance.now(); quadroPedido = requestAnimationFrame(laco); } };

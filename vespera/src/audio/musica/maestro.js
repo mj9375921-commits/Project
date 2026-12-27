@@ -6,19 +6,19 @@ import { PARTITURAS } from './partituras/index.js';
 
 const ANTECEDENCIA = 0.25;      // segundos agendados à frente
 const ANTECEDENCIA_OCULTA = 1.6; // com a aba escondida o temporizador só bate uma vez por segundo
-const MAX_VOZES = 28;
+const MAX_VOZES = 21; // mais as que estão se calando: nunca passa de 28
 const CAMADAS = [null, [0.18, 0.5], [0.32, 0.7], [0.5, 0.85], [0.66, 0.95]]; // em que tensão cada camada nasce e chega ao máximo
 
 // vol: equilíbrio da orquestra · corte: brilho (Hz) com força média · ataque/solta: constantes de tempo
 const ORQUESTRA = {
-  violao: { vol: 0.9, pan: -0.22, sala: 0.24, corte: 4200, solta: 0.07 },
-  bandolim: { vol: 0.62, pan: 0.28, sala: 0.3, corte: 5600, solta: 0.06 },
-  contrabaixo: { vol: 1.05, pan: 0.04, sala: 0.1, corte: 1500, solta: 0.05, mono: true },
+  violao: { vol: 0.8, pan: -0.22, sala: 0.24, corte: 5400, solta: 0.07 },
+  bandolim: { vol: 0.62, pan: 0.28, sala: 0.3, corte: 7200, solta: 0.06 },
+  contrabaixo: { vol: 0.9, pan: 0.04, sala: 0.1, corte: 1900, solta: 0.05, mono: true },
   vibrafone: { vol: 0.62, pan: 0.32, sala: 0.42, corte: 5200, solta: 0.28, tremor: [4.3, 0.13] },
   sino: { vol: 0.42, pan: -0.45, sala: 0.95, corte: 2200, solta: 1.2 },
-  clarinete: { vol: 0.74, pan: 0.1, sala: 0.36, corte: 3000, ataque: 0.028, solta: 0.05, mono: true, vibrato: [5.1, 0.0042], sopro: true },
-  acordeao: { vol: 0.58, pan: -0.12, sala: 0.3, corte: 2900, ataque: 0.022, solta: 0.055, sopro: true },
-  cordas: { vol: 0.62, pan: 0.18, sala: 0.46, corte: 2300, ataque: 0.1, solta: 0.2, sopro: true },
+  clarinete: { vol: 0.74, pan: 0.1, sala: 0.36, corte: 4000, ataque: 0.028, solta: 0.05, mono: true, vibrato: [5.1, 0.0042], sopro: true },
+  acordeao: { vol: 0.58, pan: -0.12, sala: 0.3, corte: 3900, ataque: 0.022, solta: 0.055, sopro: true },
+  cordas: { vol: 0.62, pan: 0.18, sala: 0.46, corte: 3000, ataque: 0.1, solta: 0.2, sopro: true },
   bateria: { vol: 0.62, pan: 0.05, sala: 0.22, solta: 0.05 },
 };
 
@@ -158,7 +158,7 @@ export function criarMaestro(ctx, saida, opcoes = {}) {
     const ajuste = ex.faixa.mesa?.[inst] ?? 1;
     entrada.gain.value = camada ? 0 : o.vol * ajuste;
     envio.gain.value = o.sala * (ex.faixa.sala ?? 1);
-    const canal = { entrada, camada, cheio: o.vol, nivel: camada ? 0 : 1, osciladores: [] };
+    const canal = { entrada, camada, cheio: o.vol * 0.75, nivel: camada ? 0 : 1, osciladores: [] };
     if (ctx.createStereoPanner) {
       const pan = ctx.createStereoPanner();
       pan.pan.value = o.pan;
@@ -213,15 +213,17 @@ export function criarMaestro(ctx, saida, opcoes = {}) {
       }
       return;
     }
+    if (opcoes.filtro && !opcoes.filtro(e)) return;
     const am = banco.amostra(e.inst, e.midi);
     if (!am) return; // instrumento ainda sendo construído: a música segue sem ele
 
     for (let i = vozes.length - 1; i >= 0; i--) if (vozes[i].fim <= ctx.currentTime) vozes.splice(i, 1);
     if (o.mono) for (const v of vozes) if (v.canal === canal && v.inicio < t) calar(v, t, e.ligada ? 0.03 : 0.018);
-    const soando = vozes.filter((v) => v.fim > t);
-    if (soando.length >= MAX_VOZES) {
+    const soando = vozes.filter((v) => v.fim > t && !v.calada);
+    if (soando.length >= MAX_VOZES) { // cala a mais antiga que já deixou o seu recado
       const vitima = soando.reduce((a, b) => (b.inicio < a.inicio ? b : a));
-      calar(vitima, Math.max(ctx.currentTime, Math.min(t, vitima.fim)), 0.02);
+      vitima.calada = true;
+      calar(vitima, Math.max(ctx.currentTime, t - 0.08), 0.012);
     }
 
     const fonte = ctx.createBufferSource();

@@ -101,7 +101,7 @@ export function criarTutorial(ctx) {
         pronto();
       }
       // Com a dica aberta, nem teclado nem leitor de tela alcançam o que está atrás dela.
-      const atras = ['app', 'topo'].map((x) => document.getElementById(x)).filter((x) => x && !x.inert);
+      const atras = [document.getElementById('app'), document.getElementById('topo'), ...document.getElementById('camada').children].filter((x) => x && !x.inert);
       atras.forEach((x) => { x.inert = true; });
       atual = { encerrar };
       document.getElementById('camada').append(el);

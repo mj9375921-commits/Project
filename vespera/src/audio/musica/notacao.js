@@ -105,6 +105,7 @@ export function abrirAcorde(acorde, [grave, agudo], anterior) {
       else if (salto === 2 && v[i] < 54) custo += 6;
       else if (salto > 9) custo += 5;
     }
+    for (let i = 0; i < 2; i++) for (let j = i + 2; j < 4; j++) if (v[j] - v[i] === 13) custo += 16; // nona menor arranha
     if (v[3] - v[0] > 17) custo += 6;
     if (anterior) for (let i = 0; i < 4; i++) custo += Math.abs(v[i] - anterior[i]) * 0.9;
     else custo += Math.abs((v[0] + v[3]) / 2 - (grave + agudo) / 2) * 0.6;

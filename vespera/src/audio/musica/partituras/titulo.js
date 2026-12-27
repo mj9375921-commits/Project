@@ -2,7 +2,7 @@ import { TEMA, TEMA_HARMONIA } from '../tema.js';
 
 // Valsa da Corrente. Ré menor, seção B em Fá maior. Introdução · A A' B A'' coda.
 export const TITULO = {
-  tom: 'Ré menor', compasso: 3, andamento: 92, rubato: 0.04, volume: 1,
+  tom: 'Ré menor', compasso: 3, andamento: 92, rubato: 0.04, volume: 1.36,
   entrada: ['intro'], laco: ['A', 'A2', 'B', 'A3', 'coda'],
   secoes: {
     intro: {

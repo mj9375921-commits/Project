@@ -1,6 +1,6 @@
 // Conversa. Leito para diálogo: grave e médio, pouca nota, nada que dispute atenção com a leitura.
 export const CONVERSA = {
-  tom: 'Fá maior e Ré menor', compasso: 4, andamento: 72, rubato: 0.02, volume: 1, retoma: true,
+  tom: 'Fá maior e Ré menor', compasso: 4, andamento: 72, rubato: 0.02, volume: 2.02, retoma: true,
   laco: ['X', 'Y', 'X', 'Z'],
   secoes: {
     X: {

@@ -1,6 +1,6 @@
 // Relatório do pôr do sol, contas da madrugada e a virada para o dia seguinte.
 import {
-  ARSENAL_DESIGUAL, CARTA, DIAS, EM_FALTA, ESCOLA, NOITES_NO_VERMELHO, POVO_NOITE, REGRAS_DO_DIA, TARIFAS, TELEFONE, TENSAO_DIARIA, atoDoDia,
+  ARSENAL_DESIGUAL, CARTA, DESGASTE, DIAS, EM_FALTA, ESCOLA, NOITES_NO_VERMELHO, POVO_NOITE, REGRAS_DO_DIA, TARIFAS, TELEFONE, TENSAO_DIARIA, atoDoDia,
 } from './numeros.js';
 import { NOME_BEM, POTENCIAS, falar, florins, plural } from './vocabulario.js';
 import { custeio, emFalta, necessidades, precoAoVivo, situacaoEstoque } from './economia.js';
@@ -71,6 +71,13 @@ function respirarTensao(e) {
   mudar(e, 'tensao', Math.max(0, TENSAO_DIARIA[e.ato] + corrida - (temObra(e, 'bateria') ? 1 : 0)));
 }
 
+/** Quanto mais alto o apoio, mais ele escorre: ninguém fica em 100 sem trabalho. */
+function desgastar(e) {
+  const perder = (chave, v, base) => mudar(e, chave, -base - Math.max(0, v - DESGASTE.conforto) * DESGASTE.folga);
+  perder('povo', e.povo, DESGASTE.povo[e.ato]);
+  POTENCIAS.forEach((p) => perder(`rel.${p}`, e.rel[p], DESGASTE.rel[e.ato]));
+}
+
 function ouvirPovo(e) {
   if (temObra(e, 'refeitorio')) mudar(e, 'povo', POVO_NOITE.refeitorio);
   if (precoAoVivo(e, 'comida') > POVO_NOITE.precoAlto) mudar(e, 'povo', POVO_NOITE.caro);
@@ -111,6 +118,7 @@ export function virarNoite(e, r) {
   cobrarFaltas(e, r);
   respirarTensao(e);
   for (const [faccao, taxa] of Object.entries(e.tarifa)) mudar(e, `rel.${faccao}`, TARIFAS[taxa] ?? 0);
+  desgastar(e);
   ouvirPovo(e);
   lucrarComEscola(e);
   cumprirPalavra(e, r);

@@ -95,6 +95,8 @@ export const ACOLHER = { povoComPao: 3, povoSemPao: -2, origem: -3, precoDoPao: 
 export const CONSUMO = 1;
 export const CUSTEIO = { 1: 60, 2: 80, 3: 100 };
 export const TENSAO_DIARIA = { 1: 1, 2: 1.5, 3: 2 };
+/** A espera cansa todo mundo: perda por noite, por ato. `folga` é a fração extra perdida do que passa de `conforto`. */
+export const DESGASTE = { povo: { 1: 1, 2: 2, 3: 3 }, rel: { 1: 0, 2: 1, 3: 1.5 }, conforto: 60, folga: 0.08 };
 export const EM_FALTA = { rel: -3, tensao: 1.5 };
 export const ARSENAL_DESIGUAL = [[5, 3], [3, 1]];
 export const POVO_NOITE = { refeitorio: 1, precoAlto: 110, caro: -1, vermelho: -2 };

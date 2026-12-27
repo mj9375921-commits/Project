@@ -4,7 +4,7 @@ const CANTO = 'mp D4:1 | Bb4:2.5 A4:.5 F4:1 | G4:3 E4:1 | C5:2 Bb4:1 G4:1 | A4:3
 const TENOR = 'p F3:4 | E3:2 G3:2 | F3:2 E3:2 | E3:2 C3:1 D3:1 | F3:3 E3:1 | D3:2 F3:2 | F3:2 E3:2 | D3:2 C3:2';
 
 export const MARE = {
-  tom: 'Fá maior', compasso: 4, andamento: 76, rubato: 0.022, preguica: 0.022, ginga: { passo: 0.5, quanto: 0.07 }, volume: 1, retoma: true,
+  tom: 'Fá maior', compasso: 4, andamento: 76, rubato: 0.022, preguica: 0.022, ginga: { passo: 0.5, quanto: 0.07 }, volume: 1.51, retoma: true,
   entrada: ['intro'], laco: ['A', 'A2', 'B', 'A', 'C', 'D', 'B', 'A2'],
   secoes: {
     intro: {
@@ -32,11 +32,11 @@ export const MARE = {
       vestes: [
         ['clarinete: melodia', 'violao: ~morna', 'contrabaixo: ~morna_baixo', 'cordas: tenor v75', 'bateria: ~escova_morna v75'],
         ['bandolim: melodia', 'violao: ~morna', 'contrabaixo: ~morna_baixo', 'acordeao: tenor +12 v55', 'bateria: ~escova_morna v75'],
-        ['vibrafone: melodia', 'violao: ~morna', 'contrabaixo: ~morna_baixo', 'clarinete: tenor v65', 'bateria: ~escova_morna v60'],
+        ['vibrafone: melodia', 'violao: ~morna', 'contrabaixo: ~morna_baixo', 'acordeao: tenor v60', 'bateria: ~escova_morna v60'],
       ],
     },
     B: {
-      harmonia: 'Fmaj7 | D7b9/F# | Gm9 | C9 | Dm9 | Bbmaj7:2 Bbm6:2 | C7sus4:2 C7:2 | F6',
+      harmonia: 'Fmaj7 | D7b9/F# | Gm9 | C9 | Fmaj7/A | Bbmaj7:2 Bbm6:2 | C7sus4:2 C7:2 | F6',
       linhas: {
         melodia: 'mp C5:1.5 A4:1.5 F4:.5 G4:.5 | A4:3 r:.5 A4:.5 | Bb4:1.5 G4:1.5 E4:.5 F4:.5 | G4:3 r:1 | mf A4:1.5 F4:1.5 D4:.5 E4:.5 | F4:2 Bb4:2 | mp A4:1.5 G4:1.5 E4:1 | F4:3 r:1',
         resposta: 'p r:4 | r:2 C5:1 Eb5:1 | r:4 | r:1 E5:1 D5:1 Bb4:1 | r:4 | r:4 | r:4 | r:1 A4:1 C5:1 D5:1',

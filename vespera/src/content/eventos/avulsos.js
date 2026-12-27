@@ -6,7 +6,7 @@ const n = (texto, quando) => f('narrador', 'neutro', texto, quando);
 // ================================================================ MANHÃ
 const MANHA = [
   {
-    id: 'terca_na_terca', momento: 'manha', peso: 3, quando: { diaMin: 2, diaMax: 6 }, lugar: 'doca',
+    id: 'terca_na_terca', momento: ['manha', 'turno'], peso: 3, quando: { diaMin: 2, diaMax: 6 }, lugar: 'doca',
     falas: [
       n('Há onze navios parados na frente do cais, todos adiantados, todos furiosos. O calendário do porto diz terça. O do Ministério também diz terça, mas de outra semana.'),
       f('iris', 'serio', 'O antigo Guardião marcava tudo por “terça, às nove”. Ninguém nunca perguntou qual terça. Funcionou por anos, porque todos tinham vergonha de perguntar.'),
@@ -25,7 +25,7 @@ const MANHA = [
     ],
   },
   {
-    id: 'pombo', momento: 'manha', peso: 3, quando: { diaMin: 3, diaMax: 12 }, lugar: 'gabinete',
+    id: 'pombo', momento: ['manha', 'turno'], peso: 5, quando: { diaMin: 3, diaMax: 12 }, lugar: 'gabinete',
     falas: [
       n('O cabo Damião Cinzas prendeu um pombo. Por espionagem. O pombo está numa cadeira, algemado com um elástico.'),
       n('Na pata havia um canudinho com um papel: “B4”. O cabo interrogou o suspeito a noite inteira. O suspeito pediu milho, ou foi o que o cabo entendeu.'),
@@ -59,7 +59,7 @@ const MANHA = [
     ],
   },
   {
-    id: 'quintal', momento: 'manha', peso: 3, quando: { diaMin: 3, diaMax: 13 }, lugar: 'doca',
+    id: 'quintal', momento: ['manha', 'turno'], peso: 3, quando: { diaMin: 3, diaMax: 13 }, lugar: 'doca',
     falas: [
       n('Abelardo Bissexto, relojoeiro, acordou, abriu a cortina e viu um navio. Mora a quarenta metros da água. O navio também, agora.'),
       n('O cargueiro entrou na horta durante a noite, de leve, sem quebrar nem um vidro. A tripulação ainda dormia. O dono da casa também.'),
@@ -85,7 +85,7 @@ const MANHA = [
     ],
   },
   {
-    id: 'visita_escola', momento: 'manha', peso: 4, quando: { diaMin: 4, diaMax: 13 }, lugar: 'gabinete',
+    id: 'visita_escola', momento: ['manha', 'turno'], peso: 8, quando: { diaMin: 4, diaMax: 13 }, lugar: 'gabinete',
     falas: [
       n('Vinte e seis crianças entram no gabinete, com a professora Celeste Janeiro. Uma delas puxa a alavanca que não se deve puxar. O navio lá embaixo dá um pulinho.'),
       n('Tito Recreio, nove anos, levanta a mão. “Se todo mundo precisa da gente, por que ninguém gosta da gente?”'),
@@ -110,7 +110,7 @@ const MANHA = [
     ],
   },
   {
-    id: 'mastro', momento: 'manha', peso: 3, quando: { diaMin: 8, diaMax: 16 }, lugar: 'doca',
+    id: 'mastro', momento: ['manha', 'turno'], peso: 3, quando: { diaMin: 8, diaMax: 16 }, lugar: 'doca',
     falas: [
       n('Ao manobrar um guindaste, Baltazar derrubou o mastro de um veleiro talassiano. O veleiro pertence a um primo do primo do Rei. O mastro caiu em cima do bolo.'),
       f('baltazar', 'surpreso', 'Que bolo? Ah. Aquele bolo. Eu achei que era decoração do mastro.'),
@@ -145,7 +145,7 @@ const MANHA = [
     ],
   },
   {
-    id: 'lagosta', momento: 'manha', peso: 3, quando: { diaMin: 3, diaMax: 15 }, lugar: 'gabinete',
+    id: 'lagosta', momento: ['manha', 'turno'], peso: 3, quando: { diaMin: 3, diaMax: 15 }, lugar: 'gabinete',
     falas: [
       n('Dois delegados disputam uma lagosta. Se ela anda no fundo do mar, é da pesca de um. Se nada, é da pesca do outro. A lagosta está num balde, muito ouvida e pouco consultada.'),
       f('iris', 'neutro', 'Dois países quase foram à guerra por isto. Este processo tem vinte e dois volumes. A lagosta é a mesma desde o volume quatro.'),
@@ -169,7 +169,7 @@ const MANHA = [
     ],
   },
   {
-    id: 'corte_em_viagem', momento: 'manha', peso: 3, quando: { diaMin: 9, diaMax: 18 }, lugar: 'gabinete',
+    id: 'corte_em_viagem', momento: ['manha', 'turno'], peso: 3, quando: { diaMin: 9, diaMax: 18 }, lugar: 'gabinete',
     falas: [
       n('Uma família real em fuga atraca de madrugada: três navios, uma biblioteca, dois pianos, um rei de chinelos e uma rainha que não para de contar malas.'),
       n('“Perdemos o país por uma semana”, explica o rei, “e gostaria de abrir os portos do lugar onde ficarmos. É o que se faz.”'),
@@ -198,7 +198,7 @@ const MANHA = [
     ],
   },
   {
-    id: 'tabuas', momento: 'manha', peso: 4, quando: { diaMin: 8, diaMax: 14 }, lugar: 'doca',
+    id: 'tabuas', momento: ['manha', 'turno'], peso: 8, quando: { diaMin: 8, diaMax: 14 }, lugar: 'doca',
     falas: [
       n('Os estivadores entregam uma tábua com vinte e uma exigências, pintadas à mão. Se não forem atendidas, amanhã ninguém carrega nem descarrega nada.'),
       f('baltazar', 'serio', 'Li todas, {Guardião|Guardiã}. A dezenove é minha. As outras são justas.'),
@@ -224,7 +224,7 @@ const MANHA = [
     ],
   },
   {
-    id: 'nitrato', momento: 'manha', peso: 4, quando: { diaMin: 9, diaMax: 15 }, lugar: 'doca',
+    id: 'nitrato', momento: ['manha', 'turno'], peso: 7, quando: { diaMin: 9, diaMax: 15 }, lugar: 'doca',
     falas: [
       n('No galpão sete há duas mil e setecentas toneladas de um pó branco apreendido há seis anos, de um navio que já afundou. O rótulo diz “fertilizante”. O guarda fuma na porta.'),
       n('O fiscal explica com calma: “É fertilizante. Também é outra coisa. Noventa florins para que nada aconteça. É difícil de vender isso, eu sei, porque nunca vai aparecer no jornal.”'),
@@ -249,7 +249,7 @@ const MANHA = [
     ],
   },
   {
-    id: 'quarentena', momento: 'manha', peso: 3, quando: { diaMin: 7, diaMax: 17 }, lugar: 'doca',
+    id: 'quarentena', momento: ['manha', 'turno'], peso: 3, quando: { diaMin: 7, diaMax: 17 }, lugar: 'doca',
     falas: [
       n('Um navio de passageiros traz bandeira amarela no mastro: febre a bordo. Cento e doze pessoas, dois médicos, um padre e um cachorro que passa muito bem.'),
       f('iris', 'serio', 'Na parede do ambulatório ainda está a letra do Elias: “febre a bordo não é culpa a bordo”. O resto da frase é com {o senhor|a senhora}.'),
@@ -276,7 +276,7 @@ const MANHA = [
     ],
   },
   {
-    id: 'moeda_falsa', momento: 'manha', peso: 3, quando: { diaMin: 4, diaMax: 15 }, lugar: 'gabinete',
+    id: 'moeda_falsa', momento: ['manha', 'turno'], peso: 3, quando: { diaMin: 4, diaMax: 15 }, lugar: 'gabinete',
     falas: [
       n('Filomena Sesta, setenta e quatro anos, imprime notas falsas no quintal. O cabo Damião trouxe as provas: sete mil florins, um varal e um bolo.'),
       n('As notas são melhores do que as verdadeiras. No lugar do Ministro, Filomena pôs o próprio cachorro. Ele tem uma expressão mais honesta.'),
@@ -301,7 +301,7 @@ const MANHA = [
     ],
   },
   {
-    id: 'farol_patrocinado', momento: 'manha', peso: 2, quando: { diaMin: 6, diaMax: 17 }, lugar: 'farol',
+    id: 'farol_patrocinado', momento: ['manha', 'turno'], peso: 2, quando: { diaMin: 6, diaMax: 17 }, lugar: 'farol',
     falas: [
       f('zaira', 'feliz', 'Boa notícia: a Meridiana vai patrocinar o farol! Pagamos a lâmpada, a tinta e o salário do avô da Nina.', { diaMin: 5 }),
       n('Em troca, o farol passa a piscar três vezes, pausa, uma vez. É a música do comercial do refrigerante Zênite. Dá para ouvir com os olhos.'),
@@ -327,7 +327,7 @@ const MANHA = [
     ],
   },
   {
-    id: 'retrato_galeria', momento: 'manha', peso: 3, quando: { diaMin: 5, diaMax: 12 }, lugar: 'palacio',
+    id: 'retrato_galeria', momento: ['manha', 'turno'], peso: 3, quando: { diaMin: 5, diaMax: 12 }, lugar: 'palacio',
     falas: [
       n('Na galeria dos Guardiões, o pintor terminou o retrato que vai ficar ao lado do seu: Elias Matinas, mãos nas costas, com cara de quem espera uma balsa.'),
       n('No fundo do quadro, no meio do canal, há um barquinho de chaminé torta. Você pergunta ao pintor se foi descuido.'),
@@ -347,7 +347,7 @@ const MANHA = [
     ],
   },
   {
-    id: 'mensagens_ao_vento', momento: 'manha', peso: 3, quando: { diaMin: 9, diaMax: 18 }, lugar: 'radio',
+    id: 'mensagens_ao_vento', momento: ['manha', 'turno'], peso: 5, quando: { diaMin: 9, diaMax: 18 }, lugar: 'radio',
     falas: [
       n('Num mar de guerra ao sul, os navios passaram a escrever recados no lugar do destino. A Nina lê a lista em voz alta no rádio, sem saber por que ninguém fala mais.'),
       f('nina', 'neutro', '“Só cebola.” “Tripulação toda de Pomar.” “Mãe, estou bem.” “Não somos de ninguém.” “Por favor.” Câmbio.'),
@@ -373,7 +373,7 @@ const MANHA = [
     ],
   },
   {
-    id: 'bandeira_por_correio', momento: 'manha', peso: 2, quando: { diaMin: 5, diaMax: 14 }, lugar: 'gabinete',
+    id: 'bandeira_por_correio', momento: ['manha', 'turno'], peso: 2, quando: { diaMin: 5, diaMax: 14 }, lugar: 'gabinete',
     falas: [
       n('Chega pelo correio um catálogo do Cantão de Vidro, com bandeiras de registro. O Cantão não tem mar, nem rio, nem piscina pública. Tem quatrocentos navios registrados.'),
       n('“Para sua comodidade”, diz o folheto, “a sua frota pode ser nossa em duas horas. Pergunte pelo desconto familiar.”'),
@@ -398,7 +398,7 @@ const MANHA = [
     ],
   },
   {
-    id: 'ponte', momento: 'manha', peso: 2, quando: { diaMin: 3, diaMax: 12 }, lugar: 'telefone',
+    id: 'ponte', momento: ['manha', 'turno'], peso: 2, quando: { diaMin: 3, diaMax: 12 }, lugar: 'telefone',
     falas: [
       f('otavio', 'feliz', '{Guardião|Guardiã}! O Ministério inaugurou uma ponte sobre o canal! Fita cortada, banda, autoridade, tudo!'),
       f('iris', 'neutro', 'Falta dizer a ele que ela ficou dois metros abaixo do mastro de quase todos os navios.'),
@@ -1405,7 +1405,7 @@ const NOITE = [
     ],
   },
   {
-    id: 'ultima_barca', momento: 'noite', peso: 5, quando: { diaMin: 16, diaMax: 20 }, lugar: 'doca',
+    id: 'ultima_barca', momento: ['turno', 'noite'], peso: 14, quando: { diaMin: 16, diaMax: 20 }, lugar: 'doca',
     falas: [
       n('A última barca para fora de Vigia sai às seis da manhã e tem quarenta lugares. Há três listas na sua mesa: a do Ministério, a do hospital e uma folha de caderno, com nomes de crianças.'),
       f('otavio', 'triste', 'A minha lista tem gente importante. (Pausa.) Eu li a outra. A de caderno. Não consegui dizer isso ao Ministro.'),
@@ -1830,7 +1830,7 @@ const CHAMADOS = [
     escolhas: [
       { texto: '“Passou uma gaivota enorme, de véu.”', efeitos: { povo: 4, 'rel.tal': -2, 'cartas.favor': 1 }, resposta: [n('O conselho anota “gaivota”. O noivo olha para o horizonte e, pela primeira vez no dia, sorri. “Que voe bem”, diz. Essa parte não estava no papel.')] },
       { texto: 'Dizer a verdade e apontar a direção.', efeitos: { 'rel.tal': 5, povo: -4 }, resposta: [n('Partem atrás dela. À noite o rádio conta o final: alcançaram o veleiro, e a noiva entregou ao conselho o bolo, o anel e a carta de demissão. Ele ficou com o bolo.')] },
-      { texto: 'Inspecionar o navio do noivo. Com toda a calma.', efeitos: { horas: -1, povo: 5, 'rel.tal': -3 }, resposta: [n('Nunca se conferiu fita com tanto cuidado. Quando termina, o veleiro é um ponto branco. O noivo aperta a sua mão e segura um pouco mais do que o necessário.')] },
+      { texto: 'Inspecionar o navio do noivo. Com toda a calma.', efeitos: { povo: 5, 'rel.tal': -4 }, resposta: [n('Nunca se conferiu fita com tanto cuidado. Quando termina, o veleiro é um ponto branco. O noivo aperta a sua mão e segura um pouco mais do que o necessário.')] },
     ],
   },
   {

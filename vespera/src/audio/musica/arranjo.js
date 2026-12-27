@@ -54,7 +54,10 @@ export function arranjar(faixa, nomeSecao, indiceVeste, sorteio) {
     anacruse = Math.max(anacruse, l.anacruse);
     if (p.inst !== 'contrabaixo') for (const n of l.notas) canto.push({ t: n.t, fim: n.t + n.dur, midi: n.midi + p.sobe });
   }
-  const choca = (midi, t, fim) => canto.some((c) => c.t < fim - 0.01 && c.fim > t + 0.01 && (((c.midi - midi) % 12) + 12) % 12 === 1 && Math.abs(c.midi - midi) < 26);
+  const arranha = (a, b) => { const d = Math.abs(a - b); return d === 1 || d === 13; };
+  const choca = (midi, t, fim) => canto.some((c) => c.t < fim - 0.01 && c.fim > t + 0.01 && (arranha(c.midi, midi) || c.midi - midi === 25))
+    || acompanha.some((c) => Math.min(c.fim, fim) - Math.max(c.t, t) > 0.55 && arranha(c.midi, midi));
+  const acompanha = []; // o que os outros acompanhamentos já puseram no papel
 
   for (const p of partes) {
     if (!p.levada) {
@@ -70,7 +73,7 @@ export function arranjar(faixa, nomeSecao, indiceVeste, sorteio) {
       continue;
     }
     const levada = LEVADAS[p.nome];
-    const forcaLevada = (levada.vol ?? 1) * p.volume * 0.62;
+    const forcaLevada = (levada.vol ?? 1) * p.volume * 0.53;
     const regiao = REGIAO[p.inst];
     const regiaoBaixo = p.inst === 'violao' ? [38, 50] : [28, 43];
     let aberto = null, deQuem = null, barra = 0, inicio = 0, baixoAntes = p.inst === 'violao' ? 43 : 35;
@@ -95,6 +98,7 @@ export function arranjar(faixa, nomeSecao, indiceVeste, sorteio) {
           const fimAcorde = acorde.t + acorde.dur;
           const fim = levada.curto ? ini + levada.curto : fimAcorde;
           if (/^[bBon]$/.test(simbolo)) {
+            if (p.inst !== 'violao' && p.inst !== 'contrabaixo') continue; // grade emprestada por um instrumento agudo
             const base = notaDoBaixo(acorde.baixo, regiaoBaixo, (baixoAntes + (regiaoBaixo[0] + regiaoBaixo[1]) / 2) / 2);
             let midi = base;
             if (simbolo === 'B') {
@@ -109,8 +113,9 @@ export function arranjar(faixa, nomeSecao, indiceVeste, sorteio) {
               if (midi < regiaoBaixo[0]) midi = alvo + 1;
             } else baixoAntes = base;
             // a próxima nota de baixo cala esta
-            let ate = fim;
-            if (!levada.curto) for (let j = k + 1; j < grade.length; j++) if (/^[bBon]!?$/.test(grade[j])) { ate = Math.min(ate, inicio + j * levada.passo); break; }
+            const seco = levada.curto && !levada.baixoSolto;
+            let ate = seco ? fim : fimAcorde;
+            if (!seco) for (let j = k + 1; j < grade.length; j++) if (/^[bBon]!?$/.test(grade[j])) { ate = Math.min(ate, inicio + j * levada.passo); break; }
             if (!(p.inst === 'violao' && choca(midi, ini, ini + 0.5))) eventos.push({ t: ini, dur: Math.max(0.2, ate - ini), midi, vel: forcaLevada * acento * 1.06, inst: p.inst, baixo: true });
             continue;
           }
@@ -118,10 +123,11 @@ export function arranjar(faixa, nomeSecao, indiceVeste, sorteio) {
           let ordem = 0;
           for (const voz of simbolo) {
             const midi = aberto[Number(voz) - 1];
-            if (midi === undefined || choca(midi + p.sobe, ini, Math.min(fim, ini + 1))) continue;
+            if (midi === undefined || choca(midi + p.sobe, ini, levada.inteiro ? fim : Math.min(fim, ini + 2))) continue;
             let ate = fim;
             if (!levada.curto && !levada.inteiro) for (let j = k + 1; j < grade.length; j++) if (grade[j].includes(voz)) { ate = Math.min(ate, inicio + j * levada.passo); break; }
             const cheio = simbolo.length > 1 ? 0.82 : 0.95;
+            acompanha.push({ t: ini, fim: ate, midi: midi + p.sobe });
             eventos.push({ t: ini, dur: ate - ini, midi: midi + p.sobe, vel: forcaLevada * acento * cheio * (0.94 + 0.12 * (ordem / 3)), inst: p.inst, ordem: ordem++, longa: !!levada.inteiro });
           }
         }

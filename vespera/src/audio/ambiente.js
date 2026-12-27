@@ -171,7 +171,7 @@ const MISTURA = {
   brisa: (a) => 0.42 * Math.min(1, a.vento * 1.5),
   vendaval: (a) => 0.5 * limitar((a.vento - 0.3) / 0.7, 0, 1) ** 1.3,
   chuva: (a) => 0.42 * a.chuva ** 1.3,
-  cidade: (a) => 0.3 * a.cidade,
+  cidade: (a) => 0.42 * a.cidade,
 };
 
 export function criarAmbiente({ ctx, saida, oficina }) {
@@ -181,7 +181,7 @@ export function criarAmbiente({ ctx, saida, oficina }) {
   const proximo = { gaivota: 6, sino: 40, motor: 25 };
   const entre = (a, b) => a + (b - a) * Math.random();
 
-  const pedir = (nome, prioridade = 4) => {
+  const pedir = (nome, prioridade = 2) => {
     if (buffers.has(nome)) return;
     if (pedidos.has(nome)) { if (prioridade < 5) oficina.priorizar(pedidos.get(nome), prioridade); return; }
     pedidos.set(nome, oficina.pedir(prepararAmbiente(nome), prioridade, (fita) => {

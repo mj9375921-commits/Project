@@ -1,5 +1,5 @@
 /* Diálogo: cartaz em cima, papel embaixo */
-.dialogo { --alto-rosto: min(46vh, 340px); display: flex; flex-direction: column; overflow: hidden; padding: calc(var(--seg-topo) + var(--hud)) var(--seg-dir) 0 var(--seg-esq); cursor: pointer; }
+.dialogo { --alto-rosto: min(46vh, 340px); display: flex; flex-direction: column; overflow: hidden; overflow: clip; padding: calc(var(--seg-topo) + var(--hud)) var(--seg-dir) 0 var(--seg-esq); cursor: pointer; }
 .dialogo.sobreposto { position: absolute; inset: 0; animation: some-entra 160ms ease-out both; }
 .dialogo.sobreposto::before { content: ''; position: absolute; z-index: -1; inset: 0; background: rgb(20 8 26 / .7); }
 .dialogo.sobre-cena::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(rgb(20 8 26 / .15), rgb(20 8 26 / .72) 60%); }
@@ -16,6 +16,9 @@
 .sobreposto .dlg-pular { top: calc(var(--seg-topo) + 12px); }
 .dlg-mesa { position: relative; z-index: 2; flex: none; display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 760px; max-height: 82%; margin: 0 auto; padding: 0 12px calc(16px + var(--seg-baixo)); }
 .dlg-papel { position: relative; flex: 0 1 auto; padding: 22px 18px 18px; }
+/* Faltando altura na hora de escolher, quem cede e rola é o texto já lido, não as escolhas */
+.dlg-papel { display: flex; flex-direction: column; min-height: 0; }
+.escolhendo .dlg-papel { flex-shrink: 1000; min-height: 130px; }
 .dlg-placa { position: absolute; left: 14px; top: -24px; display: flex; align-items: center; gap: 9px; max-width: calc(100% - 28px); padding: 5px 16px 6px 9px; border-radius: 4px; background: var(--fac, var(--ves)); color: var(--claro); box-shadow: 0 3px 0 rgb(20 8 26 / .35); }
 .dlg-papel[data-lado='dir'] .dlg-placa { left: auto; right: 14px; }
 .dlg-placa:empty { display: none; }
@@ -33,7 +36,7 @@
 .dlg-escolhas { display: grid; gap: 10px; min-height: 0; overflow-y: auto; padding-bottom: 5px; cursor: default; }
 .dlg-escolhas:empty { display: none; }
 .dlg-escolhas:focus-visible { outline: none; }
-.escolhendo { cursor: default; } .escolhendo .dlg-seguir { display: none; } .escolhendo .dlg-texto { min-height: 0; }
+.escolhendo { cursor: default; } .escolhendo .dlg-seguir { display: none; } .dialogo.escolhendo .dlg-texto { min-height: 0; }
 .dlg-escolha { flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; min-height: 54px; padding: 9px 16px; text-align: left; animation: dlg-sobe 200ms calc(var(--ordem) * 55ms) var(--suave-sai) both; }
 .dlg-papel[data-lado='dir'] .dlg-crise { right: auto; left: 12px; }
 .dlg-escolha .rotulo { flex: 1 1 60%; align-items: flex-start; font-size: 1.1875rem; }

@@ -18,6 +18,16 @@ export const AMOSTRAS = {
 };
 
 const FORCA_ALVO = 0.1;
+
+/** Dobra com suavidade só a ponta do ataque, como faz a fita: menos pico, mesmo corpo. */
+function arredondarAtaque(x, teto) {
+  const joelho = teto * 0.6, folga = teto - joelho;
+  for (let i = 0; i < x.length; i++) {
+    const m = Math.abs(x[i]);
+    if (m > joelho) x[i] = Math.sign(x[i]) * (joelho + folga * Math.tanh((m - joelho) / folga));
+  }
+}
+
 const agora = () => (typeof performance === 'undefined' ? Date.now() : performance.now());
 
 export function criarBanco(ctx) {
@@ -33,9 +43,11 @@ export function criarBanco(ctx) {
   const faltam = (nome) => corrente?.nome === nome || fila.some((f) => f.nome === nome);
 
   function guardar({ nome, nota }, r) {
+    const f = forca(r.dados, r.sr, ...r.medir);
+    arredondarAtaque(r.dados, f * (nome === 'bateria' ? 4.2 : 3.4));
     const buffer = ctx.createBuffer(1, r.dados.length, r.sr);
     buffer.getChannelData(0).set(r.dados);
-    prontas[nome].set(nota, { buffer, raiz: nota, laco: r.laco ?? null, ganho: FORCA_ALVO / forca(r.dados, r.sr, ...r.medir) });
+    prontas[nome].set(nota, { buffer, raiz: nota, laco: r.laco ?? null, ganho: FORCA_ALVO / f });
   }
 
   function avisar() {

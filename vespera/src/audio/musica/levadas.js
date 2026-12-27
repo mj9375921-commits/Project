@@ -23,9 +23,9 @@ export const LEVADAS = {
   almofada_alta: { passo: 4, grades: ['234'], inteiro: true },
   baixo_longo: { passo: 4, grades: ['b'], inteiro: true },
   // choro, em 2/4
-  choro: { passo: 0.25, grades: ['b . 234 234 . 234 B 234', 'b . 234 . 234 234 n .'] },
+  choro: { passo: 0.25, grades: ['b . 234 234 . 234 B 234', 'b . 234 . 234 234 n .'], curto: 0.28, baixoSolto: true },
   choro_baixo: { passo: 0.25, grades: ['b . . B b . B .', 'b . . b B . n .'] },
-  ganza: { passo: 0.25, grades: ['G! G G G! G G G! G'], vol: 0.5 },
+  ganza: { passo: 0.25, grades: ['G! G G G! G G G! G'], vol: 0.42 },
   choro_madeira: { passo: 0.25, grades: ['. . . C . . C .', 'C . . C . . . .'], vol: 0.4 },
   // tango
   tango: { passo: 0.5, grades: ['b! . . b! . . B! n'], curto: 0.45 },

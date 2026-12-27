@@ -171,7 +171,7 @@ export function validar(c = REAL) {
     if (new Set(titulos).size !== titulos.length) erro(onde, 'duas escolhas com o mesmo texto');
     if (escolhas.length > 5) aviso(onde, `${escolhas.length} escolhas`);
     if (escolhas.length && escolhas.every((x) => x.requer || x.quando || custa(x.efeitos))) aviso(onde, 'nenhuma escolha é livre: se todas travarem, entra “Continuar”');
-    const turno = momentos.includes('turno');
+    const turno = momentos.includes('turno') || momentos.includes('chamado');
     escolhas.forEach((x, i) => {
       const aqui = `${onde} escolha ${i + 1}`;
       texto(aqui, x.texto, 70);
