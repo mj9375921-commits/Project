@@ -84,7 +84,7 @@ export const TELEFONE = {
     },
     promessa: {
       sim: [
-        'Dois dias sem mãos nos nossos porões. Vou pôr a sua palavra no cristaleiro, onde se veem as rachaduras.',
+        'Dois dias sem mãos nos nossos porões. Vou pôr a sua palavra na cristaleira, onde se veem as rachaduras.',
         'Aceito. Em Talássia, promessa se escreve a tinta e se cobra a prata.',
         'Que coragem, prometer por telefone. Eu ouvi. A telefonista também.',
         'Então os nossos navios passam sem que ninguém lhes conte as malas. Gosto disso. Lembre-se amanhã de que disse isso.',

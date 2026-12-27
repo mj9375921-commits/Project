@@ -21,6 +21,7 @@ function sobrevive(v) {
   return typeof v === 'object' && Object.values(v).every(sobrevive);
 }
 
+const LIXO = /NaN|undefined|\[object|\{[^"}]*\|/;
 function maratona(quantas, base) {
   for (let i = 0; i < quantas; i++) {
     const dificuldade = ['historia', 'diplomata', 'vespera'][i % 3];
@@ -30,7 +31,8 @@ function maratona(quantas, base) {
       if (!sobrevive(estado)) assert.deepEqual(clonar(estado), estado);
       if (i % 5 === 0) { const cru = JSON.stringify(estado); assert.equal(JSON.stringify(validarSalvo(JSON.parse(cru))), cru); }
       const visto = JSON.stringify([passo(estado), r]);
-      assert.ok(!/NaN|undefined|\[object|\{[^"}]*\|/.test(visto), visto.match(/.{40}(NaN|undefined|\[object|\{[^"}]*\|).{40}/)?.[0]);
+      const lixo = visto.search(LIXO);
+      if (lixo >= 0) assert.fail(`texto com sobra: ${visto.slice(Math.max(0, lixo - 60), lixo + 60)}`);
     });
     assert.ok(e.fim && e.historico.length);
   }

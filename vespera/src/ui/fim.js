@@ -29,7 +29,7 @@ export function montar(ctx, p) {
   const vistos = Object.keys(FINAIS).filter((id) => ctx.perfil.finais[id] || id === p.id).length;
   const total = Object.keys(FINAIS).length;
   const extras = curiosidades(e);
-  const contas = [['navios', e.estat.navios], ['mentiras descobertas', e.estat.acusacoesCertas + e.estat.acertos], ['páginas do Protocolo', `${e.paginas.length} de 5`]];
+  const contas = [['navios', e.estat.navios], ['mentiras descobertas', e.estat.acertos], ['páginas do Protocolo', `${e.paginas.length} de 5`]];
   const conta = ([nome, n]) => h('li', {}, h('strong', {}, typeof n === 'number' ? numero(n) : n), h('span', {}, nome));
 
   const resumo = [`VÉSPERA: ${t(final.titulo)}`, t(final.subtitulo), `Dia ${p.dia} de 21. ${plural(e.estat.navios, 'navio', 'navios')}, ${plural(contas[1][1], 'mentira descoberta', 'mentiras descobertas')}, ${e.paginas.length} de 5 páginas do Protocolo.`,

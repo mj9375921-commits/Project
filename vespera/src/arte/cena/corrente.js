@@ -23,12 +23,24 @@ function base(ctx, q, t, mundo, lado, l) {
     pol([[fim, 5.4], [-8.4, 5.4], [-4, 9], [fim, 10.4]], t.face('#e8d2ac', 0, 1, -0.1)); pol([[fim, -fundo], [-9.2, -fundo], [-9.2, -1.4], [-8.4, 5.4], [fim, 5.4]], F('#a98f86')); pol([[fim, 4.1], [-8.6, 4.1], [-8.4, 5.4], [fim, 5.4]], t.face('#f0dcb8', 0, 0.7, -0.7));
     ctx.strokeStyle = t.tom('#6b5064', 0.1); ctx.lineWidth = 0.28; ctx.beginPath(); for (let i = 0; i < Math.min(40, fundo / 3.6); i++) { const y = 1.2 - i * 3.6; ctx.moveTo(-fim, -y); ctx.lineTo(8.8, -y); for (let x = -6 + (i % 2) * 3.4; x < fim; x += 6.8) { ctx.moveTo(-x, -y); ctx.lineTo(-x, -y + 3.6); } } ctx.stroke();
     pol([[fim, -fundo], [-9.2, -fundo], [-9.2, -2.2], [fim, -2.2]], css(t.marPerto, 0.35));
-    if (mundo.povo > 45) for (let i = 0; i < Math.round(mundo.povo / 16); i++) { const x = 11 + i * 3.1 + fixo(i) * 2; ctx.fillStyle = F(['#e2674a', '#2f7f86', '#fff3e2', '#f7c65c', '#b83b5e'][i % 5]); ctx.fillRect(-x, -8.4 - 3.6, 1.7, 3.8); ctx.fillStyle = F('#c98a68'); ctx.beginPath(); ctx.arc(-x + 0.85, -13, 0.95, 0, TAU); ctx.fill(); }
+    if (mundo.povo > 45) for (let i = 0; i < Math.round(mundo.povo / 16); i++) gente(ctx, F, -(11.5 + i * 3.4 + fixo(i) * 2.2), -7.4 - fixo(i + 3) * 0.9, i);
   } else { // rochas
     const p = [[-13, 0], [-11, 4.6], [-6, 6], [2, 8.4], [9, 6.8], [17, 11.6], [26, 10], [fim, 15]], b = fundo;
     pol([[-15, -b], [-14, -3], ...p, [fim, -b]], t.face('#8f6558', 0.4, 0.2, -0.9)); pol([[-14, -3], [-13, 0], [-11, 4.6], [-6, 6], [-8, -2], [-10, -b], [-15, -b]], t.face('#c08468', 0.85, 0.3, -0.4));
     pol([[2, 8.4], [9, 6.8], [6, -1], [8, -b], [-1, -b], [0, 0]], t.face('#b77a60', 0.5, 0.35, -0.75)); pol([[17, 11.6], [26, 10], [24, 1], [28, -b], [15, -b], [14, 2]], t.face('#b77a60', 0.6, 0.35, -0.7)); pol([[-6, 6], [2, 8.4], [9, 6.8], [1, 5]], t.face('#d49a78', 0, 1, -0.1));
   }
+}
+
+// Gente à beira do molhe: saia ou calça, casaco e chapéu, de costas para nós.
+function gente(ctx, F, x, y, i) {
+  const saia = i % 3 === 1, casaco = F(['#e2674a', '#2f7f86', '#fff3e2', '#f7c65c', '#b83b5e'][i % 5]), perna = F(saia ? '#b83b5e' : '#4a3560'), a = 0.92 + 0.16 * fixo(i + 11);
+  ctx.save(); ctx.translate(x, y); ctx.scale(a * 0.82, a * 0.82); ctx.fillStyle = perna; ctx.beginPath();
+  if (saia) { ctx.moveTo(-0.5, -2.6); ctx.lineTo(0.5, -2.6); ctx.lineTo(1.05, -0.7); ctx.lineTo(-1.05, -0.7); } else { ctx.moveTo(-0.62, -2.6); ctx.lineTo(0.62, -2.6); ctx.lineTo(0.6, 0); ctx.lineTo(0.14, 0); ctx.lineTo(0, -1.9); ctx.lineTo(-0.14, 0); ctx.lineTo(-0.6, 0); } ctx.fill();
+  if (saia) { ctx.fillStyle = F('#c98a68'); ctx.fillRect(-0.5, -0.75, 0.3, 0.75); ctx.fillRect(0.2, -0.75, 0.3, 0.75); }
+  ctx.fillStyle = casaco; ctx.beginPath(); ctx.moveTo(-0.7, -2.4); ctx.lineTo(-0.95, -4.3); ctx.quadraticCurveTo(-0.9, -5, 0, -5); ctx.quadraticCurveTo(0.9, -5, 0.95, -4.3); ctx.lineTo(0.7, -2.4); ctx.fill();
+  ctx.fillStyle = F(i % 2 ? '#5a3a4c' : '#c98a68'); ctx.beginPath(); ctx.arc(0, -5.55, 0.56, 0, TAU); ctx.fill();
+  if (i % 2 === 0) { ctx.fillStyle = F('#f0dcb8', -0.2); ctx.fillRect(-0.95, -5.95, 1.9, 0.26); ctx.fillRect(-0.52, -6.5, 1.04, 0.6); }
+  ctx.restore();
 }
 
 function torre(ctx, t, mundo, lado, s, beira) {
