@@ -207,10 +207,13 @@ async function jogar(semente) {
       await olhar(`conselho-cartas-${p.final ? 'final' : 'comum'}`);
       const cartas = p.cartas.filter((c) => c.disponivel);
       const livres = p.delegados.filter((d) => !d.tocado);
-      if (p.jogadas > 0 && cartas.length && livres.length && rnd() < 0.9) {
-        await acionar(`carta-${escolher(cartas).id}`);
+      // Só pares em que a carta mexe com o delegado: os outros o jogo recusa, com razão.
+      const pares = cartas.flatMap((c) => livres.filter((d) => d.move?.[c.id]).map((d) => [c, d]));
+      if (p.jogadas > 0 && pares.length && rnd() < 0.9) {
+        const [c, d] = escolher(pares);
+        await acionar(`carta-${c.id}`);
         await pagina.waitForTimeout(60);
-        await acionar(`delegado-${escolher(livres).id}`);
+        await acionar(`delegado-${d.id}`);
         return;
       }
       await acionar('votar');
@@ -255,6 +258,13 @@ async function jogar(semente) {
     }
   } catch (erro) {
     anotar(`o robô não conseguiu seguir: ${erro.message.split('\n').slice(0, 6).join(' ')}`);
+    const raio = await pagina.evaluate(() => {
+      const b = [...document.querySelectorAll('[data-t="fechar"]')].pop(); if (!b) return 'sem botão fechar';
+      const r = b.getBoundingClientRect(); const em = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      const inertes = [...document.querySelectorAll('[inert]')].map((x) => x.id || x.className).join(', ');
+      return `inertes: [${inertes}] · por cima do fechar: ${em?.outerHTML.slice(0, 120)}`;
+    }).catch(() => '');
+    if (raio) anotar(`raio-x: ${raio}`);
     await foto('parou').catch(() => {});
   } finally { await contexto.close(); }
 }

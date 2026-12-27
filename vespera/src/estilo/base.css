@@ -158,3 +158,6 @@ html[data-movimento='menos'] *, html[data-movimento='menos'] *::before, html[dat
 .florins { display: inline-flex; align-items: center; gap: .3em; font: 600 1em/1.2 var(--dado); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dica { position: fixed; z-index: 60; max-width: min(300px, calc(100vw - 16px)); padding: var(--e8) var(--e12); font: 500 var(--f14)/1.35 var(--texto); animation: some-entra 120ms ease-out both; }
 .tela:focus-visible, .folha:focus-visible { outline: none; } /* foco de contêiner, posto por código */
+/* Com uma folha aberta, o aviso desce: em cima fica o botão de fechar. */
+body:has(#camada .folha) #avisos { top: auto; bottom: calc(var(--e16) + env(safe-area-inset-bottom, 0px)); }
+body:has(#camada .folha) .aviso { pointer-events: none; }
