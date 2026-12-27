@@ -6,9 +6,10 @@
   "description": "VÉSPERA: jogo de geopolítica sobre o estreito mais importante do mundo",
   "scripts": {
     "servir": "node ferramentas/servir.mjs",
-    "testar": "node --test testes/",
+    "testar": "node --test \"testes/**/*.test.mjs\"",
     "validar": "node ferramentas/validar.mjs",
     "robos": "node ferramentas/robos.mjs",
+    "jogar": "node ferramentas/jogar.mjs",
     "build": "node ferramentas/build.mjs"
   },
   "devDependencies": {

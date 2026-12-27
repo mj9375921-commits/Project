@@ -32,7 +32,8 @@ Este arquivo manda. Se algo aqui estiver errado ou faltar, avise a direção; n�
 
 ## 2. Comandos (na pasta `vespera/`)
 - `node ferramentas/servir.mjs [porta]`: serve a pasta (padrão 5173). Cada agente use uma porta própria.
-- `node --test testes/`: testes do motor e do conteúdo.
+- `npm run testar` (`node --test "testes/**/*.test.mjs"`; passar só a pasta falha no Node 22): testes do motor e do conteúdo.
+- `node ferramentas/jogar.mjs`: robô que joga pela interface de verdade num navegador (precisa do Playwright).
 - `node ferramentas/validar.mjs`: confere todo o conteúdo contra este contrato.
 - `node ferramentas/robos.mjs [partidas]`: robôs jogam e imprimem estatísticas.
 - `node ferramentas/build.mjs`: gera `vespera.html`, o jogo inteiro num arquivo só.
@@ -102,8 +103,12 @@ export function novoJogo({ seed, dificuldade, genero, nome, pularTutorial })  //
 export function passo(e)            // → Passo: o que mostrar agora. NÃO muda o estado. Pode ser chamado a qualquer hora (inclusive ao recarregar)
 export function agir(e, acao)       // → Resultado: muda o estado
 export function validarSalvo(obj)   // → estado migrado ou null
+export function visaoMundo(e)       // → VisaoMundo (a mesma do gabinete), para consultar o mapa a qualquer hora
+export function ordensDoDia(e)      // → [{ id, titulo, texto, nova }], para consultar as ordens a qualquer hora
 export { NECESSIDADES, EXPORTA, POTENCIAS, BENS, precoMercado, valorMercado, situacaoEstoque, texto, avaliar /* condição */ }
 ```
+Ação à parte, aceita em qualquer passo e sem efeito no jogo: `{ tipo:'tutorial', id }` marca a dica como vista; `{ tipo:'tutorial', pular:true }` desliga as dicas.
+Ordem da noite nos dias 7 e 14: relatório, cenas da noite, gabinete, votação, e depois as cenas de noite que o resultado destravou. No dia 21: relatório, cena que abre a Conferência, Conferência (sem gabinete).
 A tela é uma função do passo: mostra `passo(e)`, a pessoa escolhe, chama `agir`, anima o `Resultado`, mostra `passo(e)` de novo. Os robôs de teste usam a mesma porta.
 
 **Passo** (todo texto já resolvido):
@@ -133,7 +138,7 @@ A tela é uma função do passo: mostra `passo(e)`, a pessoa escolhe, chama `agi
 **NavioVisao** (nunca traz a verdade antes da hora):
 ```js
 { id, nome, tipo, bandeira, registro, origem, destino, carga: 'comida'|…|'lastro'|'passageiros'|'pescado'|'militar'|'pesquisa', cargaTexto,
-  qtd, valor, calado, transponder, tripulacao, capitao:{ nome, retrato }, fala, passe: null|'diplomatico'|'urgente',
+  qtd, valor, calado, transponder, tripulacao, capitao:{ nome, retrato }, fala, passe: null|'diplomatico'|'urgente',   // calado, transponder e tripulacao vêm null enquanto não foram ensinados
   campos: ['registro','calado',…],          // campos já ensinados, na ordem de exibição
   visual: { cor, chamineTorta, antenas }, alertas: [{ campo, texto }],  // régua, radar, sussurro, dificuldade História
   revelado: boolean, achados: [{ campo, texto, grave }], conteudo: null|'armas'|'mercadoria'|'pessoas'|'nada', suborno: 0, especial: null|id }
@@ -221,11 +226,11 @@ ctx.abrirMenu('pausa'|'ajustes'|'almanaque'|'conquistas'|'finais'|'ajuda'|'credi
 ctx.perfil          // { partidas, finais:{id:n}, conquistas:{id:true}, almanaque:{id:true} }: atravessa partidas
 ```
 **HUD** (`src/ui/hud.js`): `criarHud(ctx) → { el, atualizar(estado, passo), mudar(deltas), mostrar(bool) }`; grava a própria altura em `--hud`.
-**Tutorial** (`src/ui/tutorial.js`): `criarTutorial(ctx) → { gatilho(nome, passo), parar() }`; quem monta a tela chama `ctx.tutorial.gatilho('noite', passo)`; os já vistos ficam em `ctx.jogo.tutorial.visto`.
+**Tutorial** (`src/ui/tutorial.js`): `criarTutorial(ctx) → { gatilho(nome, passo), parar() }`; quem monta a tela chama `ctx.tutorial.gatilho('noite', passo)`; os já vistos ficam em `ctx.jogo.tutorial.visto`, e quem marca é o motor (`ctx.agir({ tipo:'tutorial', id })`).
 
 **Base pronta** (use, não recrie; se faltar algo, peça à direção): `src/ui/base/dom.js` (`h`, `svg`, `limpar`, `espera`, `movimentoReduzido`), `src/ui/base/componentes.js` (`botao`, `botaoIcone`, `barra`, `contador`, `folha`, `confirmar`, `dica`, `aviso`, `numero`, `comSinal`, `florins`), `src/ui/base/memoria.js`, `src/ui/base/ajustes.js`, `src/estilo/base.css` (variáveis, `.papel`, `.botao`, `.folha`, `.rola`, `.t-titulo`, `.t-rotulo`, `.t-dado`, `[data-fac]`).
 
-- Elementos explicados no tutorial levam `data-tut="alvo"`. Elementos testados levam `data-t="nome-curto"`, estável: `nova`, `continuar`, `comecar`, `seguir`, `acao-liberar` (e `acao-<nome>` para cada ação de navio), `campo-<campo>`, `escolha-<indice>`, `dormir`, `carta-<id>`, `delegado-<id>`, `votar`, `lado-sim`, `lado-nao`, `projeto-<id>`, `argumento-<id>`, `fim-titulo`.
+- Elementos explicados no tutorial levam `data-tut="alvo"`. Elementos testados levam `data-t="nome-curto"`, estável: `nova`, `continuar`, `comecar`, `seguir`, `acao-liberar` (e `acao-<nome>` para cada ação de navio), `campo-<campo>`, `escolha-<indice>`, `dormir`, `carta-<id>`, `delegado-<id>`, `votar`, `lado-sim`, `lado-nao`, `projeto-<id>`, `argumento-<id>`, `fim-titulo`; e também: `dica-ok`, `dica-pular` (tutorial), `fila-<indice>`, `acusar-sim`, `acusar-nao`, `pausa`, `pular-intro`, `objeto-<telefone|mapa|obras|armazem|rua>`, `obra-<id>`, `ligar-<pot>`, `assunto-<assunto>`, `tarifa-<pot>-<valor>`, `rua-<id>`, `genero-m`, `genero-f`, `dificuldade-<id>`, `sem-dicas`, `menu-<nome>` (itens do título e da pausa). Já prontos na base: `fechar`, `confirmar`, `confirmar-sim`, `confirmar-nao`, `aviso`.
 - `window.vespera` expõe `jogo`, `passo` e `tela` para os testes automáticos.
 - Uma tela provisória (`src/ui/base/rascunho.js`) joga qualquer passo; ela some quando a definitiva existe.
 
