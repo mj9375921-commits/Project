@@ -14,6 +14,8 @@ import * as armazem from './armazem.js';
 import * as rua from './rua.js';
 
 const FOLHAS = { telefone, mapa, obras, armazem, rua };
+/** Pedaço da folha que a dica ilumina: pequeno, para o cartão caber ao lado. */
+const FOCO = { telefone: '.tel-gente', mapa: '.map-abas', obras: '.obra-area li', armazem: '.arm-prateleira', rua: '.gab-linha' };
 const NOMES = { telefone: 'Telefone', mapa: 'Mapa', obras: 'Obras', armazem: 'Armazém', rua: 'A rua' };
 
 export function montar(ctx, inicial) {
@@ -72,7 +74,8 @@ export function montar(ctx, inicial) {
   }
 
   const conteudo = () => FOLHAS[aberta.nome].desenhar(ctx, p, { local: aberta.local, fazer, redesenhar: redesenharFolha });
-  function redesenharFolha() { if (aberta) trocarNoLugar(aberta.folha.corpo, conteudo()); }
+  function focoDaDica() { const alvo = aberta.folha.corpo.querySelector(FOCO[aberta.nome]); if (alvo) alvo.dataset.tut = aberta.nome; }
+  function redesenharFolha() { if (aberta) { trocarNoLugar(aberta.folha.corpo, conteudo()); focoDaDica(); } }
 
   function abrir(nome) {
     if (ocupado || aberta) return;
@@ -84,7 +87,7 @@ export function montar(ctx, inicial) {
     });
     // A dica da folha aponta para dentro dela, não para o objeto que ficou embaixo.
     delete mesa.querySelector(`[data-tut="${nome}"]`)?.dataset.tut;
-    aberta.folha.corpo.dataset.tut = nome;
+    focoDaDica();
     ctx.tutorial.gatilho(nome, p);
   }
 

@@ -22,7 +22,7 @@
 .gab-mesa { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: var(--e8) var(--e12); align-content: end; max-width: 620px; width: 100%; margin: 0 auto; }
 .gab-objeto { position: relative; display: grid; justify-items: center; align-content: end; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; transition: transform var(--t-painel) var(--suave-sai); }
 .gab-figura { display: block; width: min(100%, 25vh); max-width: 250px; aspect-ratio: 200 / 150; }
-.gab-etiqueta { position: relative; display: grid; min-width: 9rem; max-width: 100%; margin-top: -10px; padding: 5px var(--e12) 6px; text-align: center; border-radius: var(--raio-papel); color: var(--tinta); box-shadow: 0 3px 0 rgb(20 8 26 / .4); }
+.gab-etiqueta { position: relative; display: grid; min-width: min(9rem, 100%); max-width: 100%; margin-top: -10px; padding: 5px var(--e12) 6px; text-align: center; border-radius: var(--raio-papel); color: var(--tinta); box-shadow: 0 3px 0 rgb(20 8 26 / .4); }
 .gab-etiqueta strong { display: flex; justify-content: center; align-items: center; gap: 4px; font: 700 var(--f18)/1.15 var(--dado); } .gab-etiqueta span:last-child { font: 500 var(--f14)/1.2 var(--dado); color: var(--tinta-2); }
 .gab-etiqueta .ico { width: 1em; height: 1em; }
 .gab-etiqueta.coral { background: var(--coral); } .gab-etiqueta.coral span:last-child { color: var(--tinta); }
@@ -117,3 +117,4 @@
 .arm-caixa.cheia { border: 0; background: linear-gradient(90deg, #ffcf98 0 6px, transparent 6px calc(100% - 6px), #8a4a24 calc(100% - 6px)), #c67a3d; color: #2a1730; } .arm-caixa .ico { width: 34px; height: 34px; }
 .arm-conta { text-align: center; margin-top: var(--e8); font: 500 var(--f16)/1.2 var(--dado); }
 .arm-bem { margin-top: var(--e16); } .arm-bem h3 { display: flex; align-items: center; gap: var(--e8); padding-bottom: var(--e8); font: 700 var(--f22)/1.1 var(--dado); } .arm-qtd, .arm-preco { font: 500 var(--f16)/1.1 var(--dado); color: var(--tinta-2); } .arm-preco { margin-left: auto; display: inline-flex; gap: 5px; }
+@media (max-width: 359px) { .map-dado { grid-template-columns: 1fr; gap: 2px; } .pau-grade .pau-item { gap: var(--e8); padding-inline: var(--e8); } }

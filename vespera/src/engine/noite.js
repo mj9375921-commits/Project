@@ -2,7 +2,7 @@
 import {
   ARSENAL_DESIGUAL, CARTA, DESGASTE, DIAS, EM_FALTA, ESCOLA, NOITES_NO_VERMELHO, POVO_NOITE, REGRAS_DO_DIA, TARIFAS, TELEFONE, TENSAO_DIARIA, atoDoDia,
 } from './numeros.js';
-import { NOME_BEM, POTENCIAS, falar, florins, plural } from './vocabulario.js';
+import { NOME_BEM, POTENCIAS, comSinal, falar, florins, plural } from './vocabulario.js';
 import { custeio, emFalta, necessidades, precoAoVivo, situacaoEstoque } from './economia.js';
 import { avisar, lembrar, mudar, porRegra, temObra, terminar } from './mudancas.js';
 import { marcadorDeCenas } from './cenas.js';
@@ -24,6 +24,7 @@ export function verPassoRelatorio(e) {
     if (bens.length) notas.push(`Falta ${bens.join(' e ')} ${falar(pot, 'em')}.`);
   }
   if (e.dia < DIAS) notas.push(`O custeio da Torre leva ${florins(custeio(e))} esta noite.`);
+  if (e.dia < DIAS) notas.push(`A espera cansa: esta noite, Povo ${comSinal(-DESGASTE.povo[e.ato])}, relações ${comSinal(-Math.round(DESGASTE.rel[e.ato]))} e Tensão ${comSinal(TENSAO_DIARIA[e.ato])}, ou perto disso.`);
   return {
     tipo: 'relatorio', dia: e.dia, linhas, saldo, tesouro: hoje.cofre,
     mundo: necessidades.map(({ pot, bem }) => {

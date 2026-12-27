@@ -234,6 +234,7 @@ function acolher(e, n, r) {
   const caro = precoMercado(e, 'comida') > ACOLHER.precoDoPao;
   mudar(e, 'povo', caro ? ACOLHER.povoSemPao : ACOLHER.povoComPao);
   mudarRel(e, n.origem, ACOLHER.origem);
+  mudarRel(e, 'sem', ACOLHER.sem);
   mudar(e, 'cartas.favor', 1);
   avisar(r, caro ? 'info' : 'bom', 'Acolhidos', `${plural(n.real.pessoas, 'pessoa dorme', 'pessoas dormem')} em Vigia esta noite. ${caro ? 'O pão está caro, e o cais resmunga.' : 'O cais arranjou cobertores.'} Você ganhou 1 carta Favor.`);
 }

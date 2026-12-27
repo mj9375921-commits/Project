@@ -1,5 +1,5 @@
 // Robôs que jogam partidas inteiras para medir o equilíbrio.
-//   node ferramentas/robos.mjs [partidas] [estratégia ...]     tabelas por dificuldade
+//   node ferramentas/robos.mjs [partidas] [estratégia ou dificuldade ...] [--curvas]
 //   node ferramentas/robos.mjs --finais [tentativas]           procura os 14 finais
 // Os robôs de estratégia só usam o que a tela mostra. Os de final espiam os efeitos do roteiro, como quem leu um detonado.
 import { fileURLToPath } from 'node:url';
@@ -9,10 +9,14 @@ import { FINAIS_IDS, NECESSIDADES, POTENCIAS } from '../src/engine/vocabulario.j
 import { acoesPossiveis, clonar, jogar, partida, sorteador, suspeitos } from '../testes/apoio-motor.mjs';
 
 const ALVO_OBRAS = ['refeitorio', 'holofotes', 'escuta', 'armazem2', 'regua', 'linha_direta', 'escola', 'rebocador', 'arquivo', 'bateria', 'hospital', 'radar'];
+/** Barra quase metade da fila, gasta à toa, irrita o Povo e dorme cedo: existe para atravessar as crises. */
+const DESLEIXO = { cena: (x) => -(x.efeitos?.povo ?? 0) * 3 - (x.efeitos?.tesouro ?? 0) / 20, navio: (p, pode) => (p.navio.nome.length % 2 && pode('barrar') ? navio('barrar') : null) };
+
 const PERFIS = {
-  atento: { ve: 1, acerta: 0.9, noite: 1, compra: true, inspeciona: true, reserva: 170 },
+  atento: { ve: 0.92, acerta: 0.8, noite: 0.95, compra: true, inspeciona: true, chama: true, reserva: 170 },
   casual: { ve: 0.65, acerta: 0.6, noite: 0.6, compra: true, inspeciona: true, reserva: 130 },
   apressado: { ve: 0.1, acerta: 0.5, noite: 0.15, compra: false, inspeciona: false, reserva: 0 },
+  desleixado: { ve: 0.3, acerta: 0.5, noite: 0.3, compra: false, inspeciona: false, reserva: 0, objetivo: DESLEIXO },
   ganancioso: { ve: 0.8, acerta: 0.5, noite: 0.4, compra: true, inspeciona: true, reserva: 60, suborno: true, tarifa: 20 },
 };
 
@@ -32,7 +36,7 @@ function peso(e, chave) {
 }
 
 /** Joga no lugar de uma pessoa. `querer(chave, efeitos)` deixa os robôs de final puxarem a escolha para o que buscam. */
-export function jogador(perfil, rnd, objetivo = null) {
+export function jogador(perfil, rnd, objetivo = perfil.objetivo ?? null) {
   const percebe = new Map();
   const viu = (n, campo) => {
     const k = `${n.id}.${campo}`;
@@ -66,7 +70,7 @@ export function jogador(perfil, rnd, objetivo = null) {
       if (n.achados.some((a) => a.campo === 'valor') && perfil.compra && n.valor < e.tesouro) return primeira('comprar', 'multar', 'barrar');
       return primeira('multar', 'apreender', 'barrar', 'liberar');
     }
-    if (perfil.noite === 1 && p.podeChamar) {
+    if (perfil.chama && p.podeChamar) {
       const indice = p.fila.reduce((m, x, i) => (urgencia(e, x) > urgencia(e, p.fila[m]) ? i : m), 0);
       if (p.fila[indice] && urgencia(e, p.fila[indice]) > urgencia(e, n) + 1) return { tipo: 'chamar', indice };
     }
@@ -121,8 +125,9 @@ export function jogador(perfil, rnd, objetivo = null) {
 
   function conselho(p, acoes, e) {
     if (p.final && !p.projeto) return projeto(p, e);
-    if (p.final && !p.argumento) return { tipo: 'argumento', id: p.argumentos.reduce((a, b) => (b.forca > a.forca ? b : a)).id };
+    if (p.final && !p.argumento) return { tipo: 'argumento', id: p.argumentos.reduce((a, b) => ((objetivo?.semCartas ? b.forca < a.forca : b.forca > a.forca) ? b : a)).id };
     if (!p.lado) return { tipo: 'lado', lado: objetivo?.lado?.(p) ?? (rnd() < 0.5 ? 'sim' : 'nao') };
+    if (objetivo?.semCartas) return { tipo: 'votar' };
     const s = p.lado === 'nao' ? -1 : 1;
     if (p.placar[s > 0 ? 'sim' : 'nao'] > p.placar[s > 0 ? 'nao' : 'sim'] + 1 || rnd() > perfil.acerta + 0.1) return { tipo: 'votar' };
     // Quem está mais perto de mudar de voto vem primeiro.
@@ -157,7 +162,7 @@ export function medir(nome, dificuldade, quantas, base = 1) {
     const obras = {};
     const falta = [];
     const e = jogar(partida(base + i, { dificuldade }), decisor(nome, sorteador(base * 7 + i)), undefined, (estado, r, acao) => { if (acao.tipo === 'obra') obras[acao.id] = estado.dia; if (acao.tipo === 'dormir') falta.push(Math.min(...POTENCIAS.flatMap((p) => Object.values(estado.estoque[p])))); });
-    jogos.push({ fim: e.fim, historico: e.historico, cartas: e.cartas, paginas: e.paginas.length, obras: Object.keys(obras).length, estat: e.estat, falta });
+    jogos.push({ cenas: Object.keys(e.vistos.eventos), fim: e.fim, historico: e.historico, cartas: e.cartas, paginas: e.paginas.length, obras: Object.keys(obras).length, estat: e.estat, falta });
   }
   const chegou = jogos.filter((j) => !DERROTAS.includes(j.fim.id));
   const perdeu = jogos.filter((j) => DERROTAS.includes(j.fim.id));
@@ -172,6 +177,8 @@ const pct = (x) => `${Math.round(x * 100)}%`.padStart(4);
 function mostrar(m, curvas) {
   const finais = Object.entries(m.finais).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', ');
   console.log(`${m.nome.padEnd(10)} chega ${pct(m.chegada)}  vence ${pct(m.vitoria)}  derrota no dia ${m.diaDaDerrota.toFixed(1)} (antes do 6: ${m.antesDoDia6})  maior causa ${pct(m.maiorCausa)}\n  ${finais}`);
+  const crises = Object.entries(contar(m.jogos.flatMap((j) => j.cenas.filter((id) => eventoPorId(id)?.classe === 'crise')))).map(([k, v]) => `${k} ${v}`).join(', ');
+  if (m.nome === 'desleixado') console.log(`  crises vistas: ${crises}`);
   if (!curvas) return;
   const dias = [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21];
   for (const k of ['tesouro', 'povo', 'tensao', 'tal', 'bor', 'mer']) console.log(`  ${k.padEnd(8)}${dias.map((d) => String(Math.round(media(m.jogos.flatMap((j) => j.historico.filter((h) => h.dia === d).map((h) => h[k]))))).padStart(6)).join('')}`);
@@ -193,10 +200,11 @@ const PLANOS = {
   neutralidade: { projeto: 'neutralidade' },
   liga: { projeto: 'liga', cena: PAGINAS },
   porto_livre: {
-    projeto: 'porto_livre', cena: favorecer('rel.sem'),
+    projeto: 'porto_livre', cena: (x) => (x.efeitos?.['rel.sem'] ?? 0) * 4 + PAGINAS(x) / 8,
+    navio: (p, pode) => (p.navio.especial?.startsWith('mirta') || p.navio.bandeira === 'sem' ? navio('liberar') : null),
   },
   mar_fechado: { projeto: 'mar_fechado', cena: (x) => (JSON.stringify(x).includes('cargas_do_canal') ? 60 : 0) + PAGINAS(x) },
-  partilha: { projeto: 'neutralidade' },
+  partilha: { projeto: 'neutralidade', semCartas: true },
   protetorado_tal: amigo('tal'), protetorado_bor: amigo('bor'), protetorado_mer: amigo('mer'),
   ocupacao_tal: odiar('tal'), ocupacao_bor: odiar('bor'), ocupacao_mer: odiar('mer'),
   guerra: { cena: favorecer('tensao'), navio: (p, pode) => (pode('liberar') ? navio('liberar') : null), noite: (p, achar) => achar((a) => a.tipo === 'armazem' && a.op === 'vender' && a.bem === 'armas') || { tipo: 'dormir' } },
@@ -226,10 +234,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     Object.entries(placar).forEach(([id, n]) => console.log(`${id.padEnd(16)} ${n} de ${quantas}`));
     process.exitCode = Object.values(placar).every(Boolean) ? 0 : 1;
   } else {
+    const niveis = ['historia', 'diplomata', 'vespera'].filter((d) => args.includes(d));
     const nomes = args.filter((a) => a in PERFIS || a === 'aleatorio');
-    for (const dificuldade of ['historia', 'diplomata', 'vespera']) {
+    for (const dificuldade of niveis.length ? niveis : ['historia', 'diplomata', 'vespera']) {
       console.log(`\n${dificuldade.toUpperCase()} (${quantas} partidas por robô)`);
-      for (const nome of nomes.length ? nomes : ['atento', 'casual', 'ganancioso', 'apressado', 'aleatorio']) mostrar(medir(nome, dificuldade, quantas), args.includes('--curvas'));
+      for (const nome of nomes.length ? nomes : ['atento', 'casual', 'ganancioso', 'apressado', 'desleixado', 'aleatorio']) mostrar(medir(nome, dificuldade, quantas), args.includes('--curvas'));
     }
   }
 }

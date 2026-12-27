@@ -184,6 +184,11 @@ export function responderEvento(e, acao, r) {
   return '';
 }
 
+/** O aviso sem cena só passa a valer na ação seguinte: ninguém perde na mesma jogada em que foi avisado. */
+export function confirmarAvisos(e) {
+  for (const [chave, { avisada, ...crise }] of Object.entries(e.crises)) if (avisada) e.crises[chave] = { ...crise, mostrada: true };
+}
+
 /**
  * Vigia as barras depois de cada ação. Ao entrar na zona de crise, chama a cena correspondente; se não houver cena nova, avisa.
  * Só depois disso o valor extremo encerra a partida.
@@ -205,7 +210,7 @@ export function vigiarCrises(e, r) {
       const passo = { tipo: 'evento', id: cena.id, momento: momentoAtual(e), barra: crise.chave };
       e.pendentes.splice(e.pendentes[0]?.tipo === 'conselho' ? 1 : 0, 0, passo);
     } else {
-      e.crises[crise.chave].mostrada = true;
+      e.crises[crise.chave].avisada = true;
       avisar(r, 'ruim', 'À beira do abismo', crise.aviso ?? `A relação ${falar(crise.pot, 'com')} está por um fio. Se chegar a zero, os navios deles não vão pedir licença.`);
     }
   }

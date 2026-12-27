@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { agir, avaliar, novoJogo, ordensDoDia, passo, texto, validarSalvo, visaoMundo } from '../src/engine/index.js';
 import { usarConteudo } from '../src/engine/conteudo.js';
 import { aplicar, mudar, resultadoVazio } from '../src/engine/mudancas.js';
+import { CUSTEIO, DESGASTE, TENSAO_DIARIA } from '../src/engine/numeros.js';
 import { precoAoVivo } from '../src/engine/economia.js';
 import { acoesPossiveis, ate, clonar, jogar, manso, partida, sorteador, aoAcaso } from './apoio-motor.mjs';
 
@@ -109,7 +110,7 @@ test('Conselho nos dias 7 e 14 depois do gabinete; no 21, Conferência sem gabin
     const e = partida(12, { dificuldade: 'historia' });
     const tipos = [];
     // Mantém o mundo em pé: aqui só interessa a ordem.
-    jogar(e, manso, (p) => { e.tesouro = Math.max(e.tesouro, 500); e.tensao = 20; for (const f of ['tal', 'bor', 'mer']) e.rel[f] = 60; if (e.dia === dia && tipos.at(-1) !== p.tipo) tipos.push(p.tipo); return e.dia > dia; });
+    jogar(e, manso, (p) => { e.tesouro = Math.max(e.tesouro, 500); e.tensao = 20; e.povo = 60; for (const f of ['tal', 'bor', 'mer']) e.rel[f] = 60; if (e.dia === dia && tipos.at(-1) !== p.tipo) tipos.push(p.tipo); return e.dia > dia; });
     assert.deepEqual(tipos.slice(-3), dia === 21 ? ['navio', 'relatorio', 'conselho'] : ['relatorio', 'gabinete', 'conselho']);
   }
 }));
@@ -190,7 +191,7 @@ test('crise: o valor segura em 99, a cena entra na frente, e só depois a derrot
   assert.deepEqual([passo(e).id, passo(e).classe, e.tensao, e.fim], ['crise_t', 'crise', 99, null]);
   const pior = clonar(e);
   agir(e, { tipo: 'escolha', indice: 1 });
-  assert.equal(e.tensao, 70, 'a noite vira logo depois e soma 1');
+  assert.equal(e.tensao, 69 + TENSAO_DIARIA[1], 'a noite vira logo depois');
   assert.equal(e.fim, null);
   agir(pior, { tipo: 'escolha', indice: 0 });
   assert.deepEqual(passo(pior), { tipo: 'fim', id: 'guerra', dia: 2 });
@@ -202,10 +203,13 @@ test('crise sem cena vira aviso, e então a derrota vale', com(vazio, () => {
     const e = ate(partida(2), 2, 'gabinete');
     mudar(e, chave, -500);
     const r = agir(e, { tipo: 'dormir' });
+    assert.equal(e.fim, null, 'avisar e derrotar na mesma jogada, nunca');
     assert.ok(r.avisos.some((a) => a.titulo === 'À beira do abismo'), chave);
-    assert.equal(e.fim, null);
+    const andar = () => { const todas = acoesPossiveis(passo(e)); agir(e, todas.find((x) => x.acao === 'barrar') ?? todas[0]); };
+    andar();
+    assert.equal(e.fim, null, 'há uma jogada inteira para reagir');
     mudar(e, chave, -500);
-    agir(e, passo(e).tipo === 'evento' ? { tipo: 'escolha', indice: passo(e).escolhas[0].indice } : { tipo: 'seguir' });
+    andar();
     assert.equal(passo(e).id, fim);
     assert.ok(e.flags[`fim_${fim}`]);
   }
@@ -229,8 +233,8 @@ test('virada: consumo ao pôr do sol, custeio, tarifa, falta e dívida', com(vaz
   e.estoque.mer.comida = 1;
   e.dividas = [{ pot: 'mer', valor: 240, dia: 5 }];
   agir(e, { tipo: 'dormir' });
-  assert.equal(e.tesouro, 1000 - 240 - 60);
-  assert.deepEqual([e.rel.tal, e.rel.bor, e.rel.mer], [51, 48, 47]);
+  assert.equal(e.tesouro, 1000 - 240 - CUSTEIO[1]);
+  assert.deepEqual([e.rel.tal, e.rel.bor, e.rel.mer], [51, 48, 47].map((v) => v - DESGASTE.rel[1]));
   assert.equal(e.dividas.length, 0);
   assert.ok(e.tensao > 31);
 }));
@@ -240,7 +244,7 @@ test('calote quando não há como pagar', com(vazio, () => {
   Object.assign(e, { tesouro: 100, dividas: [{ pot: 'bor', valor: 260, dia: 5 }] });
   const antes = e.rel.bor;
   agir(e, { tipo: 'dormir' });
-  assert.ok(e.rel.bor <= antes - 14 && e.flags.calote && e.tesouro === 40);
+  assert.ok(e.rel.bor <= antes - 14 && e.flags.calote && e.tesouro === 100 - CUSTEIO[1]);
 }));
 
 test('gabinete: telefone, obras, armazém, rua e tarifa', com(vazio, () => {

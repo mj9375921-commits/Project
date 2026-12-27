@@ -15,7 +15,7 @@
 .dlg-pular { position: absolute; z-index: 3; right: calc(12px + var(--seg-dir)); top: calc(var(--seg-topo) + var(--hud) + 14px); min-height: 44px; font-size: var(--f16); }
 .sobreposto .dlg-pular { top: calc(var(--seg-topo) + 12px); }
 .dlg-mesa { position: relative; z-index: 2; flex: none; display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 760px; max-height: 82%; margin: 0 auto; padding: 0 12px calc(16px + var(--seg-baixo)); }
-.dlg-papel { position: relative; flex: 0 1 auto; padding: 22px 18px 18px; }
+.dlg-papel { position: relative; flex: 0 1 auto; padding: 1.6rem 18px 18px; }
 /* Faltando altura na hora de escolher, quem cede e rola é o texto já lido, não as escolhas */
 .dlg-papel { display: flex; flex-direction: column; min-height: 0; }
 .escolhendo .dlg-papel { flex-shrink: 1000; min-height: 130px; }

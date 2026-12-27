@@ -1,4 +1,9 @@
 // Todas as constantes do equilíbrio moram aqui. Dificuldade Diplomata, salvo indicação.
+//
+// O que mudou em relação ao GDD, medido por ferramentas/robos.mjs com o roteiro completo (as cenas dão bem mais Povo e florins do que o GDD previa):
+//   custeio 60/80/100 -> 65/100/140; Tensão diária 1/1,5/2 -> 2/5/7; DESGASTE é novo (perda de Povo e relações toda noite)
+//   multa 30% até 120 -> 17% até 80; venda do armazém 95% -> 70% do preço; infrações: metade dos florins e +1 de Tensão
+//   Véspera: Tensão x1,3 -> x1,15; perdas x1,15 -> x1,08; custeio +20% -> +10%
 
 export const DIAS = 21;
 export const atoDoDia = (dia) => (dia <= 7 ? 1 : dia <= 14 ? 2 : 3);
@@ -6,7 +11,7 @@ export const atoDoDia = (dia) => (dia <= 7 ? 1 : dia <= 14 ? 2 : 3);
 export const DIFICULDADES = {
   historia: { tensao: 0.6, perdas: 0.75, florins: 300, horas: 9, custeio: 1, destaque: true },
   diplomata: { tensao: 1, perdas: 1, florins: 200, horas: 8, custeio: 1, destaque: false },
-  vespera: { tensao: 1.3, perdas: 1.15, florins: 150, horas: 8, custeio: 1.2, destaque: false },
+  vespera: { tensao: 1.15, perdas: 1.08, florins: 150, horas: 8, custeio: 1.1, destaque: false },
 };
 
 export const INICIO = {
@@ -80,23 +85,23 @@ export const EFEITO = {
   embargo: { tesouro: -25, tensao: 3, outras: -2, barrar: -2 },
 };
 export const INFRACAO = {
-  bandeira_falsa: { tesouro: -25, tensao: 2 },
-  origem_absurda: { tesouro: -25, tensao: 1 },
-  carga_oculta: { tesouro: -20 },
-  apagado: { tesouro: -15, tensao: 2 },
+  bandeira_falsa: { tesouro: -12, tensao: 3 },
+  origem_absurda: { tesouro: -12, tensao: 2 },
+  carga_oculta: { tesouro: -10, tensao: 1 },
+  apagado: { tesouro: -8, tensao: 3 },
   espiao: { tensao: 2, 'cartas.segredo': -1 },
   sem_pista: {},
 };
-export const MULTA = { fracao: 0.3, min: 20, max: 120 };
+export const MULTA = { fracao: 0.17, min: 20, max: 80 };
 export const VALOR_DA_ARMA = 150;
-export const ACOLHER = { povoComPao: 3, povoSemPao: -2, origem: -3, precoDoPao: 100 };
+export const ACOLHER = { povoComPao: 3, povoSemPao: -2, origem: -3, sem: 2, precoDoPao: 100 };
 
 // A virada da noite
 export const CONSUMO = 1;
-export const CUSTEIO = { 1: 60, 2: 80, 3: 100 };
-export const TENSAO_DIARIA = { 1: 1, 2: 1.5, 3: 2 };
+export const CUSTEIO = { 1: 65, 2: 100, 3: 140 };
+export const TENSAO_DIARIA = { 1: 2, 2: 5, 3: 7 };
 /** A espera cansa todo mundo: perda por noite, por ato. `folga` é a fração extra perdida do que passa de `conforto`. */
-export const DESGASTE = { povo: { 1: 1, 2: 2, 3: 3 }, rel: { 1: 0, 2: 1, 3: 1.5 }, conforto: 60, folga: 0.08 };
+export const DESGASTE = { povo: { 1: 3, 2: 6, 3: 8 }, rel: { 1: 1, 2: 3, 3: 4.5 }, conforto: 60, folga: 0.08 };
 export const EM_FALTA = { rel: -3, tensao: 1.5 };
 export const ARSENAL_DESIGUAL = [[5, 3], [3, 1]];
 export const POVO_NOITE = { refeitorio: 1, precoAlto: 110, caro: -1, vermelho: -2 };
@@ -112,7 +117,7 @@ export const TELEFONE = {
   promessa: { dias: 2, cumpriu: 10, quebrou: -12 },
 };
 export const ARMAZEM = {
-  capacidade: 3, ampliada: 6, venda: 0.95, bonus: 0.1,
+  capacidade: 3, ampliada: 6, venda: 0.7, bonus: 0.1,
   vender: 1, doar: 4, doarEmFalta: 7, distribuir: 4, distribuirPorNoite: 2,
   armas: { destruirTensao: -2, destruirPovo: 1, preco: 150, rel: 5, tensao: 3 },
 };

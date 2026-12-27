@@ -122,7 +122,7 @@ test('liberar honesto: pedágio, estoque, relações e acerto', () => {
 test('liberar armas sem saber: Tensão, arsenal, rivais e infração', () => {
   const e = diante(4, armado);
   const r = faz(e, 'liberar');
-  assert.deepEqual([e.tensao, e.arsenal.bor, e.rel.tal, e.rel.mer], [34, 4, 48, 48]);
+  assert.deepEqual([e.tensao, e.arsenal.bor, e.rel.tal, e.rel.mer], [35, 4, 48, 48]);
   assert.equal(r.avisos.filter((a) => a.tipo === 'infracao').length, 1);
   assert.match(r.avisos[0].texto, /O casco marca 4/);
 });
@@ -176,7 +176,7 @@ test('multar, apreender, comprar e acolher', () => {
   const multa = diante(4, falso);
   faz(multa, 'acusar', 'registro');
   faz(multa, 'multar');
-  assert.deepEqual([multa.tesouro, multa.rel.bor, multa.rel.tal, multa.estoque.bor.comida], [1048, 48, 50, 8]);
+  assert.deepEqual([multa.tesouro, multa.rel.bor, multa.rel.tal, multa.estoque.bor.comida], [1027, 48, 50, 8]);
   const armas = diante(4, armado);
   faz(armas, 'inspecionar'); faz(armas, 'apreender');
   assert.deepEqual([armas.armazem.armas, armas.tensao, armas.rel.tal, armas.estoque.bor.comida], [2, 28, 44, 8]);

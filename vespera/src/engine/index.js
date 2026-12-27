@@ -6,7 +6,7 @@ import { precoMercado, situacaoEstoque, valorMercado } from './economia.js';
 import { comparar, fotografar, lembrar, premiar, resultadoVazio } from './mudancas.js';
 import { estadoInicial, recuperar } from './estado.js';
 import { agendarEspeciais } from './navios.js';
-import { cenaAindaVale, cenaDoTurno, proximaCena, responderEvento, verPassoEvento, vigiarCrises } from './cenas.js';
+import { confirmarAvisos, cenaAindaVale, cenaDoTurno, proximaCena, responderEvento, verPassoEvento, vigiarCrises } from './cenas.js';
 import { abrirTurno, ordensDoDia, verPassoManha } from './manha.js';
 import { agirNoEstreito, fecharTurno, trazerNavio } from './estreito.js';
 import { verPassoNavio } from './ficha.js';
@@ -137,6 +137,7 @@ export function agir(e, acao) {
   const antes = fotografar(e);
   const erro = acao && typeof acao === 'object' ? AGIR[e.pendentes[0].tipo](e, acao, r) : 'Ação vazia.';
   if (erro) return { ...resultadoVazio(), ok: false, erro };
+  confirmarAvisos(e);
   assentar(e, r);
   lembrarDaTensao(e, r);
   conferirConquistas(e, r);

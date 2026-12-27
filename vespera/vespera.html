@@ -780,7 +780,7 @@ html[data-texto='enorme'] .jor-nome { font-size: 2rem; } html[data-texto='enorme
 .folha-menu a, .folha-verbete a { display: inline-flex; align-items: center; min-height: 44px; color: var(--inspecionar); font-weight: 600; text-underline-offset: 3px; overflow-wrap: anywhere; }
 
 .folha-pausa { max-width: 480px; } .pau-onde { margin-bottom: var(--e12); font: 500 var(--f16)/1.35 var(--dado); color: var(--tinta-2); }
-.pau-item { display: flex; align-items: center; gap: var(--e12); width: 100%; min-height: 54px; padding: var(--e8) var(--e12); border: 0; border-radius: 6px; background: #fff; color: var(--tinta); font: 600 var(--f18)/1.15 var(--dado); text-align: left; cursor: pointer; } .pau-item .ico { width: 26px; height: 26px; flex: none; }
+.pau-item { display: flex; align-items: center; gap: var(--e12); width: 100%; min-height: 54px; padding: var(--e8) var(--e12); border: 0; border-radius: 6px; background: #fff; color: var(--tinta); font: 600 min(var(--f18), 5.4vw)/1.15 var(--dado); text-align: left; cursor: pointer; } .pau-item .ico { width: 26px; height: 26px; flex: none; }
 .pau-item:active { transform: translateY(2px); } .pau-item.principal { justify-content: center; background: var(--coral); font-size: var(--f22); min-height: 58px; }
 .pau-grade, .pau-saida { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e8); margin-top: var(--e8); } .pau-saida { margin-top: var(--e16); padding-top: var(--e16); border-top: 1px dashed rgb(42 23 48 / .4); } .pau-saida .pau-item { background: none; font-size: var(--f16); } .pau-item.perigo { color: var(--ruim); }
 @media (hover: hover) { .pau-item:hover { background: var(--via-amarela); } .pau-item.principal:hover { background: var(--damasco); } }
@@ -841,7 +841,7 @@ html[data-texto='enorme'] .jor-nome { font-size: 2rem; } html[data-texto='enorme
 .gab-mesa { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: var(--e8) var(--e12); align-content: end; max-width: 620px; width: 100%; margin: 0 auto; }
 .gab-objeto { position: relative; display: grid; justify-items: center; align-content: end; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; transition: transform var(--t-painel) var(--suave-sai); }
 .gab-figura { display: block; width: min(100%, 25vh); max-width: 250px; aspect-ratio: 200 / 150; }
-.gab-etiqueta { position: relative; display: grid; min-width: 9rem; max-width: 100%; margin-top: -10px; padding: 5px var(--e12) 6px; text-align: center; border-radius: var(--raio-papel); color: var(--tinta); box-shadow: 0 3px 0 rgb(20 8 26 / .4); }
+.gab-etiqueta { position: relative; display: grid; min-width: min(9rem, 100%); max-width: 100%; margin-top: -10px; padding: 5px var(--e12) 6px; text-align: center; border-radius: var(--raio-papel); color: var(--tinta); box-shadow: 0 3px 0 rgb(20 8 26 / .4); }
 .gab-etiqueta strong { display: flex; justify-content: center; align-items: center; gap: 4px; font: 700 var(--f18)/1.15 var(--dado); } .gab-etiqueta span:last-child { font: 500 var(--f14)/1.2 var(--dado); color: var(--tinta-2); }
 .gab-etiqueta .ico { width: 1em; height: 1em; }
 .gab-etiqueta.coral { background: var(--coral); } .gab-etiqueta.coral span:last-child { color: var(--tinta); }
@@ -936,6 +936,7 @@ html[data-texto='enorme'] .jor-nome { font-size: 2rem; } html[data-texto='enorme
 .arm-caixa.cheia { border: 0; background: linear-gradient(90deg, #ffcf98 0 6px, transparent 6px calc(100% - 6px), #8a4a24 calc(100% - 6px)), #c67a3d; color: #2a1730; } .arm-caixa .ico { width: 34px; height: 34px; }
 .arm-conta { text-align: center; margin-top: var(--e8); font: 500 var(--f16)/1.2 var(--dado); }
 .arm-bem { margin-top: var(--e16); } .arm-bem h3 { display: flex; align-items: center; gap: var(--e8); padding-bottom: var(--e8); font: 700 var(--f22)/1.1 var(--dado); } .arm-qtd, .arm-preco { font: 500 var(--f16)/1.1 var(--dado); color: var(--tinta-2); } .arm-preco { margin-left: auto; display: inline-flex; gap: 5px; }
+@media (max-width: 359px) { .map-dado { grid-template-columns: 1fr; gap: 2px; } .pau-grade .pau-item { gap: var(--e8); padding-inline: var(--e8); } }
 </style>
 <style>
 /* Conselho e Conferência */
@@ -9109,7 +9110,7 @@ html[data-texto='enorme'] .jor-nome { font-size: 2rem; } html[data-texto='enorme
   var DIFICULDADES = {
     historia: { tensao: 0.6, perdas: 0.75, florins: 300, horas: 9, custeio: 1, destaque: true },
     diplomata: { tensao: 1, perdas: 1, florins: 200, horas: 8, custeio: 1, destaque: false },
-    vespera: { tensao: 1.3, perdas: 1.15, florins: 150, horas: 8, custeio: 1.2, destaque: false }
+    vespera: { tensao: 1.15, perdas: 1.08, florins: 150, horas: 8, custeio: 1.1, destaque: false }
   };
   var INICIO = {
     povo: 60,
@@ -9193,19 +9194,20 @@ html[data-texto='enorme'] .jor-nome { font-size: 2rem; } html[data-texto='enorme
     embargo: { tesouro: -25, tensao: 3, outras: -2, barrar: -2 }
   };
   var INFRACAO = {
-    bandeira_falsa: { tesouro: -25, tensao: 2 },
-    origem_absurda: { tesouro: -25, tensao: 1 },
-    carga_oculta: { tesouro: -20 },
-    apagado: { tesouro: -15, tensao: 2 },
+    bandeira_falsa: { tesouro: -12, tensao: 3 },
+    origem_absurda: { tesouro: -12, tensao: 2 },
+    carga_oculta: { tesouro: -10, tensao: 1 },
+    apagado: { tesouro: -8, tensao: 3 },
     espiao: { tensao: 2, "cartas.segredo": -1 },
     sem_pista: {}
   };
-  var MULTA = { fracao: 0.3, min: 20, max: 120 };
+  var MULTA = { fracao: 0.17, min: 20, max: 80 };
   var VALOR_DA_ARMA = 150;
-  var ACOLHER = { povoComPao: 3, povoSemPao: -2, origem: -3, precoDoPao: 100 };
+  var ACOLHER = { povoComPao: 3, povoSemPao: -2, origem: -3, sem: 2, precoDoPao: 100 };
   var CONSUMO = 1;
-  var CUSTEIO = { 1: 60, 2: 80, 3: 100 };
-  var TENSAO_DIARIA = { 1: 1, 2: 1.5, 3: 2 };
+  var CUSTEIO = { 1: 65, 2: 100, 3: 140 };
+  var TENSAO_DIARIA = { 1: 2, 2: 5, 3: 7 };
+  var DESGASTE = { povo: { 1: 3, 2: 6, 3: 8 }, rel: { 1: 1, 2: 3, 3: 4.5 }, conforto: 60, folga: 0.08 };
   var EM_FALTA = { rel: -3, tensao: 1.5 };
   var ARSENAL_DESIGUAL = [[5, 3], [3, 1]];
   var POVO_NOITE = { refeitorio: 1, precoAlto: 110, caro: -1, vermelho: -2 };
@@ -9221,7 +9223,7 @@ html[data-texto='enorme'] .jor-nome { font-size: 2rem; } html[data-texto='enorme
   var ARMAZEM = {
     capacidade: 3,
     ampliada: 6,
-    venda: 0.95,
+    venda: 0.7,
     bonus: 0.1,
     vender: 1,
     doar: 4,
@@ -9245,7 +9247,7 @@ html[data-texto='enorme'] .jor-nome { font-size: 2rem; } html[data-texto='enorme
     preferida: 1
   };
   var LIMIAR = { tensao: 85, povo: 12, rel: 12 };
-  var CHANCE_AVULSO = { manha: 0.55, turno: 0.75, noite: 0.45 };
+  var CHANCE_AVULSO = { manha: 0.55, turno: 0.75, noite: 0.8 };
   var MAX_HISTORIA_POR_MOMENTO = 2;
 
   // src/engine/economia.js
@@ -9997,6 +9999,9 @@ html[data-texto='enorme'] .jor-nome { font-size: 2rem; } html[data-texto='enorme
     if (bruta.proximo) chamarCena(e, bruta.proximo, p4.navio ? { nome: p4.navio, capitao: p4.capitao } : null);
     return "";
   }
+  function confirmarAvisos(e) {
+    for (const [chave, { avisada, ...crise }] of Object.entries(e.crises)) if (avisada) e.crises[chave] = { ...crise, mostrada: true };
+  }
   function vigiarCrises(e, r2) {
     if (e.fim) return;
     for (const crise of CRISES) {
@@ -10018,7 +10023,7 @@ html[data-texto='enorme'] .jor-nome { font-size: 2rem; } html[data-texto='enorme
         const passo2 = { tipo: "evento", id: cena2.id, momento: momentoAtual(e), barra: crise.chave };
         e.pendentes.splice(e.pendentes[0]?.tipo === "conselho" ? 1 : 0, 0, passo2);
       } else {
-        e.crises[crise.chave].mostrada = true;
+        e.crises[crise.chave].avisada = true;
         avisar(r2, "ruim", "À beira do abismo", crise.aviso ?? `A relação ${falar(crise.pot, "com")} está por um fio. Se chegar a zero, os navios deles não vão pedir licença.`);
       }
     }
@@ -10488,6 +10493,7 @@ html[data-texto='enorme'] .jor-nome { font-size: 2rem; } html[data-texto='enorme
     const caro = precoMercado(e, "comida") > ACOLHER.precoDoPao;
     mudar(e, "povo", caro ? ACOLHER.povoSemPao : ACOLHER.povoComPao);
     mudarRel(e, n9.origem, ACOLHER.origem);
+    mudarRel(e, "sem", ACOLHER.sem);
     mudar(e, "cartas.favor", 1);
     avisar(r2, caro ? "info" : "bom", "Acolhidos", `${plural(n9.real.pessoas, "pessoa dorme", "pessoas dormem")} em Vigia esta noite. ${caro ? "O pão está caro, e o cais resmunga." : "O cais arranjou cobertores."} Você ganhou 1 carta Favor.`);
   }
@@ -10615,6 +10621,7 @@ html[data-texto='enorme'] .jor-nome { font-size: 2rem; } html[data-texto='enorme
       if (bens.length) notas.push(`Falta ${bens.join(" e ")} ${falar(pot, "em")}.`);
     }
     if (e.dia < DIAS) notas.push(`O custeio da Torre leva ${florins(custeio(e))} esta noite.`);
+    if (e.dia < DIAS) notas.push(`A espera cansa: esta noite, Povo ${comSinal(-DESGASTE.povo[e.ato])}, relações ${comSinal(-Math.round(DESGASTE.rel[e.ato]))} e Tensão ${comSinal(TENSAO_DIARIA[e.ato])}, ou perto disso.`);
     return {
       tipo: "relatorio",
       dia: e.dia,
@@ -10662,6 +10669,11 @@ html[data-texto='enorme'] .jor-nome { font-size: 2rem; } html[data-texto='enorme
     const corrida = ARSENAL_DESIGUAL.find(([minimo]) => diferenca >= minimo)?.[1] ?? 0;
     mudar(e, "tensao", Math.max(0, TENSAO_DIARIA[e.ato] + corrida - (temObra(e, "bateria") ? 1 : 0)));
   }
+  function desgastar(e) {
+    const perder = (chave, v, base2) => mudar(e, chave, -base2 - Math.max(0, v - DESGASTE.conforto) * DESGASTE.folga);
+    perder("povo", e.povo, DESGASTE.povo[e.ato]);
+    POTENCIAS.forEach((p4) => perder(`rel.${p4}`, e.rel[p4], DESGASTE.rel[e.ato]));
+  }
   function ouvirPovo(e) {
     if (temObra(e, "refeitorio")) mudar(e, "povo", POVO_NOITE.refeitorio);
     if (precoAoVivo(e, "comida") > POVO_NOITE.precoAlto) mudar(e, "povo", POVO_NOITE.caro);
@@ -10697,6 +10709,7 @@ html[data-texto='enorme'] .jor-nome { font-size: 2rem; } html[data-texto='enorme
     cobrarFaltas(e, r2);
     respirarTensao(e);
     for (const [faccao2, taxa] of Object.entries(e.tarifa)) mudar(e, `rel.${faccao2}`, TARIFAS[taxa] ?? 0);
+    desgastar(e);
     ouvirPovo(e);
     lucrarComEscola(e);
     cumprirPalavra(e, r2);
@@ -11308,6 +11321,7 @@ html[data-texto='enorme'] .jor-nome { font-size: 2rem; } html[data-texto='enorme
     const antes = fotografar(e);
     const erro = acao && typeof acao === "object" ? AGIR[e.pendentes[0].tipo](e, acao, r2) : "Ação vazia.";
     if (erro) return { ...resultadoVazio(), ok: false, erro };
+    confirmarAvisos(e);
     assentar(e, r2);
     lembrarDaTensao(e, r2);
     conferirConquistas(e, r2);
@@ -17731,7 +17745,7 @@ html[data-texto='enorme'] .jor-nome { font-size: 2rem; } html[data-texto='enorme
   // src/audio/musica/maestro.js
   var ANTECEDENCIA = 0.25;
   var ANTECEDENCIA_OCULTA = 1.6;
-  var MAX_VOZES = 23;
+  var MAX_VOZES = 21;
   var CAMADAS = [null, [0.18, 0.5], [0.32, 0.7], [0.5, 0.85], [0.66, 0.95]];
   var ORQUESTRA = {
     violao: { vol: 0.8, pan: -0.22, sala: 0.24, corte: 5400, solta: 0.07 },
@@ -23391,7 +23405,7 @@ svg[data-mapa] .vm-largo{display:none}
           limpar(placa2, svg(brasao(quem.fac), "dlg-brasao"), h("span", {}, h("strong", {}, quem.nome), h("span", { classe: "dlg-cargo" }, quem.cargo)));
         }
         ouvido.textContent = narrador2 ? f6.texto : `${quem.nome}: ${f6.texto}`;
-        if (!pulou && !narrador2) calar = ctx2.audio.voz(f6.quem === "capitao" ? quem.rosto : f6.quem, f6.texto, { humor: f6.humor }) ?? null;
+        if (!pulou && !narrador2) calar = ctx2.audio.voz(f6.quem === "capitao" ? quem.rosto : f6.quem, f6.texto, { humor: f6.humor, lugar }) ?? null;
         mostrarTexto(f6.texto, () => {
           if (!esperar || pulou) {
             pronto();
@@ -25622,13 +25636,8 @@ svg[data-mapa] .vm-largo{display:none}
   };
   addEventListener("pagehide", guardarAoSair);
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) {
-      guardarAoSair();
-      audio.pausar();
-    } else {
-      audio.retomar();
-      conferirConta();
-    }
+    if (document.hidden) guardarAoSair();
+    else conferirConta();
   });
   var ajuste = 0;
   addEventListener("resize", () => {

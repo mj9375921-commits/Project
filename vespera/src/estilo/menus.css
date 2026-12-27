@@ -261,7 +261,7 @@ html[data-texto='enorme'] .jor-nome { font-size: 2rem; } html[data-texto='enorme
 .folha-menu a, .folha-verbete a { display: inline-flex; align-items: center; min-height: 44px; color: var(--inspecionar); font-weight: 600; text-underline-offset: 3px; overflow-wrap: anywhere; }
 
 .folha-pausa { max-width: 480px; } .pau-onde { margin-bottom: var(--e12); font: 500 var(--f16)/1.35 var(--dado); color: var(--tinta-2); }
-.pau-item { display: flex; align-items: center; gap: var(--e12); width: 100%; min-height: 54px; padding: var(--e8) var(--e12); border: 0; border-radius: 6px; background: #fff; color: var(--tinta); font: 600 var(--f18)/1.15 var(--dado); text-align: left; cursor: pointer; } .pau-item .ico { width: 26px; height: 26px; flex: none; }
+.pau-item { display: flex; align-items: center; gap: var(--e12); width: 100%; min-height: 54px; padding: var(--e8) var(--e12); border: 0; border-radius: 6px; background: #fff; color: var(--tinta); font: 600 min(var(--f18), 5.4vw)/1.15 var(--dado); text-align: left; cursor: pointer; } .pau-item .ico { width: 26px; height: 26px; flex: none; }
 .pau-item:active { transform: translateY(2px); } .pau-item.principal { justify-content: center; background: var(--coral); font-size: var(--f22); min-height: 58px; }
 .pau-grade, .pau-saida { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e8); margin-top: var(--e8); } .pau-saida { margin-top: var(--e16); padding-top: var(--e16); border-top: 1px dashed rgb(42 23 48 / .4); } .pau-saida .pau-item { background: none; font-size: var(--f16); } .pau-item.perigo { color: var(--ruim); }
 @media (hover: hover) { .pau-item:hover { background: var(--via-amarela); } .pau-item.principal:hover { background: var(--damasco); } }
