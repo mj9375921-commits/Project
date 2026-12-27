@@ -39,7 +39,7 @@ function camposDe(p) {
     { id: 'registro', icone: 'registro', rotulo: 'Registro', valor: n.registro },
     { id: 'rota', icone: 'rota', rotulo: 'Rota', largo: true, valor: h('span', { classe: 'rota' }, faccao(n.origem), svg(icone('seta')), h('span', { classe: 'so-leitor' }, ' para '), faccao(n.destino)), nota: falta(p.necessidade) },
     { id: 'carga', icone: n.carga, rotulo: temPreco ? `Carga: ${NOME_BEM[n.carga]}` : 'Carga', largo: true, valor: maiuscula(n.cargaTexto), lado: h('span', { classe: 'conta' }, marcas(n.qtd, 'caixotes'), h('b', {}, n.qtd)) },
-    { id: 'valor', icone: 'valor', rotulo: 'Valor declarado', valor: florins(n.valor), nota: temPreco && n.campos.includes('valor') && h('span', { classe: 'nota' }, `Preço do dia: ${Math.round(p.mercado[n.carga])} por unidade`) },
+    { id: 'valor', icone: 'valor', rotulo: 'Valor declarado', valor: florins(n.valor), nota: temPreco && n.campos.includes('valor') && h('span', { classe: 'nota' }, `Preço do dia: ${Math.round(p.mercado[n.carga])} cada`) },
   ];
   if (n.calado != null) lista.push({ id: 'calado', icone: 'calado', rotulo: 'Calado', valor: h('span', { classe: 'conta' }, h('b', {}, n.calado), marcas(n.calado, 'regua')), nota: p.clima === 'tempestade' && h('span', { classe: 'nota' }, 'Tempestade: 1 a mais é normal') });
   if (n.transponder != null) lista.push({ id: 'transponder', icone: 'transponder', rotulo: 'Transponder', valor: h('span', { classe: n.transponder ? '' : 'mudo' }, n.transponder ? 'Ligado' : 'Desligado') });

@@ -141,13 +141,15 @@ const ICONE_AVISO = { infracao: 'alerta', bom: 'certo', ruim: 'errado', info: 'a
 /** Tira de telegrama. Fica o tempo de ler e some; toque dispensa. */
 export function aviso({ tipo = 'info', titulo, texto = '', icone: nome }) {
   const caixa = document.getElementById('avisos');
-  while (caixa.children.length > 2) caixa.firstElementChild.remove();
+  // No máximo dois na tela. Um prêmio nunca empurra uma infração para fora.
+  const vivos = [...caixa.children].filter((x) => !x.classList.contains('sai'));
+  if (vivos.length > 1) (vivos.find((x) => x.classList.contains('premio')) ?? vivos[0]).remove();
   let relogio = 0;
   const some = () => { clearTimeout(relogio); el.classList.add('sai'); setTimeout(() => el.remove(), 170); };
   const el = h('button', { type: 'button', classe: `aviso papel ${tipo}`, dados: { t: 'aviso' }, aoClick: some },
     svg(icone(nome ?? ICONE_AVISO[tipo] ?? 'ajuda')), h('strong', {}, titulo), texto && h('span', {}, texto));
   caixa.append(el);
-  relogio = setTimeout(some, 2600 + (titulo.length + texto.length) * 45);
+  relogio = setTimeout(some, tipo === 'premio' ? 2400 : 2200 + (titulo.length + texto.length) * 38);
   return some;
 }
 

@@ -10,8 +10,8 @@ import { mostrarFalas } from '../dialogo.js';
 import { criarFicha, nomeDoTipo } from './ficha.js';
 import { criarRitmo } from './ritmo.js';
 
-// Lugar fixo de cada ação, para a mão decorar: barrar é sempre a primeira, liberar é sempre a última.
-const LUGAR = { barrar: 1, inspecionar: 2, multar: 2, comprar: 3, apreender: 3, liberar: 4 };
+// Lugar fixo de cada ação, para a mão decorar: ferramentas em cima, veredictos embaixo (barrar à esquerda, liberar à direita).
+const LUGAR = { inspecionar: 1, multar: 1, comprar: 2, apreender: 2, barrar: 3, liberar: 4 };
 const CARIMBO = { liberar: 'LIBERADO', barrar: 'BARRADO', comprar: 'COMPRADO', multar: 'MULTADO', apreender: 'APREENDIDO' };
 const CARIMBO_DO_ROTULO = { Acolher: 'ACOLHIDOS', 'Deter os espiões': 'DETIDOS' };
 const SAIDA = {
@@ -73,7 +73,7 @@ export function montar(ctx, inicial) {
   }
 
   function porAcoes() {
-    const lista = [...p.opcoes].sort((a, b) => (LUGAR[a.acao] ?? 3) - (LUGAR[b.acao] ?? 3));
+    const lista = [...p.opcoes].sort((a, b) => (LUGAR[a.acao] ?? 2) - (LUGAR[b.acao] ?? 2));
     acoes.dataset.quantas = lista.length;
     limpar(acoes, lista.map((o) => {
       const b = botao({
@@ -157,8 +157,10 @@ export function montar(ctx, inicial) {
     avisarHoras();
     const meu = p;
     await ritmo.esperar(420);
-    if (p === meu && livre) ctx.tutorial.gatilho(p.navio.revelado ? 'revelado' : 'navio_chegou', p);
+    if (p === meu && livre) ctx.tutorial.gatilho(temCulpa() ? 'revelado' : 'navio_chegou', p);
   }
+
+  const temCulpa = () => p.navio.revelado && p.opcoes.some((o) => o.acao === 'multar');
 
   function avisarHoras() {
     if (p.horas > 2 || !p.restantes || avisouHoras === ctx.jogo.dia) return;
@@ -370,7 +372,7 @@ export function montar(ctx, inicial) {
       if (!el.contains(document.activeElement)) ficha.focus({ preventScroll: true });
       destravar();
       avisarHoras();
-      if (p.navio.revelado) ctx.tutorial.gatilho('revelado', p);
+      if (temCulpa()) ctx.tutorial.gatilho('revelado', p);
     },
     destruir() {
       ritmo.largar();

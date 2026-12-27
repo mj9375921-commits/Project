@@ -9,9 +9,11 @@ import { cassandra } from './cassandra.js';
 import { anatol } from './anatol.js';
 import { zaira } from './zaira.js';
 import { mirta } from './mirta.js';
+import * as delegados from './delegados.js';
+import { CAPITAES } from './capitaes.js';
 import { voce, narrador } from './especiais.js';
 
-const DESENHOS = { iris, elias, nina, otavio, lia, baltazar, cassandra, anatol, zaira, mirta, voce_m: h => voce('m', h), voce_f: h => voce('f', h), narrador };
+const DESENHOS = { iris, elias, nina, otavio, lia, baltazar, cassandra, anatol, zaira, mirta, ...delegados, ...CAPITAES, voce_m: h => voce('m', h), voce_f: h => voce('f', h), narrador };
 const HUMORES = ['neutro', 'feliz', 'serio', 'bravo', 'triste', 'surpreso'];
 
 export const RETRATOS = [
@@ -23,7 +25,7 @@ export const RETRATOS = [
 
 const prontos = new Map();
 export function retrato(id, humor = 'neutro') {
-  const quem = Object.hasOwn(DESENHOS, id) ? id : 'voce_m';
+  const quem = Object.hasOwn(DESENHOS, id) ? id : 'cap_liv1';
   const h = HUMORES.includes(humor) ? humor : 'neutro';
   const chave = `${quem} ${h}`;
   let s = prontos.get(chave);

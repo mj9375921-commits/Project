@@ -395,7 +395,7 @@ const MIRTA_FECHADO = {
   },
   resposta: [
     f('mirta', 'feliz', 'Sem aperto de mão. Dá azar e deixa digital.'),
-    f('mirta', 'neutro', 'Meus capitães vão dizer: “Ninguém manda lembranças.” Aí você olha para as gaivotas.'),
+    f('mirta', 'neutro', 'Decore os nomes: Dor de Cabeça, Ninguém a Bordo e Vaga-Lume. Quando um deles aparecer, olhe para as gaivotas.'),
   ],
 };
 const MIRTA_NAO = {
@@ -787,7 +787,7 @@ const ATO_2 = [
     falas: [
       f('nina', 'surpreso', 'Torre, terceira vez! O da chaminé torta. Hoje deu para ler com a luneta. Câmbio.'),
       f('nina', 'neutro', 'Elisa. Ilesa. Alise. Escrevi um embaixo do outro. São as mesmas letras. Só trocaram de lugar, igual dança das cadeiras. Câmbio.'),
-      f('nina', 'serio', 'Dá para escrever mais um nome com elas. Eu conheço um moço com esse nome. Câmbio.'),
+      f('nina', 'serio', 'Dá para escrever mais um nome com elas. Eu conheço um senhor com esse nome. Câmbio.'),
     ],
     escolhas: [
       {
@@ -954,4 +954,735 @@ const ATO_2 = [
   },
 ];
 
-export const EVENTOS_HISTORIA = [...ATO_1, ...ATO_2];
+// ───────────── ATO III: TEMPESTADE (dias 15 a 21) ─────────────
+
+const menosTodas = (n) => ({ 'rel.tal': n, 'rel.bor': n, 'rel.mer': n });
+// Alguém já leu a página 3 (a do “quem estiver de plantão”)?
+const SABE_DO_PLANTAO = { ou: [{ flag: 'anatol_confia' }, { flag: 'cassandra_escorregou' }, { flag: 'elias_encontrado' }] };
+const NAO_SABE_DO_PLANTAO = { semFlag: ['anatol_confia', 'cassandra_escorregou', 'elias_encontrado'] };
+const CRUZADAS = f('elias', 'feliz', 'Agora abaixe a Corrente, por favor. Tenho que entregar as cruzadas de amanhã. A Lia paga três florins por semana.');
+
+const ATO_3 = [
+  {
+    id: 'frotas_horizonte', momento: 'manha', prioridade: 100, quando: { dia: 15 }, lugar: 'farol',
+    falas: [
+      f('nina', 'serio', 'Torre, eu ia contar os navios, mas acabou a folha. Câmbio.'),
+      f('nina', 'triste', 'Estão parados. Um monte em cada mar. Nenhum apita. Câmbio.'),
+      f('iris', 'serio', 'Duas coisas. As embaixadas mandaram as famílias para casa. E a pensão das Novenas passou a cobrar adiantado.'),
+      f('nina', 'neutro', 'Não dei apelido pra nenhum. Não têm cara de apelido. Câmbio.'),
+    ],
+    escolhas: [
+      {
+        texto: 'Tocar os sinos e contar a verdade à cidade.', efeitos: { povo: 7, tensao: 4, almanaque: 'equilibrio' },
+        resposta: [f('narrador', 'serio', 'A cidade ouve em silêncio, de avental, de ferramenta na mão. Depois volta ao trabalho, um pouco mais depressa.')],
+      },
+      {
+        texto: 'Dizer que são manobras de rotina.', efeitos: { tensao: -6, povo: -4, almanaque: 'equilibrio' },
+        resposta: [f('lia', 'serio', '“Manobras de rotina.” Três frotas ao mesmo tempo. Vou pôr na seção de humor.')],
+      },
+      {
+        texto: 'Convidar os três almirantes para um café.', requer: { min: { tesouro: 30 } }, motivo: 'Faltam trinta florins para o café.',
+        efeitos: { tensao: -3, tesouro: -30, ...menosTodas(2), almanaque: 'equilibrio' },
+        resposta: [
+          f('iris', 'neutro', 'O nosso café? Isso pode ser considerado um ato hostil.'),
+          f('narrador', 'feliz', 'Vieram os três. Reclamaram juntos do café. Foi o primeiro acordo em cinquenta anos.'),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'mirta_cumpre', momento: 'noite', prioridade: 100, lugar: 'noite',
+    quando: { diaMin: 15, diaMax: 20, flag: ['acordo_mirta', 'mirta_ok_1', 'mirta_ok_2', 'mirta_ok_3'], semFlag: ['mirta_traida', 'mirta_cumprida'] },
+    falas: [
+      f('narrador', 'neutro', 'A lâmpada do gabinete está acesa. Desta vez você já esperava.'),
+      f('mirta', 'feliz', 'Três barcos, três olhos fechados. Ninguém é de confiança, eu sempre digo. E olhe só.'),
+      f('mirta', 'serio', '“Da culpa e da partilha. O norte à Boreal, o sul a Talássia, o pedágio à Meridiana. A culpa, aos Sem-Bandeira, que não têm a quem reclamar.”'),
+      f('mirta', 'serio', 'Quiseram alugar um barco meu para a última noite. Pagaram adiantado. Quem paga adiantado não espera recibo.'),
+    ],
+    escolhas: [
+      {
+        texto: 'E você aceitou?', efeitos: { pagina: 4, flag: 'mirta_cumprida', 'rel.sem': 5 },
+        resposta: [f('mirta', 'neutro', 'Devolvi o dinheiro. Fiquei com o troco, que eu não sou santa.')],
+      },
+      {
+        texto: 'Fique por perto na última noite.', efeitos: { pagina: 4, flag: ['mirta_cumprida', 'mirta_fica'], 'rel.sem': 7, ...menosTodas(-2) },
+        resposta: [f('mirta', 'surpreso', 'Faz tempo que ninguém me pede para ficar. …Desta vez não é trocadilho.')],
+      },
+      {
+        texto: 'Suma antes que a Íris acorde.', efeitos: { pagina: 4, flag: 'mirta_cumprida', povo: 3 },
+        resposta: [f('iris', 'neutro', 'Estou acordada desde a primeira visita. Deixei a lâmpada acesa para ela não tropeçar.')],
+      },
+    ],
+  },
+  {
+    id: 'mirta_cobra', momento: 'noite', prioridade: 90, quando: { diaMin: 11, diaMax: 20, flag: 'mirta_traida' }, lugar: 'noite',
+    falas: [
+      f('mirta', 'serio', 'Não acenda a lâmpada. A visita é curta.'),
+      f('mirta', 'triste', 'Você tinha a minha palavra e eu tinha a sua. É a única moeda que eu não falsifico.'),
+      f('mirta', 'serio', 'A folha fica comigo. Deixo só um aviso, por causa da menina do farol: na última noite, não esteja na Torre.'),
+    ],
+    escolhas: [
+      {
+        texto: 'Eu errei. Como conserto?', requer: { min: { tesouro: 60 } }, motivo: 'O conserto custa sessenta florins.',
+        efeitos: { 'rel.sem': 8, tesouro: -60 },
+        resposta: [f('mirta', 'neutro', 'Sessenta florins para o barco que você parou. A folha, não. Confiança não tem segunda via.')],
+      },
+      {
+        texto: 'Eu tinha uma lei para cumprir.', efeitos: { povo: 3, 'rel.sem': -3 },
+        resposta: [f('mirta', 'triste', 'Eu sei. Por isso nunca quis ter uma.')],
+      },
+    ],
+  },
+  {
+    id: 'otavio_arranjo', momento: 'manha', prioridade: 100, quando: { dia: 16 }, lugar: 'palacio',
+    falas: [
+      f('otavio', 'feliz', '{Meu querido|Minha querida}! Sente, sente. Bolo de laranja. Foi a minha sogra que fez. É a única aliança que nunca me traiu.'),
+      f('otavio', 'neutro', 'Andei pensando no dia vinte e um. Péssimo dia para trabalhar. Muita umidade.'),
+      f('otavio', 'serio', 'Há uma embaixada vaga, numa ilha com figueiras. O telefone nunca toca. Você embarca no dia vinte, cedo, e a Torre fecha para… reforma.'),
+      f('narrador', 'neutro', 'Ele corta mais uma fatia. É a quarta. A faca treme um pouco.'),
+    ],
+    escolhas: [
+      {
+        texto: 'Aceitar a ilha.', efeitos: { tesouro: 180, povo: -6, flag: 'arranjo_otavio', agenda: [{ evento: 'barco_das_figueiras', em: 4 }] },
+        resposta: [f('otavio', 'triste', 'Que alívio. Mando cento e oitenta florins para a mudança. Você não imagina o alívio. …Não imagina mesmo.')],
+      },
+      {
+        texto: 'Por que fechar a Torre justo nessa noite?', efeitos: { 'cartas.segredo': 1, tensao: 3, flag: 'arranjo_recusado' },
+        resposta: [
+          f('otavio', 'surpreso', 'Porque… vão pintar. De noite. A tinta seca melhor com o sereno.'),
+          f('narrador', 'neutro', 'O bolo fica no prato.'),
+        ],
+      },
+      {
+        texto: '{Obrigado|Obrigada}, mas estou de plantão.', efeitos: { povo: 5, flag: 'arranjo_recusado' },
+        resposta: [f('otavio', 'triste', 'De plantão. Claro. …Leve um pedaço. Por favor. Leve.')],
+      },
+    ],
+  },
+  {
+    id: 'nina_barulho', momento: 'noite', prioridade: 60, quando: { dia: 16 }, lugar: 'radio',
+    falas: [f('nina', 'neutro', 'Torre, guerra faz muito barulho? Meu avô mudou de assunto três vezes. Câmbio.')],
+    escolhas: [
+      {
+        texto: 'Não sei, Nina. Câmbio.', efeitos: { povo: 3 },
+        resposta: [f('nina', 'surpreso', 'Você é a primeira pessoa grande que não sabe. Vou anotar. Câmbio.')],
+      },
+      {
+        texto: 'Pergunte à Íris. Câmbio.', efeitos: { tensao: -3 },
+        resposta: [f('iris', 'triste', 'Faz. Mas o que eu lembro é do silêncio depois, quando a gente conta quem voltou. Câmbio.')],
+      },
+    ],
+  },
+  {
+    // Chamada pelo navio `fantasma_4`, quando alguém enfim sobe a bordo.
+    id: 'elias_reencontro', momento: 'chamado', lugar: 'mar',
+    falas: [
+      f('narrador', 'neutro', 'Mesa posta para dois. A sopa solta fumaça. A porta do camarote, trancada por dentro, destranca.'),
+      f('elias', 'feliz', 'Eu imaginava você mais {alto|alta}. Deve ser o carimbo. Você carimba como gente alta.'),
+      f('elias', 'neutro', 'Elias Matinas. Só existe um lugar onde ninguém procura o Guardião do Estreito: na fila do Estreito.'),
+      f('elias', 'triste', 'Elisa. Ilesa. Alise. Precisei de quatro viagens para ter coragem de pintar o meu nome.'),
+      f('elias', 'neutro', 'Sente, está quente. A sopa é da Íris. Não conte a ela que pus mais sal.'),
+    ],
+    escolhas: [
+      {
+        texto: 'Sentar e comer primeiro.', efeitos: { tensao: -2 }, proximo: 'elias_pagina',
+        resposta: [f('narrador', 'neutro', 'Vocês comem sem falar. Lá em cima, a Corrente espera. Deve ser a primeira vez que ela espera por alguém.')],
+      },
+      {
+        texto: 'Você me deixou naquela cadeira.', efeitos: { povo: 2 }, proximo: 'elias_pagina',
+        resposta: [f('elias', 'triste', 'Deixei. Achei que cadeira vazia não corria perigo. Esqueci que, em Véspera, sempre há alguém de plantão.')],
+      },
+      {
+        texto: 'Procuraram você no país inteiro.', efeitos: { povo: 2 }, proximo: 'elias_pagina',
+        resposta: [f('elias', 'surpreso', 'Procuraram um Guardião. Você olhou a chaminé.')],
+      },
+    ],
+  },
+  {
+    id: 'elias_pagina', momento: 'chamado', lugar: 'mar',
+    falas: [
+      f('elias', 'serio', 'Na última noite vão derrubar a Torre. Está escrito: “uma torre e quem estiver de plantão”. Eu li isso e corri.'),
+      f('elias', 'triste', 'Só no mar pensei em quem ia ficar. Vim avisar. Três vezes me faltou voz.'),
+      f('elias', 'serio', 'Esta é a última folha, a das assinaturas. Tem as três que você espera. E mais uma.'),
+      f('narrador', 'serio', '“Pelo país anfitrião: Otávio Domingos.” A letra é redonda, caprichada. Letra de cartão de Natal.'),
+      f('elias', 'triste', 'Crescemos na mesma rua. Quando escolhiam time, ele chorava com medo de sobrar.'),
+    ],
+    escolhas: [
+      {
+        texto: 'Por quanto ele nos vendeu?', efeitos: { pagina: 5, flag: 'elias_encontrado' }, proximo: 'elias_torre',
+        resposta: [f('elias', 'triste', 'Por uma promessa: ninguém ia se machucar. Pagaram só isso.')],
+      },
+      {
+        texto: 'Por que não deixou esta folha na gaveta?', efeitos: { pagina: 5, flag: 'elias_encontrado' }, proximo: 'elias_torre',
+        resposta: [f('elias', 'neutro', 'Porque a Íris votou nele. Ninguém devia saber disso por papel.')],
+      },
+    ],
+  },
+  {
+    id: 'elias_torre', momento: 'chamado', lugar: 'mar',
+    falas: [
+      f('narrador', 'neutro', 'Elias tira do bolso uma torre de xadrez, preta, e desatarraxa a base. Dentro há uma chave.'),
+      f('elias', 'serio', 'Na guerra, minaram as margens do canal. Todo Guardião herda a chave e não conta a ninguém. Vem junto com a cadeira.'),
+      f('elias', 'serio', 'Quem gira fecha o mar para sempre. Ninguém mais briga por Véspera, porque não haverá por onde passar.'),
+      f('elias', 'triste', 'Vinte anos no meu bolso e nenhuma noite inteira de sono. Agora é você quem escolhe.'),
+    ],
+    escolhas: [
+      {
+        texto: 'Ficar com a chave.', efeitos: { 'cartas.segredo': 1, flag: 'cargas_do_canal', almanaque: 'minas' },
+        resposta: [
+          f('elias', 'neutro', 'Então leve a torre inteira. E não a deixe muito tempo fora do tabuleiro.'),
+          CRUZADAS,
+        ],
+      },
+      {
+        texto: 'Jogar a chave no mar, agora.', efeitos: { tensao: -6, povo: 4, flag: 'chave_no_mar', almanaque: 'minas' },
+        resposta: [
+          f('narrador', 'neutro', 'A chave faz um barulho pequeno na água. Vinte anos, e cabia nisso.'),
+          f('narrador', 'feliz', 'Quando você olha de novo, Elias dorme sentado, com a colher na mão.'),
+          f('narrador', 'neutro', 'Na mesa, um envelope para o Farol: as palavras cruzadas de amanhã. Você põe a torre vazia no bolso e sobe sem fazer barulho.'),
+        ],
+      },
+      {
+        texto: 'Guarde você. E, na última noite, desembarque.', efeitos: { 'rel.liv': 4, povo: 3, flag: 'elias_volta', almanaque: 'minas' },
+        resposta: [
+          f('elias', 'surpreso', 'Desembarcar. …Vou precisar de uma camisa. Leve ao menos a torre. Vazia, ela é só um brinquedo.'),
+          CRUZADAS,
+        ],
+      },
+    ],
+  },
+  {
+    id: 'iris_panela', momento: 'noite', prioridade: 100, quando: { diaMin: 17, diaMax: 19, flag: 'elias_encontrado' }, lugar: 'gabinete',
+    falas: [
+      f('narrador', 'neutro', 'Você deixa uma panela vazia na pia do gabinete. Íris olha a panela. Depois olha você.'),
+      f('iris', 'neutro', 'Vistoria demorada.'),
+      f('iris', 'triste', 'Ele está mais magro?'),
+    ],
+    escolhas: [
+      {
+        texto: 'Está. E põe mais sal do que você.', efeitos: { povo: 3 },
+        resposta: [
+          f('iris', 'neutro', 'Sempre pôs. A próxima vai sem nenhum, para ele aprender.'),
+          f('narrador', 'neutro', 'Ela lava a panela duas vezes.'),
+        ],
+      },
+      {
+        texto: 'Não sei de quem você está falando.', efeitos: { tensao: -3 },
+        resposta: [
+          f('iris', 'feliz', 'Adequado.'),
+          f('narrador', 'neutro', 'Ela lava a panela duas vezes.'),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'elias_perdido_noite', momento: 'noite', prioridade: 100, quando: { diaMin: 17, diaMax: 19, flag: 'elias_perdido', semFlag: 'elias_encontrado' }, lugar: 'gabinete',
+    falas: [
+      f('iris', 'neutro', 'Fechei o livro do dia. Esteve aqui um navio chamado Elias.'),
+      f('narrador', 'triste', 'Ela volta as páginas. Alise. Ilesa. Elisa. Põe o dedo em cada nome, como quem ensina uma criança a ler.'),
+      f('narrador', 'triste', '“Quando eu sumir, procure-me nas letras.”', { flag: 'carta_elias' }),
+      f('nina', 'triste', 'Torre, o da chaminé torta foi embora. A luz da cozinha dele estava acesa. Agora apagou. Câmbio.'),
+    ],
+    escolhas: [
+      {
+        texto: 'Piscar o farol: o nome dele, três vezes.', efeitos: { povo: 4, tensao: 2, flag: 'elias_sinal' },
+        resposta: [f('nina', 'surpreso', 'Ele não respondeu. Mas parou de ir embora. Câmbio.')],
+      },
+      {
+        texto: 'Escrever no livro: “passou em paz”.', efeitos: { tensao: -4 },
+        resposta: [f('iris', 'triste', 'É o que a gente escreve quando chega tarde.')],
+      },
+    ],
+  },
+  {
+    id: 'otavio_confronto', momento: 'manha', prioridade: 110, quando: { diaMin: 18, diaMax: 20, flag: 'elias_encontrado' }, lugar: 'palacio',
+    falas: [
+      f('narrador', 'serio', 'Você põe a página cinco na mesa, ao lado do bolo.'),
+      f('otavio', 'triste', '…Que letra bonita, a minha.'),
+      f('otavio', 'serio', 'Disseram que era isso ou a guerra. Que ninguém se machucaria. Assinei a cinco. As outras quatro ficaram de mandar depois.'),
+      f('otavio', 'triste', 'Quando li a três, tentei tirar você da Torre. Do meu jeito. Com bolo.', { semFlag: 'arranjo_otavio' }),
+      f('otavio', 'triste', 'Quando li a três, tentei tirar você da Torre. Do meu jeito. Com bolo e figueiras. Vou desmarcar o barco.', { flag: 'arranjo_otavio' }),
+    ],
+    escolhas: [
+      {
+        texto: 'Amanhã isso sai no Farol.', efeitos: { povo: 8, tensao: 5, flag: 'otavio_exposto', tiraFlag: 'arranjo_otavio' },
+        resposta: [
+          f('otavio', 'triste', 'É justo. …Ela podia usar a foto de antes? Eu estava mais magro.'),
+          f('lia', 'serio', 'Eu votei nele. Vou escrever isso também.'),
+        ],
+      },
+      {
+        texto: 'Fique no cargo. E, na Conferência, vote contra eles.', efeitos: { povo: -3, tensao: -3, flag: 'otavio_perdoado', tiraFlag: 'arranjo_otavio' },
+        resposta: [
+          f('otavio', 'surpreso', 'Em voz alta?'),
+          f('otavio', 'serio', 'Conte comigo.'),
+          f('narrador', 'neutro', 'Você espera o resto da frase. Não há resto.'),
+        ],
+      },
+      {
+        texto: 'O seu silêncio tem preço. O meu também.', efeitos: { tesouro: 200, 'cartas.segredo': 1, povo: -4, flag: 'otavio_calado', tiraFlag: 'arranjo_otavio' },
+        resposta: [f('otavio', 'triste', 'Duzentos florins. Era a verba da reforma. …Imagine, reforma.')],
+      },
+    ],
+  },
+  {
+    id: 'greve', momento: 'turno', prioridade: 100, quando: { dia: 18, max: { povo: 44.99 } }, lugar: 'doca',
+    falas: [
+      f('baltazar', 'serio', 'Hoje eu não grito, chefia. A turma parou.'),
+      f('baltazar', 'triste', 'Tem gente dormindo no sindicato porque não paga o aluguel. A gente segura a Corrente do mundo. E a gente, quem segura?'),
+      f('baltazar', 'triste', 'Falaram da metade que não veio. Eu não soube o que dizer.', { flag: 'baltazar_devendo' }),
+      f('baltazar', 'neutro', 'Eu defendi você na assembleia. Perdi por onze votos.'),
+    ],
+    escolhas: [
+      {
+        texto: 'Pagar os atrasados: cento e vinte florins.', requer: { min: { tesouro: 120 } }, motivo: 'O Tesouro não tem cento e vinte florins.',
+        efeitos: { tesouro: -120, povo: 12, horas: -1, flag: 'greve', almanaque: 'greve' },
+        resposta: [f('baltazar', 'feliz', 'Acabou! Acabou, gente! …Ficou bonito, chefia. Caro, mas bonito.')],
+      },
+      {
+        texto: 'Descer e carregar caixa com eles.', efeitos: { horas: -3, povo: 9, flag: 'greve', almanaque: 'greve' },
+        resposta: [f('narrador', 'neutro', 'Ao meio-dia você não fecha as mãos. Ninguém agradece. Alguém lhe passa a água.')],
+      },
+      {
+        texto: 'A Corrente não pode parar. Chamar a guarda.', efeitos: { povo: -7, tensao: 2, ...menosTodas(3), flag: ['greve', 'greve_guarda'], almanaque: 'greve' },
+        resposta: [f('baltazar', 'triste', 'Vou dizer a eles que foi o cansaço. Foi o cansaço, não foi?')],
+      },
+    ],
+  },
+  {
+    id: 'vigilia', momento: 'noite', prioridade: 90, quando: { dia: 18, min: { povo: 45 }, semFlag: 'greve_guarda' }, lugar: 'doca',
+    falas: [
+      f('narrador', 'neutro', 'Ninguém convocou. Às nove da noite, uma lanterna se acende no cais. Às dez, não dá mais para contar.'),
+      f('narrador', 'feliz', 'São lanternas novas, todas iguais. Ninguém sabe de onde vieram. No fim do cais, Ninguém sorri.', { flag: 'mirta_ok_3' }),
+      f('narrador', 'feliz', 'Há velas, lampiões, a lâmpada de uma bicicleta e um abajur puxado por três extensões.', { semFlag: 'mirta_ok_3' }),
+      f('baltazar', 'feliz', 'A gente veio fazer companhia à Torre, chefia. Era surpresa. …Eu contei? Eu contei.'),
+      f('nina', 'feliz', 'Torre, daqui parece que o céu caiu no cais e ninguém se machucou. Câmbio.'),
+    ],
+    escolhas: [
+      {
+        texto: 'Descer e ficar com eles.', efeitos: { povo: 6, tensao: -3, flag: 'vigilia' },
+        resposta: [f('narrador', 'feliz', 'Alguém lhe dá uma lanterna, outro lhe dá pão. Ninguém fala do dia vinte e um. Falam do concurso de sopa.')],
+      },
+      {
+        texto: 'Acender todas as luzes da Torre.', efeitos: { tensao: -7, povo: 3, flag: 'vigilia' },
+        resposta: [f('iris', 'serio', 'Das frotas, devem estar vendo. Um país inteiro acordado.')],
+      },
+    ],
+  },
+  {
+    id: 'ultimato_tal', momento: 'manha', prioridade: 100, quando: { dia: 19, menorRel: 'tal' }, lugar: 'gabinete',
+    falas: [
+      f('cassandra', 'serio', 'Desta vez não trouxe presente.'),
+      f('cassandra', 'serio', 'Talássia exige um oficial nosso na Torre, com a mão na Corrente, até o fim do tratado. O prazo é o pôr do sol.'),
+      f('cassandra', 'triste', 'Pessoalmente, eu preferia falar do tempo. O ponteiro desceu tanto que encostou no pino.'),
+    ],
+    escolhas: [
+      {
+        texto: 'Aceitar o oficial.', efeitos: { 'rel.tal': 10, 'rel.bor': -4, 'rel.mer': -4, tensao: -6, povo: -7, flag: 'ultimato_aceito', almanaque: 'montreux' },
+        resposta: [f('iris', 'neutro', 'Chegou o tenente. Pôs a mão na Corrente e se queimou. Ninguém avisou que ela fica ao sol.')],
+      },
+      {
+        texto: 'Recusar.', efeitos: { 'rel.tal': -6, tensao: 8, povo: 6, 'rel.liv': 3, flag: 'ultimato_recusado', almanaque: 'montreux' },
+        resposta: [f('cassandra', 'neutro', 'Vou transmitir a sua resposta palavra por palavra. …Foi uma boa resposta. Isso eu não transmito.')],
+      },
+      {
+        texto: 'Perguntar em que página do Protocolo está isso.', quando: { min: { paginas: 3 } },
+        efeitos: { 'rel.tal': -5, tensao: 2, 'cartas.segredo': 1, flag: 'ultimato_recusado', almanaque: 'montreux' },
+        resposta: [f('cassandra', 'surpreso', 'Talássia… vai reler o próprio pedido.')],
+      },
+    ],
+  },
+  {
+    id: 'ultimato_bor', momento: 'manha', prioridade: 100, quando: { dia: 19, menorRel: 'bor' }, lugar: 'telefone',
+    falas: [
+      f('anatol', 'serio', 'Vou ler o que me mandaram. Depois vamos fingir que a ligação caiu.'),
+      f('anatol', 'serio', '“A União Boreal exige cópia dos papéis de todos os navios das outras duas, até o fim do tratado. A frota aguarda no gelo.”'),
+      f('anatol', 'triste', 'No xadrez, quem dá xeque avisa. É o que me sobrou de educação.'),
+    ],
+    escolhas: [
+      {
+        texto: 'Entregar as cópias.', efeitos: { 'rel.bor': 10, 'rel.tal': -4, 'rel.mer': -4, tensao: -6, povo: -7, flag: 'ultimato_aceito', almanaque: 'montreux' },
+        resposta: [f('iris', 'neutro', 'Mandei em três vias, com carimbo. Vão precisar de uma semana só para abrir os envelopes.')],
+      },
+      {
+        texto: 'Recusar.', efeitos: { 'rel.bor': -6, tensao: 8, povo: 6, 'rel.liv': 3, flag: 'ultimato_recusado', almanaque: 'montreux' },
+        resposta: [f('anatol', 'neutro', 'Ótimo. Quer dizer: lamentável. A ligação está caindo.')],
+      },
+      {
+        texto: 'Perguntar em que página do Protocolo está isso.', quando: { min: { paginas: 3 } },
+        efeitos: { 'rel.bor': -5, tensao: 2, 'cartas.segredo': 1, flag: 'ultimato_recusado', almanaque: 'montreux' },
+        resposta: [f('anatol', 'triste', 'Em nenhuma. …Improvisaram. Isso me assusta mais do que a frota.')],
+      },
+    ],
+  },
+  {
+    id: 'ultimato_mer', momento: 'manha', prioridade: 100, quando: { dia: 19, menorRel: 'mer' }, lugar: 'gabinete',
+    falas: [
+      f('zaira', 'serio', 'Vou ser breve, e isso devia preocupar você.'),
+      f('zaira', 'serio', 'A Meridiana comprou todas as contas atrasadas da Torre: a do óleo, a da corda, a do café. Principalmente a do café.'),
+      f('zaira', 'neutro', 'Ou o nosso contador se senta ao lado do seu cofre até o fim do tratado, ou cobramos tudo ao pôr do sol.'),
+    ],
+    escolhas: [
+      {
+        texto: 'Aceitar o contador.', efeitos: { 'rel.mer': 10, 'rel.tal': -4, 'rel.bor': -4, tensao: -6, povo: -7, flag: 'ultimato_aceito', almanaque: 'seguro' },
+        resposta: [f('iris', 'neutro', 'Ele já achou um erro de três florins. De antes da guerra. Chorou de alegria.')],
+      },
+      {
+        // Sem dinheiro para a conta, a recusa custa mais tensão: ninguém fica preso.
+        texto: 'Recusar. Que cobrem.', quando: { min: { tesouro: 60 } },
+        efeitos: { 'rel.mer': -6, tesouro: -60, tensao: 5, povo: 6, 'rel.liv': 3, flag: 'ultimato_recusado', almanaque: 'seguro' },
+        resposta: [f('zaira', 'triste', 'Sessenta florins, então, e a nossa paciência. …Desculpe. Palavra infeliz.')],
+      },
+      {
+        texto: 'Recusar. Não há nada no cofre para cobrar.', quando: { max: { tesouro: 59.99 } },
+        efeitos: { 'rel.mer': -8, tensao: 8, povo: 6, 'rel.liv': 3, flag: 'ultimato_recusado', almanaque: 'seguro' },
+        resposta: [f('zaira', 'surpreso', 'Eu vi o balanço. É a primeira vez que a pobreza me responde de pé.')],
+      },
+      {
+        texto: 'Perguntar em que página do Protocolo está isso.', quando: { min: { paginas: 3 } },
+        efeitos: { 'rel.mer': -5, tensao: 2, 'cartas.segredo': 1, flag: 'ultimato_recusado', almanaque: 'seguro' },
+        resposta: [f('zaira', 'surpreso', 'Na dois. …Eu não disse isso.')],
+      },
+    ],
+  },
+  {
+    id: 'lia_cobra', momento: 'turno', prioridade: 80, quando: { dia: 19, flag: 'lia_exclusiva' }, lugar: 'gabinete',
+    falas: [
+      f('lia', 'serio', 'O “depois” venceu ontem. Eu disse que cobrava.'),
+      f('lia', 'neutro', 'Tenho a primeira página em branco. Sabe quanto custa uma primeira página em branco? Eu, de pé, sem dormir.'),
+    ],
+    escolhas: [
+      {
+        texto: 'Entregar as folhas, para saírem na hora da Conferência.', requer: { min: { paginas: 3 } }, motivo: 'Faltam folhas: são precisas três.',
+        efeitos: { povo: 4, 'rel.liv': 5, ...menosTodas(-2), flag: 'lia_pronta' },
+        resposta: [f('lia', 'surpreso', 'Meu Deus. …Isto não é manchete. É o jornal inteiro.')],
+      },
+      {
+        texto: 'Contar tudo em voz alta, sem papel.', efeitos: { povo: 5, tensao: 4 },
+        resposta: [f('lia', 'neutro', 'Sem papel, publico na página de contos. Quem souber ler, lê.')],
+      },
+      {
+        texto: 'Pedir mais dois dias.', efeitos: { povo: -3, tensao: -2 },
+        resposta: [f('lia', 'serio', 'Mais dois dias é o fim do mundo. Literalmente, segundo a minha fonte.')],
+      },
+    ],
+  },
+  {
+    id: 'mirta_falta', momento: 'noite', prioridade: 100, quando: { dia: 19, flag: 'acordo_mirta', semFlag: ['mirta_traida', 'mirta_cumprida'] }, lugar: 'noite',
+    falas: [
+      f('mirta', 'neutro', 'Combinamos três. Passaram menos. Não foi traição, foi fila. Acontece com os melhores impérios.'),
+      f('mirta', 'serio', 'Vendo o que falta. Cento e vinte florins, e a folha é sua. O número quatro, com a culpa em cima de mim.'),
+    ],
+    escolhas: [
+      {
+        texto: 'Pagar os cento e vinte.', requer: { min: { tesouro: 120 } }, motivo: 'O Tesouro não tem cento e vinte florins.',
+        efeitos: { pagina: 4, flag: 'mirta_cumprida', tesouro: -120, 'rel.sem': 4 },
+        resposta: [f('mirta', 'feliz', 'Contei. Está certo. Que sensação estranha, receber de um governo.')],
+      },
+      {
+        texto: 'Fico lhe devendo um favor.', requer: { min: { 'cartas.favor': 1 } }, motivo: 'Falta um favor para oferecer.',
+        efeitos: { pagina: 4, flag: 'mirta_cumprida', 'cartas.favor': -1, 'rel.sem': 5 },
+        resposta: [f('mirta', 'neutro', 'Um favor de gente com escritório. Vou guardar para quando chover.')],
+      },
+      {
+        texto: 'Fique com a folha.', efeitos: { povo: 2, tensao: -2 },
+        resposta: [f('mirta', 'serio', 'Fico. Vou lê-la em voz alta para os meus. Eles gostam de saber de que são culpados.')],
+      },
+    ],
+  },
+  {
+    id: 'nina_insonia', momento: 'noite', prioridade: 80, quando: { dia: 19 }, lugar: 'radio',
+    falas: [
+      f('nina', 'neutro', 'Torre? Você também não dorme? Câmbio.'),
+      f('nina', 'serio', 'Meu avô disse que guerra é quando os grandes não conseguem pedir desculpa. Aí gritam. Câmbio.'),
+      f('nina', 'triste', 'Se eles vierem, a gente apaga o farol? Meu avô nunca apagou. Câmbio.'),
+    ],
+    escolhas: [
+      {
+        texto: 'Não apague. Nem se eu pedir. Câmbio.', efeitos: { povo: 4, flag: 'farol_aceso' },
+        resposta: [f('nina', 'serio', 'Combinado. Câmbio.')],
+      },
+      {
+        texto: 'Se vierem, vá para a casa da sua avó. Câmbio.', efeitos: { povo: 2, tensao: -2, flag: 'farol_avo' },
+        resposta: [f('nina', 'neutro', 'Ela mora em cima da padaria. Lá tem pão. …Tá. Câmbio.')],
+      },
+      {
+        texto: 'Me conte os apelidos dos navios até dormir. Câmbio.', efeitos: { tensao: -4 },
+        resposta: [f('narrador', 'neutro', 'Dona Baleia. Meia Furada. O Dentista. No décimo primeiro, o rádio só respira.')],
+      },
+    ],
+  },
+  {
+    // Agendada por `otavio_arranjo`, quando a ilha foi aceita.
+    id: 'barco_das_figueiras', momento: 'manha', prioridade: 120, quando: { flag: 'arranjo_otavio' }, lugar: 'doca',
+    falas: [
+      f('narrador', 'neutro', 'No cais, um barco branco. Uma mala com o seu nome já está a bordo.'),
+      f('otavio', 'serio', 'Como combinamos. As figueiras estão carregadas. Venha. Por favor.'),
+      f('iris', 'neutro', 'Eu fico com a Corrente. Não se preocupe com nada.'),
+    ],
+    escolhas: [
+      {
+        texto: 'Embarcar. A sua história na Torre termina aqui.', efeitos: { flag: 'embarcou', fim: 'partilha' },
+        resposta: [f('narrador', 'triste', 'O barco se afasta. Na janela mais alta da Torre, alguém troca a sua xícara de lugar.')],
+      },
+      {
+        texto: 'Devolver a passagem.', efeitos: { povo: 6, tesouro: -60, flag: 'arranjo_devolvido', tiraFlag: 'arranjo_otavio' },
+        resposta: [
+          f('otavio', 'triste', 'Eu tentei. Se perguntarem, diga que eu tentei.'),
+          f('iris', 'neutro', 'A passagem custou sessenta florins. E já desfiz a sua mala. Você dobra mal as camisas.'),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'visita_cassandra', momento: 'manha', prioridade: 100, quando: { dia: 20, min: { 'rel.tal': 40 } }, lugar: 'gabinete',
+    falas: [
+      f('cassandra', 'triste', 'Vim me despedir. Em Talássia a gente se despede antes. Depois costuma faltar tempo.'),
+      f('cassandra', 'serio', 'O barômetro era do meu pai. Ele comandava uma das fragatas que estão no fundo do seu canal. Foi a única coisa que voltou.'),
+      f('cassandra', 'neutro', 'O microfone foi ideia do Ministério. Eu só pedi que não arranhassem o vidro.', { semFlag: 'barometro_recusado' }),
+      f('cassandra', 'neutro', 'Fez bem em devolver. Tinha um microfone. Tirei ontem à noite, com uma faca de manteiga. Fique com ele.', { flag: 'barometro_recusado' }),
+      f('cassandra', 'serio', 'Três faixas num mapa são uma coisa feia. Mas não afundam ninguém. Foi assim que me convenceram.'),
+    ],
+    escolhas: [
+      {
+        texto: 'Leve o barômetro. É do seu pai.', efeitos: { 'rel.tal': 8, flag: 'barometro_do_pai' },
+        resposta: [f('cassandra', 'triste', 'Não. Ele passou uma noite inteira avisando quem não olhava. Aqui alguém olha.')],
+      },
+      {
+        texto: 'Amanhã, vote com a gente.', efeitos: { 'rel.tal': 3, 'cartas.promessa': 1, flag: 'cassandra_hesita' },
+        resposta: [f('cassandra', 'neutro', 'Eu voto o que me mandam. Mas sou conhecida por engasgar nas horas solenes.')],
+      },
+      {
+        texto: 'Telefone ao seu almirante. Peça calma.', efeitos: { tensao: -7 },
+        resposta: [f('cassandra', 'feliz', 'Ele me deve um casamento. Vou cobrar em silêncio.')],
+      },
+    ],
+  },
+  {
+    id: 'visita_lia', momento: 'manha', prioridade: 90, quando: { dia: 20, naoViu: 'visita_cassandra' }, lugar: 'gabinete',
+    falas: [
+      f('lia', 'neutro', 'A embaixadora de Talássia mandou dizer que está indisposta. Vim no lugar. Sou pior, mas sou pontual.'),
+      f('lia', 'serio', 'Tenho duas capas para depois de amanhã. Uma diz “PAZ”. A outra eu ainda não consegui escrever.'),
+      f('lia', 'triste', 'Em doze anos de jornal, nunca torci por uma manchete. É falta de ética. Estou com falta de ética desde segunda.'),
+    ],
+    escolhas: [
+      {
+        texto: 'O que a segunda capa diria?', efeitos: { povo: 3, tensao: -2 },
+        resposta: [f('lia', 'triste', 'Nomes, em ordem alfabética. Parei no “B”. Tem um Baltazar.')],
+      },
+      {
+        texto: 'Escreva “PAZ”. Eu cuido do resto.', efeitos: { povo: 5 },
+        resposta: [f('lia', 'feliz', 'Isso foi uma declaração oficial? …Não importa. Já anotei.')],
+      },
+    ],
+  },
+  {
+    id: 'visita_zaira', momento: 'turno', prioridade: 100, quando: { dia: 20, min: { 'rel.mer': 40 } }, lugar: 'gabinete',
+    falas: [
+      f('zaira', 'neutro', 'Vim sem contrato. Repare: mãos vazias. É uma sensação horrível.'),
+      f('zaira', 'triste', 'Eu tinha nove anos quando esta Corrente emperrou. Quarenta dias. Na minha rua, comemos o cavalo do leiteiro. Chamava-se Progresso.'),
+      f('zaira', 'serio', 'Jurei que ninguém teria outra vez o poder de fechar isto. Nem vocês. Achei que comprar era mais gentil do que invadir.'),
+      f('zaira', 'serio', 'Amanhã, se o regime mudar, eu devia executar a página onze.', { flag: 'contrato_assinado' }),
+    ],
+    escolhas: [
+      {
+        texto: 'E vai executar?', quando: { flag: 'contrato_assinado' }, efeitos: { 'rel.mer': 4, flag: 'contrato_rasgado' },
+        resposta: [
+          f('zaira', 'triste', 'Papel de algodão rasga mal.'),
+          f('narrador', 'neutro', 'Ela precisa de três tentativas. Rasga.'),
+        ],
+      },
+      {
+        texto: 'Comida nunca mais para na Corrente. Tem a minha palavra.', efeitos: { 'rel.mer': 5, 'cartas.promessa': 1, flag: 'zaira_palavra' },
+        resposta: [f('zaira', 'surpreso', 'Sem papel? …Está bem. Vou fingir que anotei.')],
+      },
+      {
+        texto: 'Fique para a sopa.', efeitos: { 'rel.mer': 3, tensao: -4 },
+        resposta: [
+          f('zaira', 'neutro', 'Quanto é?'),
+          f('iris', 'neutro', 'Nada.'),
+          f('zaira', 'triste', '…Não sei onde arquivar isso.'),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'visita_baltazar', momento: 'turno', prioridade: 90, quando: { dia: 20, naoViu: 'visita_zaira' }, lugar: 'doca',
+    falas: [
+      f('baltazar', 'feliz', 'A dona Zaira não vem. Mandou flores. E a conta das flores.'),
+      f('baltazar', 'neutro', 'A turma quer saber se amanhã é pra vir. Eu disse que você ia mandar todo mundo pra casa. Eles disseram que vêm.'),
+      f('baltazar', 'neutro', 'Minha mãe mandou um pão e um recado: que eu falo demais. Você acha?'),
+    ],
+    escolhas: [
+      {
+        texto: 'Acho. Não pare.', efeitos: { povo: 5 },
+        resposta: [f('baltazar', 'feliz', 'VOU CONTAR PRA ELA!')],
+      },
+      {
+        texto: 'Amanhã, fiquem todos em casa.', efeitos: { povo: 2, tensao: -4 },
+        resposta: [f('baltazar', 'serio', 'Em casa. Certo. …A minha casa dá pro cais, chefia. De lá a gente vê a Torre inteira.')],
+      },
+    ],
+  },
+  {
+    id: 'visita_anatol', momento: 'noite', prioridade: 100, quando: { dia: 20, min: { 'rel.bor': 40 } }, lugar: 'telefone',
+    falas: [
+      f('anatol', 'neutro', 'Olhei o tabuleiro a tarde toda. Quem mexer agora, perde. Existe uma palavra para isso: zugzwang.'),
+      f('anatol', 'serio', 'Três frotas lá fora estão assim. Nenhuma quer mexer. Alguma vai.'),
+      f('anatol', 'neutro', 'Em cinquenta anos de xadrez, nunca ofereci empate. Estou oferecendo.'),
+    ],
+    escolhas: [
+      {
+        texto: 'Aceitar o empate.', efeitos: { 'rel.bor': 6, tensao: -5, flag: 'empate' },
+        resposta: [f('anatol', 'feliz', 'Então ninguém perdeu. Que partida estranha. Guarde as peças, ainda vamos precisar delas.')],
+      },
+      {
+        texto: 'Antes, ponho a torre de volta no tabuleiro.', quando: { flag: 'elias_encontrado' },
+        efeitos: { 'rel.bor': 9, tensao: -5, flag: ['empate', 'torre_devolvida'] },
+        resposta: [
+          f('anatol', 'surpreso', 'A torre. Então ele… Não responda. Não responda.'),
+          f('narrador', 'feliz', 'Pelo telefone, ouve-se um homem de sessenta e um anos rindo baixinho.'),
+          f('anatol', 'feliz', 'Empate.'),
+        ],
+      },
+      {
+        texto: 'Prefiro jogar até o fim.', efeitos: { 'rel.bor': 2, povo: 4 },
+        resposta: [f('anatol', 'triste', 'Eu também já preferi. Boa noite, {Guardião|Guardiã}.')],
+      },
+    ],
+  },
+  {
+    id: 'anatol_rei', momento: 'noite', prioridade: 100, quando: { dia: 20, max: { 'rel.bor': 39.99 }, naoViu: 'visita_anatol' }, lugar: 'gabinete',
+    falas: [
+      f('narrador', 'neutro', 'Um mensageiro deixa uma caixa pequena, com selo da Boreal.'),
+      f('narrador', 'triste', 'Dentro, enrolado num pano de cozinha, o rei branco, deitado.'),
+      f('iris', 'serio', 'No xadrez, é como se abandona a partida. Acho que também é como se pede desculpa.'),
+    ],
+    escolhas: [
+      {
+        texto: 'Pôr o rei de pé, na janela.', efeitos: { 'rel.bor': 6, tensao: -2 },
+        resposta: [f('narrador', 'neutro', 'Do outro lado da praça, numa janela acesa, alguém demora a apagar a luz.')],
+      },
+      {
+        texto: 'Guardar a caixa.', efeitos: { 'cartas.segredo': 1 },
+        resposta: [f('iris', 'neutro', 'Forrada com jornal boreal. Com os horários da frota sublinhados. Homem distraído não sublinha.')],
+      },
+    ],
+  },
+  {
+    id: 'iris_confessa', momento: 'noite', prioridade: 95, quando: { dia: 20 }, lugar: 'gabinete',
+    falas: [
+      f('narrador', 'serio', 'Íris apaga a luz do corredor, volta e se senta. Em quarenta e um anos, ninguém a tinha visto sentada.'),
+      f('iris', 'triste', 'Uma coisa só.'),
+      f('iris', 'triste', 'Elias está vivo. Fui eu que o pus num navio, com uma panela de sopa. Passou quatro vezes por você.', { semFlag: 'elias_encontrado' }),
+      f('iris', 'triste', 'Da panela você já sabe. Fui eu que pus o Elias naquele navio.', { flag: 'elias_encontrado' }),
+      f('iris', 'serio', 'E a escala de plantão, quem faz sou eu. Não foi azar. Eu escrevi o seu nome.'),
+      f('iris', 'triste', 'No seu primeiro dia, um capitão chorava no balcão. Você perguntou o nome do barco dele antes de pedir o documento. Ninguém tinha perguntado.'),
+    ],
+    escolhas: [
+      {
+        texto: 'Por que não me contou?', efeitos: { 'cartas.segredo': 1 }, proximo: 'iris_escala',
+        resposta: [f('iris', 'serio', 'Porque você cuidaria do Elias. Eu precisava que cuidasse do canal.')],
+      },
+      {
+        texto: 'Ninguém me perguntou se eu queria.', efeitos: { tensao: -2 }, proximo: 'iris_escala',
+        resposta: [f('iris', 'triste', 'Não. Passei vinte noites ensaiando a pergunta.')],
+      },
+    ],
+  },
+  {
+    id: 'iris_escala', momento: 'chamado', lugar: 'gabinete',
+    falas: [
+      f('iris', 'triste', 'Mas eu não sabia da folha três. “Uma torre e quem estiver de plantão.” Se soubesse, teria escrito o meu nome.', SABE_DO_PLANTAO),
+      f('iris', 'triste', 'Hoje puseram um papel embaixo da porta. “Última noite, onze e cinquenta. Uma torre e quem estiver de plantão.” Se eu soubesse, teria escrito o meu nome.', NAO_SABE_DO_PLANTAO),
+      f('iris', 'neutro', 'Na primeira manhã você perguntou por ele antes de perguntar quanto pagava. Quase contei tudo ali.', { flag: 'iris_sobre_elias' }),
+      f('iris', 'neutro', 'Na primeira manhã você perguntou o que fazer quando não soubesse. Elias levou seis anos para fazer essa pergunta.', { flag: 'iris_sobre_oficio' }),
+      f('iris', 'neutro', 'Na primeira manhã você perguntou quanto pagava. Achei honesto. Os outros fingiram que não importava.', { flag: 'iris_sobre_salario' }),
+    ],
+    escolhas: [
+      {
+        texto: 'Ainda bem que escreveu o meu.', efeitos: { povo: 5, flag: 'plantao_aceito' },
+        resposta: [
+          f('iris', 'triste', '…Adequado.'),
+          f('narrador', 'neutro', 'A palavra sai pela metade. Ela finge que foi a garganta.'),
+        ],
+      },
+      {
+        texto: 'Então escreva o de nós dois.', efeitos: { tensao: -5, flag: 'plantao_dois' },
+        resposta: [
+          f('iris', 'surpreso', 'O regulamento não prevê dois.'),
+          f('iris', 'neutro', 'Também não proíbe.'),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'ultima_vespera', momento: 'manha', prioridade: 100, quando: { dia: 21 }, lugar: 'gabinete',
+    falas: [
+      f('iris', 'serio', 'Três coisas. O tratado vence à meia-noite. Às onze, a Conferência, no palácio. E chegou o seu crachá definitivo.'),
+      f('narrador', 'neutro', '“{Guardião|Guardiã} do Estreito.” No canto, em letra miúda: válido até hoje.'),
+      f('iris', 'serio', 'Temos folhas que bastam para o mundo acreditar. Basta ler em voz alta. Nina já tem as cinco nações no rádio.', { min: { paginas: 4 } }),
+      f('iris', 'serio', 'Temos três folhas. Faltou uma para o mundo acreditar. Vamos ter de convencer sem o mundo.', { min: { paginas: 3 }, max: { paginas: 3 } }),
+      f('nina', 'feliz', 'Torre, eu ia te dar um apelido. Mas o seu nome não é mentira, então fica ele mesmo: {nome}. Câmbio.'),
+      f('iris', 'serio', 'Alguém tem de ficar na Torre enquanto você fala. Mudei a escala. Hoje o plantão é meu.'),
+    ],
+    escolhas: [
+      {
+        texto: 'Apague esse nome, Íris.', efeitos: { 'cartas.favor': 2 },
+        resposta: [f('iris', 'neutro', 'Com borracha não sai. Só com votos. Tome: são dois favores que me devem há anos.')],
+      },
+      {
+        texto: 'Eu fico. Você fala.', efeitos: { povo: 6 },
+        resposta: [
+          f('iris', 'neutro', 'Tenho sessenta e três anos e só sei falar em listas. Vá você.'),
+          f('narrador', 'neutro', 'Na escada, metade da cidade ouviu. A outra metade soube em dez minutos.'),
+        ],
+      },
+      {
+        texto: 'Escrever uma carta a quem estiver de plantão amanhã.', efeitos: { tensao: -4, flag: 'carta_escrita' },
+        resposta: [
+          f('narrador', 'neutro', 'Você avisa da mola da cadeira. Escreve mais quatro linhas e põe na gaveta. Não tranca.'),
+          f('iris', 'triste', 'Elias também começou pela mola.'),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'emissario_parte', momento: 'turno', prioridade: 80, quando: { dia: 21, flag: 'ultimato_aceito' }, lugar: 'gabinete',
+    falas: [
+      f('narrador', 'serio', 'O tenente talássio recebe um telegrama, larga a Corrente e pede licença para voltar ao navio. Deixa o café pela metade.', { viu: 'ultimato_tal' }),
+      f('narrador', 'serio', 'O mensageiro boreal que vinha buscar as cópias telefona: hoje não vem. Nem hoje nem depois. Esquece de desligar e fica respirando.', { viu: 'ultimato_bor' }),
+      f('narrador', 'serio', 'O contador da Meridiana recebe um telegrama, fecha a pasta e sai sem terminar uma soma. Ele nunca deixou uma soma sem terminar.', { viu: 'ultimato_mer' }),
+      f('iris', 'serio', 'Tiraram os deles da Torre. Todos. Costuma-se fazer isso antes de pintar uma parede, ou de derrubá-la.'),
+    ],
+    escolhas: [
+      {
+        texto: 'Mandar um pão para a viagem.', efeitos: { tensao: -3 },
+        resposta: [f('iris', 'neutro', 'Mandei dois. Quem recebe ordem dessas não almoça.')],
+      },
+      {
+        texto: 'Perguntar o que dizia a ordem.', efeitos: { 'cartas.segredo': 1 },
+        resposta: [f('iris', 'serio', '“Regresse antes das onze.” Só isso. Quem escreveu não teve coragem de pôr o motivo.')],
+      },
+    ],
+  },
+  {
+    id: 'conferencia_abre', momento: 'noite', prioridade: 100, quando: { dia: 21 }, lugar: 'conselho',
+    falas: [
+      f('narrador', 'serio', 'Onze da noite, no palácio. Nove cadeiras. Pela janela, do outro lado da praça, a Torre acesa. Íris está de plantão.'),
+      f('narrador', 'neutro', 'Otávio está na cadeira de Véspera. Ninguém se sentou perto.', { flag: 'otavio_exposto' }),
+      f('narrador', 'neutro', 'Otávio está na cadeira de Véspera. Pela primeira vez, sem bolo.', { flag: 'otavio_perdoado' }),
+      f('zaira', 'neutro', 'Sejamos práticos. O tratado morre em uma hora. Alguém precisa ficar com a casa.'),
+      f('coral', 'serio', 'Alguém já perguntou à casa?'),
+      f('voce', 'serio', 'A casa pede a palavra.'),
+    ],
+    escolhas: [
+      {
+        texto: 'Levantar-se e falar.', efeitos: { flag: 'conferencia_aberta' },
+        resposta: [f('narrador', 'neutro', 'O relógio da parede marca onze e quatro. Na janela da Torre, a luz não se mexe.')],
+      },
+    ],
+  },
+];
+
+export const EVENTOS_HISTORIA = [...ATO_1, ...ATO_2, ...ATO_3];

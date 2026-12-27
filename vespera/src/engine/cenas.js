@@ -47,6 +47,16 @@ function daHistoria(e, marcador) {
   return null;
 }
 
+/** Escassez e outras crises sem barra: no máximo uma por dia, no lugar do avulso. */
+function daEscassez(e, momento) {
+  if (e.ultimas.escassez === e.dia) return null;
+  const cena = conteudo().EVENTOS_CRISE
+    .filter((ev) => !barraDaCrise(ev) && ehDoMomento(ev, momento) && podeAparecer(e, ev) && avaliarComSorte(ev.quando, e))
+    .sort((a, b) => (b.prioridade ?? 0) - (a.prioridade ?? 0))[0];
+  if (cena) e.ultimas.escassez = e.dia;
+  return cena?.id ?? null;
+}
+
 function avulso(e, momento) {
   if (!sorte(e, CHANCE_AVULSO[momento])) return null;
   const valem = conteudo().EVENTOS_AVULSOS.filter((ev) => ehDoMomento(ev, momento) && podeAparecer(e, ev) && avaliarComSorte(ev.quando, e));
@@ -55,7 +65,7 @@ function avulso(e, momento) {
 
 export const marcadorDeCenas = (momento) => ({ tipo: 'cenas', momento, historia: 0, avulso: false, negadas: [] });
 
-/** Uma cena por vez, reavaliando tudo depois de cada resposta: agenda, história (até 2) e, por fim, no máximo um avulso. */
+/** Uma cena por vez, reavaliando tudo depois de cada resposta: agenda, história (até 2) e, por fim, uma escassez ou um avulso. */
 export function proximaCena(e, m) {
   let id = daAgenda(e, m.momento);
   if (!id && m.historia < MAX_HISTORIA_POR_MOMENTO) {
@@ -64,7 +74,7 @@ export function proximaCena(e, m) {
   }
   if (!id && !m.avulso) {
     m.avulso = true;
-    if (m.historia === 0) id = avulso(e, m.momento);
+    id = daEscassez(e, m.momento) ?? (m.historia === 0 ? avulso(e, m.momento) : null);
   }
   if (id) chamarCena(e, id);
   return Boolean(id);

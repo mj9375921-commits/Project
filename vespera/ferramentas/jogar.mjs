@@ -90,7 +90,7 @@ async function jogar(semente) {
       const camada = document.getElementById('camada').lastElementChild;
       const raiz = camada ?? document.body;
       for (const el of raiz.querySelectorAll('button, a[href], input, select')) {
-        if (!vivo(el) || el.closest('.aviso, .dica')) continue;
+        if (!vivo(el) || el.closest('.aviso, .dica') || el.classList.contains('so-leitor')) continue;
         const c = el.getBoundingClientRect();
         if (!c.width || !c.height) continue;
         if (c.left < -1 || c.right > L + 1) saida.push(`“${nome(el)}” sai da tela na horizontal`);

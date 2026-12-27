@@ -133,7 +133,7 @@ export function mapa(visao) {
   const bens = terras.map((k) => `<circle cx="${MEIO[k][0]}" cy="${MEIO[k][1]}" r="10.5" fill="${COR[k].e}" stroke="${PAPEL}" stroke-width="2"/>${poe(icone(EXPORTA[k]), MEIO[k][0] - 7, MEIO[k][1] - 7, 14, PAPEL)}`).join('');
 
   const livres = area('liv', ILHAS.map(([x, y, d, nome]) => `<g transform="translate(${x} ${y})"><circle r="19" fill="#000" fill-opacity="0"/>${p(d, '#4aa39f', ' transform="translate(0 1) scale(1.45)"')}${p(d, TERRA, ` stroke="${COR.liv.e}" stroke-width="2"`)}${p('M-5 1c2-4 7-4 9 0z', COR.liv.m)}${texto(0, 17, nome, 'largo', PAPEL)}</g>`).join('')
-    + poe(brasao('liv'), 157, 254, 15) + texto(175, 266, NOMES.liv, 'liv', PAPEL, 'start'));
+    + poe(brasao('liv'), 153, 254, 15) + texto(171, 266, NOMES.liv, 'liv', PAPEL, 'start'));
   const sem = area('sem', `<rect x="312" y="180" width="86" height="34" fill="#000" fill-opacity="0"/>${poe(brasao('sem'), 309, 187, 14)}${texto(326, 198.5, NOMES.sem, 'sem', PAPEL, 'start')}`);
 
   const [vx, vy] = CENTRO;
@@ -143,10 +143,10 @@ export function mapa(visao) {
     + p(`M${vx - 4} ${vy - 16}h8l3 22h-14z`, PAPEL) + p(`M${vx} ${vy - 16}h4l3 22h-7z`, '#e3cbd6') + p(`M${vx - 5} ${vy - 9}h10l.8 5h-11.6zM${vx - 6.5} ${vy + 0.5}h13l.7 5h-14.4z`, COR.ves.e) + p(`M${vx - 3.5} ${vy - 22}h7v6h-7z`, '#ffb36b') + p(`M${vx - 5} ${vy - 22}l5-5 5 5z`, COR.ves.e)
     + `<circle cx="${vx + 13}" cy="${vy + 8}" r="3" fill="${COR.ves.e}" stroke="${PAPEL}" stroke-width="1.4"/>` + texto(vx, vy + 29, 'Vigia', 'vigia', PAPEL));
 
-  const mares = texto(144, 208, 'Mar de Talos', 'mar', '#c8ebe2') + texto(282, 112, 'Mar Pálido', 'mar', '#c8ebe2') + texto(342, 174, 'Mar Dourado', 'mar', '#c8ebe2');
+  const mares = texto(144, 208, 'Mar de Talos', 'mar', '#c8ebe2') + texto(275, 112, 'Mar Pálido', 'mar', '#c8ebe2') + texto(342, 174, 'Mar Dourado', 'mar', '#c8ebe2');
   const titulo = visao ? `Mapa dos três mares. Tensão ${Math.round(tensao)} de 100` : 'Mapa dos três mares';
 
-  return `<svg data-mapa viewBox="0 0 400 340" role="group" aria-label="${titulo}" focusable="false"><style>${CSS}</style>${mar}`
+  return `<svg data-mapa="" viewBox="0 0 400 340" role="group" aria-label="${titulo}" focusable="false"><style>${CSS}</style>${mar}`
     + terras.map((k) => area(k, terra(k) + contorno(k) + placa(k, ...PLACA[k], dados[k]) + porto(k))).join('')
     + rosa(...ROSA, 24) + rotas + mares + frotas(nivel) + livres + sem + ves + bens + '</svg>';
 }

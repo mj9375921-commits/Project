@@ -3,8 +3,6 @@
 const f = (quem, humor, texto, quando) => (quando ? { quem, humor, texto, quando } : { quem, humor, texto });
 const n = (texto, quando) => f('narrador', 'neutro', texto, quando);
 
-const semDinheiro = 'Os outros caminhos custam o que você não tem.';
-
 export const EVENTOS_CRISE = [
   // ------------------------------------------------------------ Tensão
   {
@@ -130,7 +128,7 @@ export const EVENTOS_CRISE = [
           },
           falha: {
             efeitos: { povo: 5 },
-            resposta: [n('Passa uma hora. As pessoas vão embora devagar. A última, uma senhora, deixa a vela na sua mão, apagada. “Para o senso”, diz ela. Você decide que é um começo.')],
+            resposta: [n('Passa uma hora. As pessoas vão embora devagar. A última, uma senhora, deixa a vela na sua mão, apagada. “Acenda quando tiver motivo”, diz ela. Não é perdão. É um prazo.')],
           },
         },
       },
@@ -154,7 +152,7 @@ export const EVENTOS_CRISE = [
         requer: { min: { tesouro: 60 } }, motivo: 'Faltam florins: custa 60.',
         efeitos: { tesouro: -60, povo: 15, 'rel.mer': -2 },
         resposta: [
-          n('Vai embora o tapete, vai embora o lustre, vai embora o retrato de um Guardião que ninguém sabia o nome. O cais fica.'),
+          n('Vai embora o tapete, vai embora o lustre, vai embora o retrato de um Guardião de quem ninguém sabia o nome. O cais fica.'),
           f('iris', 'neutro', 'Nunca gostei daquele lustre.'),
         ],
       },
@@ -258,7 +256,7 @@ export const EVENTOS_CRISE = [
         ],
       },
       {
-        texto: 'Mandar de volta o relógio que eles deram à Torre em 1890.',
+        texto: 'Mandar de volta o relógio que eles deram à Torre há cem anos.',
         efeitos: { 'rel.bor': 8, tensao: 5, povo: 5 },
         resposta: [n('É um relógio de parede, enorme, sempre atrasado. A Boreal o recebe de pé. Ninguém entende se foi insulto ou carinho, e enquanto discutem não fazem outra coisa.')],
       },
@@ -405,7 +403,7 @@ export const EVENTOS_CRISE = [
       {
         texto: 'Vender o barômetro, o relógio e o retrato do cais.',
         efeitos: { tesouro: 80, 'rel.tal': -4, povo: -2 },
-        resposta: [n('O antiquário leva tudo num carrinho. No fundo do retrato havia um recibo de 1911: a Torre tinha comprado o mesmo quadro duas vezes. Pagaram as duas.')],
+        resposta: [n('O antiquário leva tudo num carrinho. No fundo do retrato havia um recibo antigo: a Torre tinha comprado o mesmo quadro duas vezes. Pagaram as duas.')],
       },
       {
         texto: 'Trocar um favor por dinheiro vivo.',
@@ -611,7 +609,7 @@ export const EVENTOS_CRISE = [
           },
           falha: {
             efeitos: { 'rel.bor': -4, 'rel.mer': 1 },
-            resposta: [n('A resposta de Invernal cabe numa linha: “Vamos dividir a nossa fome? Já dividimos.” Você lê de pé e depois sentando.')],
+            resposta: [n('A resposta de Invernal cabe numa linha: “Vamos dividir a nossa fome? Já dividimos.” Você lê de pé. Depois senta e lê outra vez.')],
           },
         },
       },
