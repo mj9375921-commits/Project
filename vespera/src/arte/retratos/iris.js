@@ -8,23 +8,23 @@ const HUMOR = {
   neutro: { cab: 'rotate(-2 100 165)', oe: { hi: 4.2, ho: 4, bi: 2.6, bo: 3.2 }, od: { hi: 4.6, ho: 4.4, bi: 2.8, bo: 3.6 }, se: [0, 0, 0], sd: [-1, -3.4, -1], b: { e: 0, d: -1.8, m: .6 } },
   feliz: { cab: 'rotate(-5 100 165)', oe: { hi: 4, ho: 3.8, bi: 1, bo: 1.2 }, od: { hi: 4.4, ho: 4.2, bi: 1.2, bo: 1.4 }, se: [-1, -2, 0], sd: [-1, -3, 0], b: { e: -3.4, d: -4.4, m: 1.8 } },
   serio: { cab: 'translate(0 2)', oe: { hi: 3.8, ho: 4, bi: 2.6, bo: 3.2 }, od: { hi: 4, ho: 4.4, bi: 2.8, bo: 3.4 }, se: [2, 0, 0], sd: [2, 0, 0], b: { e: .8, d: .8, m: 0, ls: 2.2, li: 3.4 } },
-  bravo: { cab: 'translate(-1 4)rotate(1 100 165)', oe: { hi: 2.8, ho: 4.6, bi: 2.2, bo: 2.6 }, od: { hi: 2.8, ho: 5, bi: 2.4, bo: 3 }, se: [5, 1, -2], sd: [5.4, 0, -2.4], b: { e: 2.6, d: 2.8, m: -1, ls: 1.8, li: 3 } },
-  triste: { cab: 'translate(0 5)rotate(5 100 165)', oe: { hi: 4, ho: 2.6, bi: 2.4, bo: 3 }, od: { hi: 4.4, ho: 2.8, bi: 2.6, bo: 3.2 }, se: [-3.4, 0, 2.6], sd: [-3.6, 0, 2.8], b: { e: 2.4, d: 2.6, m: -.6 } },
-  surpreso: { cab: 'translate(1 -3)rotate(3 100 165)', oe: { hi: 7.4, ho: 7.2, bi: 4, bo: 4.6 }, od: { hi: 8, ho: 7.8, bi: 4.4, bo: 5 }, se: [-4, -6, -3], sd: [-4, -7, -3], b: { e: 1, d: 1, m: -2, abre: 9, l: 8, r: 10 } },
+  bravo: { cab: 'translate(-1 4)rotate(1 100 165)', oe: { hi: 2.8, ho: 4.6, bi: 2.2, bo: 2.6 }, od: { hi: 2.8, ho: 5, bi: 2.4, bo: 3 }, se: [6.4, 2, -2], sd: [6.8, 1, -2.4], b: { e: 2.6, d: 2.8, m: -1, ls: 1.8, li: 3 } },
+  triste: { cab: 'translate(0 5)rotate(5 100 165)', oe: { hi: 3.4, ho: 2.2, bi: 2, bo: 2.6, gy: 1.6 }, od: { hi: 3.8, ho: 2.4, bi: 2.2, bo: 2.8, gy: 1.6 }, se: [-3.4, 0, 2.6], sd: [-3.6, 0, 2.8], b: { e: 2.4, d: 2.6, m: -.6 } },
+  surpreso: { cab: 'translate(1 -3)rotate(3 100 165)', oe: { hi: 7.4, ho: 7.2, bi: 4, bo: 4.6 }, od: { hi: 8, ho: 7.8, bi: 4.4, bo: 5 }, se: [-4, -6, -3], sd: [-4, -7, -3], b: { e: 1, d: 1, m: -1, abre: 9, l: 8, r: 10 }, ocu: 'translate(1 6)rotate(6 100 107)' },
 };
 
 export function iris(h) {
   const H = HUMOR[h];
   const fundo = campo('#e25a50') + raios(102, 96, 16, '#fb7a5b', { gira: 5 }) + bola(102, 96, 80, '#ffb36b');
 
-  const coque = forma('109,30* 105,17 113,6 128,2 143,8 150,21 146,35 134,43*', C.base)
-    + forma('128,2 143,8 150,21 146,35 134,43* 121,39* 134,31 140,18', C.sombra)
+  const coque = forma('109,30* 105,17 113,6 128,2 143,8 150,21 146,35 134,43*', C.sombra)
+    + forma('109,31* 105,17 113,6 127,2 137,7 141,17 133,31 122,39*', C.base)
     + pinceladas([['111,24 112,13 121,7 131,7', [0, 3.4, 2.6, 0]], ['119,31 121,20 130,15', [0, 2.2, 0]]], C.luz)
     + pincel('127,38 139,30 143,17', [0, 1.8, 0], C.funda);
 
   const corpo =
     forma('80,138* 78,186* 130,186* 131,128*', P.base)
-    + forma('80,150* 92,164 110,164 126,150 131,128* 131,186* 108,186* 102,173 88,166*', P.sombra)
+    + forma('80,140* 131,128* 131,186* 108,186* 102,175 90,168 79,154*', P.sombra)
     + forma('74,172* 90,182 112,181 131,170* 138,190 122,250* 84,250* 70,192', '#ffefdf')
     + forma('106,181* 118,178 131,170* 138,190 122,250* 102,250* 108,214', '#d9b4bd')
     + forma('75,168* 54,182 31,192 14,210 2,250* 100,250* 86,218 78,194*', '#6d3468')
@@ -52,7 +52,7 @@ export function iris(h) {
     + forma('82.4,120* 87,122 92,121.4 97,121.6 104,122.6* 100.6,126.4 95.6,127.6 90,126 85.6,124.8', P.sombra)
     + pinceladas([['86.6,123.6 89.6,122.6 92,124.6', [0, 1.7, 0]], ['96.6,125.4 100,123.6 103,123.6', [0, 1.9, 0]]], P.funda)
     + pincel('89.6,93 87.4,104 85,113 84.6,118', [0, 2.4, 4.2, 0], P.luz)
-    + pinceladas([['105.4,121 111.6,130 111,142', [0, 1.7, 0]], ['79.6,122 74.6,131 75.4,141', [0, 1.4, 0]], ['78,146 77.4,150 79,153', [0, 1, 0]]], P.sombra)
+    + pinceladas([['105.4,121 111.6,130 111,142', [0, 1.7, 0]], ['79.6,122 74.6,131 75.4,141', [0, 1.4, 0]]], P.sombra)
     + forma('81,153* 90,149 99,151* 93,157 86,157', P.luz)
     + olho({ x: 78, y: 95, l: 8.6, lado: -1, cor: '#4f6b5c', luzIris: '#8fae8c', ri: 4.7, gx: .6, prega: [4, 4.4, 1], corPrega: P.sombra, asa: 1.4, ...H.oe })
     + olho({ x: 112.5, y: 95, l: 10.4, lado: 1, cor: '#4f6b5c', luzIris: '#8fae8c', ri: 5, gx: -.4, prega: [4.4, 4.8, 1.1], corPrega: P.funda, asa: 1.8, ...H.od })
@@ -70,7 +70,7 @@ export function iris(h) {
     + `<g fill="none" stroke="#b9682a"><path d="${lente}M87 107q5-3 10 0M126 107l16-7" stroke-width="1.8" stroke-linejoin="round"/><path d="${arco}" stroke-width=".9"/></g>`
     + `<path d="M63 106.5h24M97 107h29" stroke="#ffe0a0" stroke-width="1.1"/>`
     + `<path d="${arco}" fill="none" stroke="#ffe0a0" stroke-width="2.3" stroke-linecap="round" stroke-dasharray="1.6 3.6"/>`;
-  const lapis = `<g transform="rotate(-50 146 74)"><path d="M126 71.5h34v5h-34z" fill="#ffc44d"/><path d="M126 74h34v2.5h-34z" fill="#c9782f"/><path d="M126 71.5l-8 2.5 8 2.5z" fill="#f7e3c8"/><path d="M121 73l-3 1 3 1z" fill="#2a1730"/><path d="M160 71.5h4v5h-4z" fill="#cdb3c4"/><path d="M164 71.5h5v5h-5z" fill="#ff7a5c"/></g>`;
+  const lapis = `<g transform="translate(4 -5)rotate(-54 146 74)"><path d="M126 71.5h34v5h-34z" fill="#ffc44d"/><path d="M126 74h34v2.5h-34z" fill="#c9782f"/><path d="M126 71.5l-8 2.5 8 2.5z" fill="#f7e3c8"/><path d="M121 73l-3 1 3 1z" fill="#2a1730"/><path d="M160 71.5h4v5h-4z" fill="#cdb3c4"/><path d="M164 71.5h5v5h-5z" fill="#ff7a5c"/></g>`;
 
-  return fundo + corpo + grupo(coque + rosto + lapis + oculos, H.cab);
+  return fundo + corpo + grupo(coque + rosto + lapis + (H.ocu ? grupo(oculos, H.ocu) : oculos), H.cab);
 }

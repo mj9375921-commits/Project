@@ -123,6 +123,8 @@ A tela é uma função do passo: mostra `passo(e)`, a pessoa escolhe, chama `agi
 
 `VisaoMundo` = `{ potencias:[{ id, relacao, rotuloRelacao, arsenal, tarifa, necessidades:[{ bem, estoque, situacao }] }], precos:{...}, livres:{ relacao }, sem:{ relacao }, tensao }`. `situacao` é `'abastecida' | 'apertada' | 'falta'`.
 
+**Extras do motor** (aditivos): `navio`: `podeChamar`, `fila[].passe`; `conselho`: `jogadasMax`, `delegados[].retrato/frase/move`, `argumentos[].forca`; `gabinete`: `armazem.livre`, `obras[].exige`, `tarifas:[5,10,20]`; `evento`: `capitao` (quando a cena veio de um navio). Alerta com `campo:null` é da ficha inteira (radar, sussurro). Acolher gente é a ação `apreender` com rótulo “Acolher”. `navio.visual.cor` é a cor hexadecimal do casco; `visual.antenas` é 0 ou 3.
+
 **Resultado**:
 ```js
 { ok: true, erro: '',                       // ok:false não muda nada e traz erro em PT-BR

@@ -28,8 +28,9 @@ export function pts(s) {
   });
 }
 
-// Caneta: acumula comandos relativos já arredondados, sem deriva.
-function caneta(x, y) {
+// Caneta: acumula comandos relativos já arredondados, sem deriva. `inteira` arredonda à unidade.
+function caneta(x, y, inteira) {
+  const dec = inteira ? v => Math.round(v) * 10 : v => Math.round(v * 10);
   let cx = dec(x), cy = dec(y), s = `M${junta([cx, cy])}`, ultimo = '';
   const poe = (letra, lista, fx, fy) => {
     const q = junta(lista);
@@ -59,9 +60,16 @@ function caneta(x, y) {
   };
 }
 
+// Forma grande dispensa o décimo: a tangente contínua do comando "s" esconde o arredondamento.
+function grande(p) {
+  let x0 = 999, x1 = -999, y0 = 999, y1 = -999;
+  for (const [x, y] of p) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  return Math.hypot(x1 - x0, y1 - y0) > 46;
+}
+
 // Curva suave por todos os pontos. Em cada ponto liso a tangente segue os vizinhos
 // e a alça tem o mesmo tamanho dos dois lados (média harmônica dos trechos).
-export function traco(p, aberta = false, k = 0.38) {
+export function traco(p, aberta = false, k = 0.38, fina = false) {
   p = pts(p);
   const n = p.length;
   const alca = p.map((q, i) => {
@@ -73,7 +81,7 @@ export function traco(p, aberta = false, k = 0.38) {
     const h = k * 2 * d1 * d2 / (d1 + d2) / d;
     return [dx * h, dy * h];
   });
-  const c = caneta(p[0][0], p[0][1]);
+  const c = caneta(p[0][0], p[0][1], !fina && grande(p));
   const total = aberta ? n - 1 : n;
   for (let i = 0; i < total; i++) {
     const j = (i + 1) % n, a = p[i], b = p[j], ta = alca[i], tb = alca[j];
@@ -92,30 +100,53 @@ export function traco(p, aberta = false, k = 0.38) {
 const mais = extra => extra && ' ' + extra;
 export const forma = (p, cor, extra = '') => `<path d="${traco(p)}" fill="${cor}"${mais(extra)}/>`;
 export const linha = (p, cor, esp, extra = '') =>
-  `<path d="${traco(p, true)}" fill="none" stroke="${cor}" stroke-width="${esp}" stroke-linecap="round"${mais(extra)}/>`;
+  `<path d="${traco(p, true, .38, true)}" fill="none" stroke="${cor}" stroke-width="${esp}" stroke-linecap="round"${mais(extra)}/>`;
 export const bola = (x, y, r, cor, extra = '') => `<circle cx="${num(x)}" cy="${num(y)}" r="${num(r)}" fill="${cor}"${mais(extra)}/>`;
 export const oval = (x, y, rx, ry, cor, giro = 0) =>
   `<ellipse cx="${num(x)}" cy="${num(y)}" rx="${num(rx)}" ry="${num(ry)}" fill="${cor}"${giro ? ` transform="rotate(${giro} ${num(x)} ${num(y)})"` : ''}/>`;
 export const grupo = (dentro, transf) => transf ? `<g transform="${transf}">${dentro}</g>` : dentro;
 
 // Pincelada: linha com largura variável (rugas, cílios, sobrancelhas, mechas, filetes de luz).
-export function contornoPincel(p, larg) {
-  p = pts(p);
+// Três pontos viram duas quadráticas e quatro pontos, duas cúbicas que passam por todos eles.
+function lados(p, larg) {
   const n = p.length, a = [], b = [];
   for (let i = 0; i < n; i++) {
     const u = p[Math.max(0, i - 1)], v = p[Math.min(n - 1, i + 1)];
     const dx = v[0] - u[0], dy = v[1] - u[1], d = Math.hypot(dx, dy) || 1;
-    const w = (larg[Math.min(i, larg.length - 1)] || 0) / 2;
-    const nx = -dy / d * w, ny = dx / d * w, ponta = i === 0 || i === n - 1;
-    a.push([p[i][0] + nx, p[i][1] + ny, ponta || p[i][2]]);
-    if (w || !ponta) b.unshift([p[i][0] - nx, p[i][1] - ny, ponta || p[i][2]]);
+    const w = (larg[Math.min(i, larg.length - 1)] || 0) / 2, ponta = i === 0 || i === n - 1 || p[i][2];
+    a.push([p[i][0] - dy / d * w, p[i][1] + dx / d * w, ponta]);
+    b.unshift([p[i][0] + dy / d * w, p[i][1] - dx / d * w, ponta]);
   }
-  return a.concat(b);
+  return [a, b];
 }
-export const pincel = (p, larg, cor, extra = '') => forma(contornoPincel(p, larg), cor, extra);
+function porTodos(c, q) {
+  const [a, b, d, e] = q;
+  const l1 = Math.hypot(b[0] - a[0], b[1] - a[1]), l2 = Math.hypot(d[0] - b[0], d[1] - b[1]);
+  if (q.length === 3) {
+    const t = l1 / (l1 + l2), u = 1 - t, f = i => (b[i] - u * u * a[i] - t * t * d[i]) / (2 * t * u);
+    c.quadratica([f(0), f(1)], d);
+    return;
+  }
+  const tot = l1 + l2 + Math.hypot(e[0] - d[0], e[1] - d[1]), t = l1 / tot, v = (l1 + l2) / tot;
+  const A = 3 * (1 - t) ** 2 * t, B = 3 * (1 - t) * t * t, C = 3 * (1 - v) ** 2 * v, D = 3 * (1 - v) * v * v, det = A * D - B * C;
+  const r = i => [b[i] - (1 - t) ** 3 * a[i] - t ** 3 * e[i], d[i] - (1 - v) ** 3 * a[i] - v ** 3 * e[i]];
+  const x = r(0), y = r(1);
+  c.cubica([(x[0] * D - B * x[1]) / det, (y[0] * D - B * y[1]) / det], [(A * x[1] - C * x[0]) / det, (A * y[1] - C * y[0]) / det], e);
+}
+function pincelada(p, larg) {
+  p = pts(p);
+  const [a, b] = lados(p, larg), n = p.length;
+  if (n < 3 || n > 4) return traco(a.concat(b), false, .38, true);
+  const c = caneta(a[0][0], a[0][1]);
+  porTodos(c, a);
+  if (larg[n - 1]) c.reta(b[0]);
+  porTodos(c, b);
+  return c.fim() + 'z';
+}
+export const pinceladas = (lista, cor, extra = '') => `<path d="${lista.map(q => pincelada(q[0], q[1])).join('')}" fill="${cor}"${mais(extra)}/>`;
+export const pincel = (p, larg, cor, extra = '') => pinceladas([[p, larg]], cor, extra);
 // Várias formas da mesma tinta num só <path>.
 export const formas = (lista, cor, extra = '') => `<path d="${lista.map(p => traco(p)).join('')}" fill="${cor}"${mais(extra)}/>`;
-export const pinceladas = (lista, cor, extra = '') => formas(lista.map(([p, l]) => contornoPincel(p, l)), cor, extra);
 
 // ---------------------------------------------------------------- olhos
 const bez = (a, b, c, d, t) => {

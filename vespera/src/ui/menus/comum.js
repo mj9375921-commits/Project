@@ -30,3 +30,6 @@ export function necessidade({ bem, situacao }) {
 export const carimbo = (texto, { classe = '', bate = false } = {}) => h('span', { classe: `marca-carimbo ${bate ? 'bate' : ''} ${classe}`.trim(), 'aria-hidden': 'true' }, texto);
 
 export const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+
+/** Clipe de metal que prende uma folha à outra. */
+export const clipe = () => svg('<svg viewBox="0 0 30 64" aria-hidden="true"><path d="M9 50V15a6 6 0 0 1 12 0v36a9.5 9.5 0 0 1-19 0V19" fill="none" stroke="#2a1730" stroke-opacity=".25" stroke-width="3.6" stroke-linecap="round" transform="translate(1.5 2)"/><path d="M9 50V15a6 6 0 0 1 12 0v36a9.5 9.5 0 0 1-19 0V19" transform="translate(1 0)" fill="none" stroke="#7f6b85" stroke-width="3.6" stroke-linecap="round"/><path d="M9.2 48V15a5.2 5.2 0 0 1 6-5" transform="translate(.4 -.6)" fill="none" stroke="#d9cbd6" stroke-width="1.2" stroke-linecap="round"/></svg>', 'clipe');

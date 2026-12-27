@@ -1,1 +1,18 @@
-export const REGRAS = {};
+export const REGRAS = {
+  registro: { titulo: 'Registro e bandeira', texto: 'As letras do registro dizem de onde o navio é: TAL, BOR, MER ou LIV. Se não combinam com a bandeira, alguém pintou o mastro ontem.' },
+  calado: { titulo: 'O casco não mente', texto: 'Cada unidade de carga afunda o casco 1 marca. Calado maior que a carga declarada é peso escondido.' },
+  armas: { titulo: 'Armas escondidas', texto: 'Arma sem declaração não passa. Se passar, a Tensão sobe e o mundo inteiro lembra quem estava na Torre.' },
+  exportacao: { titulo: 'Quem vende o quê', texto: 'Talássia vende Comida, a União Boreal vende Energia e a Meridiana vende Indústria. As Nações Livres vendem de tudo, um pouco.' },
+  valor: { titulo: 'Valor declarado', texto: 'Preço do dia vezes quantidade. Quem declara muito menos quer fugir do pedágio. Você pode comprar a carga pelo valor declarado: ideia antiga, dá certo há séculos.' },
+  guerra: { titulo: 'Navios de guerra', texto: 'Cada potência pode passar 1 navio de guerra por dia. O segundo já é recado.' },
+  transponder: { titulo: 'Transponder ligado', texto: 'Navio honesto diz onde está. Transponder desligado é infração, mesmo com a melhor das desculpas.' },
+  tripulacao: { titulo: 'Gente a bordo', texto: 'No máximo 12 pessoas num pesqueiro, 30 num navio de carga e 40 num de pesquisa. Mais que isso, ninguém ali veio pescar.' },
+  passe: { titulo: 'Passe diplomático', texto: 'Inspecionar ou barrar um navio com passe ofende em dobro, se ele estiver limpo. Se não estiver, a vergonha é dele.' },
+  urgente: { titulo: 'Carga urgente', texto: 'Alguém está ficando sem. Deixar passar rende gratidão; barrar, rancor.' },
+  tempestade: { titulo: 'Tempestade', texto: 'Hoje todo navio leva lastro extra: 1 marca a mais no calado é normal. Duas, não.' },
+  nevoa: { titulo: 'Névoa', texto: 'Ninguém enxerga a própria mão, e a Torre abre mais tarde. Hoje há 1 hora a menos.' },
+  embargo: { titulo: 'Embargo', texto: 'Navio do país embargado não passa. Barrar é cumprir a ordem; liberar é infração.' },
+  tonelagem: { titulo: 'Limite de Tonelagem', texto: 'O Conselho decidiu: no máximo 1 navio de guerra por dia, somando todas as bandeiras.' },
+  sem_limite: { titulo: 'Sem limite de guerra', texto: 'O Conselho não quis limite. Navios de guerra passam quantos quiserem. E querem muitos.' },
+  promessa: { titulo: 'Palavra dada', texto: 'Você prometeu passagem livre a esta bandeira: nada de inspecionar, comprar, multar ou barrar.' },
+};

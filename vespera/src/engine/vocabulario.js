@@ -42,3 +42,5 @@ export const NOME_TIPO = {
 export const lista = (x) => (x === undefined || x === null ? [] : Array.isArray(x) ? x : [x]);
 export const maiuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 export const plural = (n, um, varios) => `${n} ${Math.abs(n) === 1 ? um : varios}`;
+export const comSinal = (n) => (n < 0 ? `−${-n}` : `+${n}`);
+export const florins = (n) => plural(n, 'florim', 'florins');

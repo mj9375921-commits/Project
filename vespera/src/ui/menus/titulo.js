@@ -30,7 +30,6 @@ export function montar(ctx) {
     limpar(acoes,
       salvo && botao({ texto: 'Continuar', detalhe: `Dia ${salvo.dia}, Ato ${ROMANO[salvo.ato]}`, tipo: 'principal', t: 'continuar', largo: true, aoTocar: () => { ctx.audio.sfx('confirma'); ctx.continuar(); } }),
       botao({ texto: 'Nova partida', tipo: salvo ? 'noite' : 'principal', t: 'nova', largo: true, aoTocar: () => { ctx.audio.sfx('papel'); nova = abrirNova(ctx); } }));
-    acoes.firstElementChild.dataset.foco = '';
     limpar(vias,
       via('almanaque', 'Almanaque', 'azul', achados(ALMANAQUE.map((x) => x.id), almanaque)),
       via('conquistas', 'Conquistas', 'amarela', achados(CONQUISTAS.map((x) => x.id), conquistas)),

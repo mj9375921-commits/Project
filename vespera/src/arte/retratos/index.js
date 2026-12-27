@@ -1,8 +1,15 @@
 // Porta dos retratos: retrato(id, humor) devolve um cartaz em SVG (200 por 240), sem ids nem dependências.
 import { iris } from './iris.js';
+import { elias } from './elias.js';
+import { nina } from './nina.js';
+import { otavio } from './otavio.js';
+import { lia } from './lia.js';
+import { baltazar } from './baltazar.js';
+import { cassandra } from './cassandra.js';
+import { anatol } from './anatol.js';
 import { voce, narrador } from './especiais.js';
 
-const DESENHOS = { iris, voce_m: h => voce('m', h), voce_f: h => voce('f', h), narrador };
+const DESENHOS = { iris, elias, nina, otavio, lia, baltazar, cassandra, anatol, voce_m: h => voce('m', h), voce_f: h => voce('f', h), narrador };
 const HUMORES = ['neutro', 'feliz', 'serio', 'bravo', 'triste', 'surpreso'];
 
 export const RETRATOS = [

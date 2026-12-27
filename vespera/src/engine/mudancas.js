@@ -37,21 +37,23 @@ function pesar(e, chave, delta) {
   return delta * dif.perdas * (temObra(e, 'bateria') ? 0.75 : 1);
 }
 
-function escrever(e, chave, valor) {
+/** Objeto e chave final de um caminho, ou null se ele não existe no estado (relação de Véspera consigo mesma, por exemplo). */
+function alvoDe(e, chave) {
   const partes = chave.split('.');
   const ultima = partes.pop();
-  const alvo = partes.reduce((o, p) => o?.[p], e);
-  if (alvo && typeof alvo[ultima] === 'number') alvo[ultima] = valor;
+  const dono = partes.reduce((o, p) => o?.[p], e);
+  return typeof dono?.[ultima] === 'number' ? { dono, ultima } : null;
 }
 
 /** Soma `delta` ao caminho, dentro da faixa. As barras são inteiras; a fração fica guardada em `restos` para não se perder. */
 export function mudar(e, chave, delta) {
-  if (!delta) return;
+  const alvo = alvoDe(e, chave);
+  if (!delta || !alvo) return;
   const atual = valorDe(e, chave);
   const [min, max] = faixa(e, chave, atual);
   const total = atual + pesar(e, chave, delta) + (e.restos[chave] ?? 0);
   const novo = Math.min(max, Math.max(min, Math.round(total))) + 0; // o + 0 evita o zero negativo, que não sobrevive ao JSON
-  escrever(e, chave, novo);
+  alvo.dono[alvo.ultima] = novo;
   delete e.restos[chave];
   const resto = Math.round((total - novo) * 1000) / 1000;
   if (ehBarra(chave) && resto && Math.abs(resto) <= 0.5) e.restos[chave] = resto;
