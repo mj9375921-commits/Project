@@ -114,7 +114,7 @@ function criarConversa(ctx, { lugar = 'gabinete', capitao = null, sobreCena = fa
         limpar(placa, svg(brasao(quem.fac), 'dlg-brasao'), h('span', {}, h('strong', {}, quem.nome), h('span', { classe: 'dlg-cargo' }, quem.cargo)));
       }
       ouvido.textContent = narrador ? f.texto : `${quem.nome}: ${f.texto}`;
-      if (!pulou && !narrador) calar = ctx.audio.voz(f.quem === 'capitao' ? quem.rosto : f.quem, f.texto, { humor: f.humor }) ?? null;
+      if (!pulou && !narrador) calar = ctx.audio.voz(f.quem === 'capitao' ? quem.rosto : f.quem, f.texto, { humor: f.humor, lugar }) ?? null;
       mostrarTexto(f.texto, () => {
         if (!esperar || pulou) { pronto(); return; }
         el.classList.add('espera');

@@ -135,5 +135,5 @@ export const CARTA = {
 
 // Crises e ritmo das cenas
 export const LIMIAR = { tensao: 85, povo: 12, rel: 12 };
-export const CHANCE_AVULSO = { manha: 0.55, turno: 0.75, noite: 0.45 };
+export const CHANCE_AVULSO = { manha: 0.55, turno: 0.75, noite: 0.8 };
 export const MAX_HISTORIA_POR_MOMENTO = 2;

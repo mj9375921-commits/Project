@@ -248,7 +248,7 @@ aplicar();
 for (const tipo of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(tipo, () => audio.iniciar(), { capture: true, passive: true });
 const guardarAoSair = () => { if (jogo) gravar('jogo', jogo); salvarNaConta(); };
 addEventListener('pagehide', guardarAoSair);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { guardarAoSair(); audio.pausar(); } else { audio.retomar(); conferirConta(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) guardarAoSair(); else conferirConta(); });
 
 let ajuste = 0;
 addEventListener('resize', () => { cancelAnimationFrame(ajuste); ajuste = requestAnimationFrame(() => cena.redimensionar()); });
