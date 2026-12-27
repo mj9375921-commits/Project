@@ -35,9 +35,9 @@ export function pano(id) {
 export function tremular(ctx, id, x, y, w, h, tempo, lado = 1, sombra = 0, onda = 1) {
   const p = pano(id), n = Math.max(5, Math.min(48, Math.round(w / 2.4))), sw = L / n, dw = w / n;
   for (let i = 0; i < n; i++) {
-    const u = (i + 0.5) / n, f = u * 5.4 - tempo * 5.2, dy = Math.sin(f) * h * 0.11 * u ** 0.7 * onda + u * h * 0.07 * onda;
-    ctx.drawImage(p, i * sw, 0, sw, A, lado > 0 ? x + i * dw : x - (i + 1) * dw, y + dy, dw + 0.6, h);
-    const s = Math.cos(f) * 0.2 * onda + sombra; if (Math.abs(s) > 0.02) { ctx.fillStyle = s > 0 ? `rgba(30,14,44,${Math.min(0.75, s).toFixed(3)})` : `rgba(255,240,214,${Math.min(0.5, -s).toFixed(3)})`; ctx.fillRect(lado > 0 ? x + i * dw : x - (i + 1) * dw, y + dy, dw + 0.6, h); }
+    const x0 = Math.round((lado > 0 ? x + i * dw : x - (i + 1) * dw) * 2) / 2, x1 = Math.round((lado > 0 ? x + (i + 1) * dw : x - i * dw) * 2) / 2, u = (i + 0.5) / n, f = u * 5.4 - tempo * 5.2, dy = Math.sin(f) * h * 0.11 * u ** 0.7 * onda + u * h * 0.07 * onda;
+    ctx.drawImage(p, i * sw, 0, sw, A, x0, y + dy, x1 - x0, h);
+    const s = Math.cos(f) * 0.2 * onda + sombra; if (Math.abs(s) > 0.02) { ctx.fillStyle = s > 0 ? `rgba(30,14,44,${Math.min(0.75, s).toFixed(3)})` : `rgba(255,240,214,${Math.min(0.5, -s).toFixed(3)})`; ctx.fillRect(x0, y + dy, x1 - x0, h); }
   }
 }
 export const corDaFaccao = (id) => (FACCOES[id] ?? FACCOES.sem).cor;

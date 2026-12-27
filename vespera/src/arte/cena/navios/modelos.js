@@ -380,7 +380,7 @@ export function fabricar(tipo, bandeira, visual = {}, extra = null) {
 // Antenas demais para o ofício: hastes, quadro, espinha de peixe e um prato pequeno.
 function antenasDemais([l, v], e) {
   return P(l, 0.2, (k) => {
-    const c = k.tinta('#2f2438', 0.62), s = [], q = [];
+    const c = k.tinta(k.tema.noturno > 0.4 ? '#e9d9ee' : '#2f2438', 0.62), s = [], q = [];
     for (const [dl, a, t] of [[-4.2, 11, -1.6], [-2.4, 14.5, 1.2], [0.2, 10, -0.6], [2.2, 13, 1.6], [4, 9, -1.2], [5.4, 11.5, 0.8]]) s.push([l + dl, v - 0.4, t, l + dl + 0.2, v + a, t]);
     for (let i = 0; i < 4; i++) q.push([l - 2.4 - 2.6 + i * 0.35, v + 8.2 + i * 1.55, 1.2, l - 2.4 + 2.6 - i * 0.35, v + 8.2 + i * 1.55, 1.2]);
     q.push([l + 2.2 - 1.9, v + 9.5, 1.6, l + 2.2, v + 12, 1.6], [l + 2.2, v + 12, 1.6, l + 2.2 + 1.9, v + 9.5, 1.6], [l + 2.2 + 1.9, v + 9.5, 1.6, l + 2.2, v + 7, 1.6], [l + 2.2, v + 7, 1.6, l + 2.2 - 1.9, v + 9.5, 1.6]);

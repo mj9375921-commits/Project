@@ -22,7 +22,7 @@ export class NavioVivo {
   por(xTela, fr, giro) { this.xTela = xTela; this.fr = fr; this.giro = giro; }
 
   armar(ctx, q, t, cx, x, z, bal, nitido) {
-    return this.lapis.armar(ctx, { cx, yh: q.yh, f: q.f, Hc: q.Hc }, { x, z, giro: this.giro, agua: this.agua, escala: this.escala, arfa: bal.arfa, cabeceio: bal.cab, jogo: bal.jogo }, t, { nitido, detalhe: 1.25 });
+    return this.lapis.armar(ctx, { cx, yh: q.yh, f: q.f, Hc: q.Hc }, { x, z, giro: this.giro, agua: this.agua, escala: this.escala, arfa: bal.arfa, cabeceio: bal.cab, jogo: bal.jogo }, t, { nitido, detalhe: nitido ? 1.25 : 0.72 });
   }
 
   balanco(q, t, tempo, reduz) {

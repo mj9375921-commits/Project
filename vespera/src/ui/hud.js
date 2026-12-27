@@ -33,8 +33,9 @@ export function criarHud(ctx) {
     : 'Último dia. O tratado vence hoje, à meia-noite.') }, marcaDia, marcaFaltam);
 
   const pontos = h('span', { classe: 'hud-pontos', 'aria-hidden': 'true' });
+  const horasEmNumero = h('span', { classe: 'hud-horas-n', 'aria-hidden': 'true' });
   const horas = h('button', { type: 'button', classe: 'hud-item hud-horas', dados: { tut: 'horas' }, aoClick: () => dica(horas,
-    `${turno.horas === 1 ? 'Resta' : 'Restam'} ${plural(turno.horas, 'hora', 'horas')} hoje. Cada navio resolvido gasta 1, e inspecionar gasta mais 1. Ninguém tem pressa: o relógio só anda quando você decide.`) }, svg(icone('hora')), pontos);
+    `${turno.horas === 1 ? 'Resta' : 'Restam'} ${plural(turno.horas, 'hora', 'horas')} hoje. Cada navio resolvido gasta 1, e inspecionar gasta mais 1. Ninguém tem pressa: o relógio só anda quando você decide.`) }, svg(icone('hora')), pontos, horasEmNumero);
 
   const cofre = contador(0, (n) => numero(n));
   const tesouro = h('button', { type: 'button', classe: 'hud-item hud-tesouro', dados: { tut: 'tesouro' }, aoClick: () => dica(tesouro,
@@ -83,6 +84,7 @@ export function criarHud(ctx) {
     horas.classList.toggle('poucas', restam <= POUCAS_HORAS);
     horas.setAttribute('aria-label', `Horas: ${restam === 1 ? 'resta' : 'restam'} ${restam} de ${horasMax}`);
     if (pontos.childElementCount !== horasMax) limpar(pontos, Array.from({ length: horasMax }, () => h('i')));
+    horasEmNumero.textContent = String(restam);
     pontos.classList.toggle('muitos', horasMax > 9);
     [...pontos.children].forEach((x, i) => x.classList.toggle('apagada', i >= restam));
   }

@@ -149,7 +149,7 @@ svg { display: block; width: 100%; height: 100%; }
 .aviso.bom { --cor: var(--bom); } .aviso.ruim, .aviso.infracao { --cor: var(--ruim); } .aviso.info { --cor: var(--inspecionar); } .aviso.premio { --cor: var(--comprar); }
 .aviso.sai { animation: some-sai 160ms ease-in both; }
 @keyframes aviso-entra { from { transform: translateY(-24px); opacity: 0; } }
-@media (min-width: 960px) { #avisos { justify-items: start; padding-left: var(--e24); } }
+@media (min-width: 960px) { #avisos { top: auto; bottom: var(--e24); justify-items: start; padding-left: var(--e24); } }
 
 /* Menos movimento: pedido do sistema ou do jogador */
 html[data-movimento='menos'] *, html[data-movimento='menos'] *::before, html[data-movimento='menos'] *::after { animation-duration: 80ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 80ms !important; scroll-behavior: auto !important; }

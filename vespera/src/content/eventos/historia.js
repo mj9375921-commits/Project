@@ -579,7 +579,7 @@ const ATO_2 = [
   },
   {
     // Agendada por `zaira_contrato`, quando houve assinatura.
-    id: 'zaira_placa', momento: 'turno', prioridade: 60, quando: { flag: 'contrato_assinado' }, lugar: 'doca',
+    id: 'zaira_placa', momento: 'turno', prioridade: 60, quando: { diaMin: 10, flag: 'contrato_assinado' }, lugar: 'doca',
     falas: [
       f('narrador', 'neutro', 'Dois homens descarregam uma placa de latão do tamanho de uma porta: “TORRE DA CORRENTE. Uma amizade Meridiana.”'),
       f('iris', 'neutro', 'Página oito do contrato. Eu li todas depois que você assinou. Foi uma noite de grandes emoções.'),
@@ -1414,7 +1414,7 @@ const ATO_3 = [
   },
   {
     // Agendada por `otavio_arranjo`, quando a ilha foi aceita.
-    id: 'barco_das_figueiras', momento: 'manha', prioridade: 120, quando: { flag: 'arranjo_otavio' }, lugar: 'doca',
+    id: 'barco_das_figueiras', momento: 'manha', prioridade: 120, quando: { diaMin: 20, flag: 'arranjo_otavio' }, lugar: 'doca',
     falas: [
       f('narrador', 'neutro', 'No cais, um barco branco. Uma mala com o seu nome já está a bordo.'),
       f('otavio', 'serio', 'Como combinamos. As figueiras estão carregadas. Venha. Por favor.'),

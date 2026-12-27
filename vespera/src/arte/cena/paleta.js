@@ -86,6 +86,7 @@ export function criarTema({ hora = 0.35, noite = false, clima = 'limpo', ato = 1
     const media = ceu[Math.floor(N * 0.55)], q = w === 'nublado' ? 0.34 : 0.42;
     ceu = ceu.map((c) => misturaOk(c, media, q));
   }
+  if (!base.noite && (w === 'tempestade' || w === 'chuva')) ceu = ceu.map((c, i) => misturaOk(c, ['#33444f', '#71868c'][w === 'chuva' ? 1 : 0], (w === 'tempestade' ? 0.62 : 0.5) * (1 - 0.38 * i / (N - 1))));
   if (w === 'nevoa') { const m = ceu[Math.floor(N * 0.72)]; ceu = ceu.map((c) => misturaOk(c, m, 0.62)); }
 
   const corCeu = (t) => {

@@ -205,7 +205,8 @@ export const FINAIS = {
       'Zaira subiu a escada no fim do dia e ficou olhando o mar. “Que vista”, disse. Dessa vez não perguntou quanto valia. Já sabia.',
     ],
     epilogos: [
-      { quando: { flag: 'contrato_assinado' }, texto: 'Emoldurada na entrada, a sua assinatura. A placa embaixo diz: “O começo de uma amizade.”' },
+      { quando: { flag: 'contrato_assinado' }, texto: 'Emoldurada no gabinete, a sua assinatura. A legenda diz: “O começo de uma amizade.”' },
+      { quando: { flag: 'placa_na_entrada' }, texto: 'A placa de latão já estava na porta. “Uma amizade Meridiana.” Só precisaram polir.' },
       { quando: { flag: 'contrato_lido' }, texto: 'A cláusula da página onze estava riscada, como você exigiu naquele dia. Usaram a doze.' },
       OCUPACAO_NINA,
       bilhete('Eles se ofendem por escrito e com antecedência. Quando a relação cair, telefone antes do carteiro.'),
@@ -253,7 +254,10 @@ export const EPILOGOS_GERAIS = [
   depois({ flag: 'desertor_asilo', semFlag: 'refugiados_acolhidos' }, 'O marinheiro que pediu asilo trabalha na padaria. Amassa pão às quatro da manhã e diz que é a primeira ordem que cumpre com gosto.'),
   depois({ flag: 'mirta_traida', semFlag: 'fim_porto_livre' }, 'A lâmpada do gabinete nunca mais apareceu acesa sozinha. Às vezes, de madrugada, você se levanta para conferir.'),
 
-  // O relógio e a carta
+  // O relógio, a chave e a carta
+  depois({ flag: 'plantao_dois' }, 'Na escala de plantão há sempre dois nomes, desde aquela noite. O regulamento continua não prevendo. Também continua não proibindo.'),
+  depois({ flag: 'chave_no_mar' }, 'De vez em quando um pescador traz uma chave na rede e pergunta de quem é. Você olha, diz que não conhece e devolve ao mar. Já foram quatro. Nenhuma era aquela.'),
+  depois({ flag: 'entrevista_verdade', semFlag: 'fim_liga' }, 'Lia emoldurou a frase dos botes: quarenta e oito toques, com aspas. Embaixo, a lápis, acrescentou: “Ainda queremos.”'),
   depois({ flag: 'relogio_atrasado', semFlag: ['fim_mar_fechado', 'fim_porto_livre', 'fim_liga'] }, 'Pelo relógio do mundo, assinaram à meia-noite e três: tarde demais. Pelo relógio da Torre, eram onze e cinquenta e seis. O documento cita o relógio da Torre. Íris cuidou disso.'),
   depois({ flag: 'carta_escrita' }, 'A sua carta continua na gaveta destrancada, para quem vier depois. Começa pela mola da cadeira. Termina assim: “Pergunte o nome antes do documento.”'),
 ];

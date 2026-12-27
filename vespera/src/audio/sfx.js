@@ -960,14 +960,14 @@ export function criarOficina({ fatia = 5, folga = 14 } = {}) {
   const trabalhar = (prazo) => {
     marcado = false;
     const t0 = relogio();
-    const limite = prazo?.timeRemaining ? limitar(prazo.timeRemaining() - 1, 2, 8) : fatia;
+    const limite = prazo?.timeRemaining && !prazo.didTimeout ? limitar(prazo.timeRemaining() - 1, 2, 10) : fatia;
     while (fila.length && relogio() - t0 < limite) avancar(fila[0]);
     marcar();
   };
   function marcar() {
     if (marcado || !fila.length) return;
     marcado = true;
-    if (typeof requestIdleCallback === 'function') requestIdleCallback(trabalhar, { timeout: 90 });
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(trabalhar, { timeout: 40 });
     else setTimeout(trabalhar, folga);
   }
 
@@ -980,10 +980,14 @@ export function criarOficina({ fatia = 5, folga = 14 } = {}) {
       marcar();
       return tarefa;
     },
-    /** Passa a tarefa para a frente da fila. */
-    apressar(tarefa) {
+    /** Muda a tarefa de lugar na fila, se isso a adiantar. */
+    priorizar(tarefa, prioridade) {
       const i = fila.indexOf(tarefa);
-      if (i > 0) { fila.splice(i, 1); fila.unshift(tarefa); }
+      if (i < 0 || tarefa.prioridade <= prioridade) return;
+      fila.splice(i, 1);
+      tarefa.prioridade = prioridade;
+      const j = fila.findIndex((t) => t.prioridade > prioridade);
+      if (j < 0) fila.push(tarefa); else fila.splice(j, 0, tarefa);
     },
     /** Termina agora, sem esperar a vez. Só para trabalho curto. */
     concluirJa(tarefa) { while (!tarefa.pronta) avancar(tarefa); },
@@ -1064,12 +1068,12 @@ export function criarEfeitos({ ctx, saida, oficina, aoTocar }) {
       if (!RECEITAS[nome]) return;
       const agora = relogio();
       if (agora - (ultimos.get(nome)?.quando ?? -1e9) < REPETICAO_MS) return;
-      const pedido = { volume: limitar(Number(volume) || 0, 0, 1.25), tom: Number(tom) || 0, quando: agora };
+      const pedido = { volume: limitar(Number(volume) || 0, 0, 1.15), tom: Number(tom) || 0, quando: agora };
       if (!pedido.volume) return;
       if (prontos.has(nome)) { soar(nome, pedido); return; }
       esperando.set(nome, pedido);
       const tarefa = encomendar(nome, 0, 0);
-      if (RECEITAS[nome].dur < 0.4) oficina.concluirJa(tarefa); else oficina.apressar(tarefa);
+      if (RECEITAS[nome].dur < 0.4) oficina.concluirJa(tarefa); else oficina.priorizar(tarefa, 0);
     },
     /** Prepara tudo: primeiro uma versão de cada, depois as variações. */
     aquecer() {

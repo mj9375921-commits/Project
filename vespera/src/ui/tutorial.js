@@ -94,15 +94,25 @@ export function criarTutorial(ctx) {
         removeEventListener('keydown', tecla, true);
         removeEventListener('resize', arrumar);
         relogios.forEach(clearTimeout);
+        cancelAnimationFrame(quadro);
         el.remove();
+        atras.forEach((x) => { x.inert = false; });
         if (antes?.isConnected) antes.focus({ preventScroll: true });
         pronto();
       }
+      // Com a dica aberta, nem teclado nem leitor de tela alcançam o que está atrás dela.
+      const atras = ['app', 'topo'].map((x) => document.getElementById(x)).filter((x) => x && !x.inert);
+      atras.forEach((x) => { x.inert = true; });
       atual = { encerrar };
       document.getElementById('camada').append(el);
       arrumar();
-      // O alvo pode ainda estar terminando de entrar, e o texto grande muda de lugar quando a fonte chega.
-      const relogios = [setTimeout(() => { pronta = true; }, 150), ...[160, 420].map((ms) => setTimeout(arrumar, ms))];
+      // O alvo costuma estar terminando de entrar: a luz o acompanha até ele parar.
+      const relogios = [setTimeout(() => { pronta = true; }, 150), setTimeout(arrumar, 700)];
+      const inicio = performance.now();
+      let quadro = requestAnimationFrame(function seguir(t) {
+        arrumar();
+        if (t - inicio < 500) quadro = requestAnimationFrame(seguir);
+      });
       addEventListener('keydown', tecla, true);
       addEventListener('resize', arrumar);
       ok.focus({ preventScroll: true });
@@ -122,6 +132,7 @@ export function criarTutorial(ctx) {
       });
       return corrente;
     },
+    /** Fecha a dica aberta sem dá-la como vista e esquece as que estavam na fila. */
     parar() {
       vez += 1;
       atual?.encerrar();

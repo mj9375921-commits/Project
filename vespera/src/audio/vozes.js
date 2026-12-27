@@ -245,13 +245,14 @@ function cantarolar(gestos, voz, q, calibre = 1) {
   const tilt = 1 - Math.exp(-2 * Math.PI * 4200 * voz.ataque / sr);
   const suave = 1 - Math.exp(-2 * Math.PI * Math.min(voz.brilho * 1.3, 10000) / sr);
   const corpo = 1 - Math.exp(-2 * Math.PI * 800 / sr);
+  const graves = 2 * Math.PI * (voz.f0 > 150 ? 95 : 55) / sr;
   const presenca = voz.f0 < 135 ? 3.6 : 2.1;
   const nivel = dB(voz.ganho) * calibre;
   const fHz = [0, 0, 0, Math.min(3550 * voz.trato, 8000)];
   const bw = [75, 95, 140, 240];
   const A = new Float64Array(4), B = new Float64Array(4), C = new Float64Array(4), y1 = new Float64Array(4), y2 = new Float64Array(4);
   let ig = 0, resta = 0, g = null, av = 0, ah = 0, af = 0, tom = 0, nariz = 0, hz = 2000;
-  let fase = 0, tremor = 1, brilhoCiclo = 1, par = 0, inclina = 0, saiu = 0, saiu2 = 0, s1 = 0, s2 = 0, nx1 = 0, nx2 = 0, ny1 = 0, ny2 = 0, dc = 0, peito = 0, primeiro = true, vib = q() * 6;
+  let fase = 0, tremor = 1, brilhoCiclo = 1, par = 0, inclina = 0, saiu = 0, saiu2 = 0, s1 = 0, s2 = 0, nx1 = 0, nx2 = 0, ny1 = 0, ny2 = 0, dc = 0, dc2 = 0, peito = 0, primeiro = true, vib = q() * 6;
   let rnd = (q() * 4294967296) | 0;
 
   return (blocos) => {
@@ -322,8 +323,10 @@ function cantarolar(gestos, voz, q, calibre = 1) {
         v += (v - peito) * presenca + b1 * kq * fr * 0.55; // presença: é o que faz a voz existir em caixinha de celular
         saiu += (v - saiu) * suave;
         saiu2 += (saiu - saiu2) * suave;
-        dc += (saiu2 - dc) * 0.018; // passa-altas perto de 70 Hz
-        x[n++] = (saiu2 - dc) * nivel;
+        dc += (saiu2 - dc) * graves;
+        v = (saiu2 - dc) * nivel;
+        dc2 += (v - dc2) * graves;
+        x[n++] = 0.32 * Math.tanh((v - dc2) / 0.32); // harmônico que cruza um formante não pode saltar
       }
     }
     return x;
@@ -335,10 +338,10 @@ const calibres = new Map();
 function calibrar(id) {
   if (!calibres.has(id)) {
     const voz = perfil(id, 'neutro'), q = acaso(5);
-    const x = cantarolar(escrever('A barca vermelha segue.', voz, q), voz, q)(420);
+    const x = cantarolar(escrever('A barca vermelha segue.', voz, q), voz, q, 0.01)(420);
     let soma = 0, n = 0;
-    for (let i = 0; i < x.length; i++) { const v = x[i] * x[i]; if (v > 1e-7) { soma += v; n++; } }
-    calibres.set(id, 0.085 * dB(voz.ganho) / Math.sqrt(soma / Math.max(1, n) || 1));
+    for (let i = 0; i < x.length; i++) { const v = x[i] * x[i]; if (v > 1e-11) { soma += v; n++; } }
+    calibres.set(id, 0.00085 * dB(voz.ganho) / Math.sqrt(soma / Math.max(1, n) || 1));
   }
   return calibres.get(id);
 }

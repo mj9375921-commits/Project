@@ -10,20 +10,19 @@ import { pano } from './bandeiras.js';
 import { CHAVE_NOITE } from './paleta.js';
 
 const VERMELHA = { ceu: ['#26101c', '#6d1426', '#c93328', '#ff8a4a'], mar: '#3a1626', luzMul: '#f0907a', luzCor: '#e8533a', luzMix: 0.34, sombraMul: '#5c3350', sombraCor: '#24101f', sombraMix: 0.6, dir: [-0.5, 0.2, -0.4], sol: { x: 0.47, alt: 0.02, cor: '#ffb45e', halo: '#ff6a3a' }, janelas: 0, noite: 0 };
-const FESTA = { ...CHAVE_NOITE, ceu: ['#1b1030', '#3a2058', '#7a3f72', '#d9785f'], mar: '#14243f', lua: { x: 0.57, alt: 0.72, cor: '#fff1d8', halo: '#c9a7dd' }, janelas: 1 };
+const FESTA = { ...CHAVE_NOITE, luzMul: '#e0bcc8', luzCor: '#d99aa8', sombraMul: '#8a6aa0', sombraMix: 0.4, ceu: ['#1b1030', '#3a2058', '#7a3f72', '#d9785f'], mar: '#14243f', lua: { x: 0.57, alt: 0.72, cor: '#fff1d8', halo: '#c9a7dd' }, janelas: 1 };
 const LUA_LIGA = { ...CHAVE_NOITE, ceu: ['#150d26', '#2b1a4a', '#5c3568', '#b0646a'], mar: '#0e2038', lua: { x: 0.56, alt: 0.66, cor: '#fff3da', halo: '#c4a3dc' }, janelas: 1 };
 
 const luz3 = (ctx, x, y, r, cor, a = 1) => { for (const [k, o] of [[1, 0.16], [0.55, 0.3], [0.22, 1]]) { ctx.fillStyle = css(k < 0.3 ? mistura(cor, '#ffffff', 0.55) : cor, o * a); ctx.beginPath(); ctx.arc(x, y, r * k, 0, TAU); ctx.fill(); } };
-const naAgua = (q, u) => q.yh + (q.H - q.yh) * u;
 
 // ---------- Liga: o rio de lanternas ----------
 const PANOS = ['#fff3e2', '#ff9d6b', '#8fd184', '#5cc2ea', '#ffc44d', '#e88aa6'];
 function barquinhos(q) {
-  const r = sorteador(808), l = [], n = 330;
+  const r = sorteador(808), l = [], n = 300, raiz = 0.6180339;
   for (let i = 0; i < n; i++) {
     const k = (i / n) ** 1.45, y = q.yh + 3 + (q.H * 0.985 - q.yh) * k, e = Math.max(0.045, ((y - q.yh) / (q.yn - q.yh))), z = q.zn / e;
-    const meio = q.cx + Math.sin(k * 5.2 + 0.7) * q.F.w * 0.13 * (0.25 + k), larg = q.F.w * entre(0.05, 0.52, k ** 0.7), v = (r() + r() + r()) / 1.5 - 1;
-    l.push({ x: meio + v * larg, y, z, s: q.s0 * e * (1.25 - 0.35 * degrau(0.6, 2, e)), i, vela: r() < 0.3, cor: PANOS[Math.floor(r() * PANOS.length)], lado: r() < 0.5 ? 1 : -1, luz: r() < 0.72 ? '#ffc765' : r() < 0.5 ? '#ff9a5c' : '#ffe9b0' });
+    const meio = q.cx + Math.sin(k * 5.2 + 0.7) * q.F.w * 0.1 * (1 - k * 0.8), larg = q.F.w * entre(0.035, 0.44, k ** 0.62), v = (((i * raiz) % 1) * 2 - 1) * (0.86 + 0.3 * r());
+    l.push({ x: meio + v * larg, y, z, s: q.s0 * (0.74 * e ** 0.8 + 0.03), i, vela: r() < 0.3, cor: PANOS[Math.floor(r() * PANOS.length)], lado: r() < 0.5 ? 1 : -1, luz: r() < 0.72 ? '#ffc765' : r() < 0.5 ? '#ff9a5c' : '#ffe9b0' });
   }
   return l;
 }
@@ -38,7 +37,7 @@ function barquinho(ctx, t, b, x, y, brilho) {
     ctx.fillStyle = t.tom('#3a2348', 0.3); for (const d of [-1.7, 1.2]) { ctx.beginPath(); ctx.ellipse(x + d * s, y - s * 2, s * 0.62, s * 1.15, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(x + d * s, y - s * 3.5, s * 0.5, 0, TAU); ctx.fill(); }
     ctx.strokeStyle = css(b.luz, 0.75); ctx.lineWidth = s * 0.22; ctx.beginPath(); ctx.moveTo(x - s * 3.9, y - s * 1.45); ctx.quadraticCurveTo(x, y - s * 0.55, x + s * 3.9, y - s * 1.55); ctx.stroke();
   }
-  luz3(ctx, x - b.lado * s * 2.7, y - s * (s > 1.1 ? 4 : 2), Math.max(1.6, s * 5.2) * (0.85 + 0.15 * brilho), b.luz, brilho);
+  luz3(ctx, x - b.lado * s * 2.7, y - s * (s > 1.1 ? 4 : 2), Math.max(1.8, s * 4.3) * (0.85 + 0.15 * brilho), b.luz, brilho * 0.82);
 }
 
 // ---------- peças comuns ----------
@@ -96,8 +95,8 @@ function colunasDeFumaca(ctx, q, t, tempo) {
 
 function tochas(q) {
   const r = sorteador(91), l = [], s = q.sCidade;
-  for (let i = 0; i < 62; i++) l.push({ x: q.xCidade - r() * Math.min(118 * s, q.xCidade), y: q.yCidade - (7 + r() * 4) * s, s: s * entre(0.9, 1.25, r()), i });
-  const e = [[-34, 9], [-62, 27], [-53, 33], [-78, 55], [-72, 62], [-95, 84]]; for (let i = 0; i < 24; i++) { const k = (i / 24) * 5, j = Math.floor(k), u = k - j; l.push({ x: q.xCidade + (entre(e[j][0], e[j + 1][0], u) + 1.8) * s, y: q.yCidade - (entre(e[j][1], e[j + 1][1], u) + 1) * s, s: s * 0.85, i: i + 70 }); }
+  for (let i = 0; i < 74; i++) l.push({ x: q.xCidade - r() * Math.min(118 * s, q.xCidade), y: q.yCidade - (7 + r() * 4) * s, s: s * entre(1.25, 1.7, r()), i });
+  const e = [[-34, 9], [-62, 27], [-53, 33], [-78, 55], [-72, 62], [-95, 84]]; for (let i = 0; i < 24; i++) { const k = (i / 24) * 5, j = Math.floor(k), u = k - j; l.push({ x: q.xCidade + (entre(e[j][0], e[j + 1][0], u) + 1.8) * s, y: q.yCidade - (entre(e[j][1], e[j + 1][1], u) + 1) * s, s: s * 1.2, i: i + 70 }); }
   const t = lugarDasTorres(q); for (let i = 0; i < 9; i++) l.push({ x: t.esq - (10 + i * 5.5) * t.s, y: t.y - 8.4 * t.s, s: t.s * 0.92, i: i + 100, perto: true });
   return l;
 }
@@ -115,8 +114,8 @@ export const COMPOSICOES = {
     cenario: { noite: true, chave: LUA_LIGA, aberta: 1, povo: 100, tensao: 0 },
     preparar: (q) => ({ l: barquinhos(q) }),
     fixo(ctx, q, t, d) { const n = d.l.length; for (const b of d.l) if (b.i < n - 46) barquinho(ctx, t, b, b.x, b.y, 0.9); },
-    vivo(ctx, q, t, tempo, d, reduz) { const n = d.l.length; if (!reduz) for (let i = 0; i < 70; i++) { const b = d.l[(i * 7) % (n - 46)], a = Math.max(0, Math.sin(tempo * 1.4 + i * 2.1)); luz3(ctx, b.x - b.lado * b.s * 2.7, b.y - b.s * (b.s > 1.1 ? 4 : 2), Math.max(1.8, b.s * 5.6), b.luz, a * 0.55); } },
-    frente(ctx, q, t, tempo, d, reduz) { for (const b of d.l) if (b.i >= d.l.length - 46) barquinho(ctx, t, b, b.x + (reduz ? 0 : Math.sin(tempo * 0.4 + b.i) * b.s), b.y + (reduz ? 0 : Math.sin(tempo * 1.2 + b.i * 1.7) * b.s * 0.28), 0.9 + (reduz ? 0 : 0.1 * Math.sin(tempo * 3 + b.i))); },
+    vivo(ctx, q, t, tempo, d, reduz) { const n = d.l.length; if (!reduz) for (let i = 0; i < 70; i++) { const b = d.l[(i * 7) % (n - 46)], a = Math.max(0, Math.sin(tempo * 1.4 + i * 2.1)); luz3(ctx, b.x - b.lado * b.s * 2.7, b.y - b.s * (b.s > 1.1 ? 4 : 2), Math.max(1.8, b.s * 5.6), b.luz, a * 0.55); }
+      for (const b of d.l) if (b.i >= n - 46) barquinho(ctx, t, b, b.x + (reduz ? 0 : Math.sin(tempo * 0.4 + b.i) * b.s), b.y + (reduz ? 0 : Math.sin(tempo * 1.2 + b.i * 1.7) * b.s * 0.28), 0.9 + (reduz ? 0 : 0.1 * Math.sin(tempo * 3 + b.i))); },
   },
   protetorado_tal: protetorado('tal'), protetorado_bor: protetorado('bor'), protetorado_mer: protetorado('mer'),
   porto_livre: {
@@ -135,7 +134,6 @@ export const COMPOSICOES = {
     },
     frente(ctx, q, t, tempo) { const l = lugarDasTorres(q), cs = ['#ffd37d', '#ff5c8a', '#5cc2ea']; for (const x of [l.esq, l.dir]) for (const y of [ALTO, 6.4]) for (let i = 0; i < 9; i++) { const a = -1.4 + i * 0.35; luz3(ctx, x + Math.sin(a) * RAIO * 1.2 * l.s, l.y - (y - Math.cos(a) * RAIO * 0.28) * l.s, 2.2 * l.s, cs[(i + Math.floor(tempo * 1.4)) % 3], 0.9); } },
   },
-  revolta: { cenario: { noite: true, aberta: 0, povo: 2, tensao: 40, multidao: true }, preparar: (q) => ({ l: tochas(q) }), vivo(ctx, q, t, tempo, d) { ctx.fillStyle = css('#ff8a3a', 0.3); ctx.beginPath(); for (let i = 0; i < 26; i++) risco(ctx, q.xCidade - fixo(i) * 110 * q.sCidade, q.yCidade + (2 + fixo(i + 9) * 24) * q.sCidade, (5 + 9 * fixo(i + 4)) * q.sCidade * (0.8 + 0.2 * Math.sin(tempo * 3 + i)), 1.1 * q.sCidade); ctx.fill(); for (const b of d.l) if (!b.perto) tocha(ctx, t, b, tempo); }, frente(ctx, q, t, tempo, d) { for (const b of d.l) if (b.perto && b.x > -20) tocha(ctx, t, b, tempo); } },
+  revolta: { cenario: { noite: true, aberta: 0, povo: 2, tensao: 40, multidao: true }, preparar: (q) => ({ l: tochas(q) }), vivo(ctx, q, t, tempo, d) { for (const [r, a] of [[64, 0.06], [40, 0.08], [22, 0.1]]) { ctx.fillStyle = css('#ff7a2e', a); ctx.beginPath(); ctx.ellipse(q.xCidade - 52 * q.sCidade, q.yCidade - 10 * q.sCidade, r * 1.5 * q.sCidade, r * 0.8 * q.sCidade, 0, Math.PI, TAU); ctx.fill(); } ctx.fillStyle = css('#ff8a3a', 0.34); ctx.beginPath(); for (let i = 0; i < 26; i++) risco(ctx, q.xCidade - fixo(i) * 110 * q.sCidade, q.yCidade + (2 + fixo(i + 9) * 24) * q.sCidade, (5 + 9 * fixo(i + 4)) * q.sCidade * (0.8 + 0.2 * Math.sin(tempo * 3 + i)), 1.1 * q.sCidade); ctx.fill(); for (const b of d.l) if (!b.perto) tocha(ctx, t, b, tempo); }, frente(ctx, q, t, tempo, d) { for (const b of d.l) if (b.perto && b.x > -20) tocha(ctx, t, b, tempo); } },
   ocupacao_tal: ocupacao('tal'), ocupacao_bor: ocupacao('bor'), ocupacao_mer: ocupacao('mer'),
 };
-export { naAgua };

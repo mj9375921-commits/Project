@@ -48,6 +48,15 @@
 .hud-voo.bom { color: var(--bom); } .hud-voo.ruim { color: var(--ruim); }
 
 @media (max-width: 379px) { .hud-pontos { grid-template-rows: repeat(2, 9px); } }
+.hud-horas-n { display: none; }
+/* Tela estreita com letra enorme: horas em número, desenhos menores */
+@media (max-width: 379px) {
+  html[data-texto='enorme'] :is(.hud-pontos, .hud-medidor[data-fac] .hud-alerta) { display: none; }
+  html[data-texto='enorme'] .hud-horas-n { display: inline; }
+  html[data-texto='enorme'] .hud-medidor { padding-left: 2px; padding-right: 2px; column-gap: 3px; }
+  html[data-texto='enorme'] .hud-medidor .t-dado { font-size: 1rem; }
+  html[data-texto='enorme'] .hud-medidor :is(.hud-ico, .hud-alerta) { width: 1rem; height: 1rem; }
+}
 @media (max-width: 699px) { .hud-pontos.muitos, html:not([data-texto='normal']) .hud-pontos { grid-template-rows: repeat(2, 9px); } }
 /* Uma linha só: computador, tabuleta e celular deitado */
 @media (min-width: 700px), (max-height: 519px) and (min-width: 560px) {
@@ -198,10 +207,8 @@
 
 /* Telas baixas em pé: aperta o que dá, sem perder alvo */
 @media (max-height: 700px) and (max-width: 699px) {
-  /* fila e capitão passam por cima do mar, para sobrar papel */
-  .estreito { grid-template-rows: minmax(132px, 1fr) minmax(0, auto) auto; grid-template-areas: 'vista' 'mesa' 'acoes'; }
-  .faixa { grid-area: vista; align-self: start; } .capitao { grid-area: vista; align-self: end; }
-  .capitao-balao { font-size: var(--f14); line-height: 1.25; }
+  .estreito { grid-template-rows: auto minmax(6px, 1fr) auto minmax(0, auto) auto; }
+  .capitao-balao { font-size: var(--f14); line-height: 1.2; padding: 4px 10px 5px; margin-bottom: 7px; }
   .capitao-retrato { width: 54px; margin-bottom: -38px; }
   .ficha-topo { grid-template-columns: minmax(0, 1fr); padding: 3px 74px 3px 12px; } .ficha-brasao { display: none; }
   .campo { min-height: 44px; padding-top: 2px; padding-bottom: 2px; }

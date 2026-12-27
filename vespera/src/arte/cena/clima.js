@@ -13,7 +13,7 @@ export function pintarNevoa(ctx, q, t, tempo, atras) {
 }
 
 export function pintarChuva(ctx, q, t, tempo, forte) {
-  const incl = forte ? 0.42 : 0.12, k = Math.max(0.8, Math.min(1.8, q.H / 700)), n = Math.round(limitar((q.W * q.H) / (forte ? 5200 : 8000), 50, forte ? 230 : 150));
+  const incl = forte ? 0.42 : 0.12, k = Math.max(0.8, Math.min(1.8, q.H / 700)), n = Math.round(limitar((q.W * q.H) / (forte ? 2300 : 3600), 90, forte ? 300 : 200));
   for (const [per, comp, larg, a, vel] of [[0, 15, 0.7, 0.26, 620], [1, 26, 1.1, 0.3, 880]]) {
     ctx.strokeStyle = css('#e4eef0', a * (t.noturno ? 0.6 : 1)); ctx.lineWidth = larg * k; ctx.lineCap = 'butt'; ctx.beginPath();
     for (let i = per; i < n; i += 2) { const c = comp * k * (0.7 + 0.6 * fixo(i)), y = ((fixo(i + 900) * 1000 + tempo * vel * (0.85 + 0.3 * fixo(i + 300))) * k) % (q.H + c * 2) - c, x = fixo(i + 5000 + Math.floor((fixo(i + 900) * 1000 + tempo * vel * (0.85 + 0.3 * fixo(i + 300))) * k / (q.H + c * 2)) * 17) * (q.W + q.H * incl) - y * incl; ctx.moveTo(x, y); ctx.lineTo(x - c * incl, y + c); }

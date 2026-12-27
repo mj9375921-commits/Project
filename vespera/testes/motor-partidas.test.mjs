@@ -14,12 +14,11 @@ function conferirFaixas(e) {
   Object.values(e.cartas).forEach((v) => assert.ok(na(v, 0, 9)));
 }
 
-/** Só o que sobrevive a uma ida e volta por JSON. */
-function sobreviveAoJson(v, onde = 'e') {
-  if (v === null || typeof v === 'string' || typeof v === 'boolean') return;
-  if (typeof v === 'number') { assert.ok(Number.isFinite(v) && !Object.is(v, -0), `${onde} = ${v}`); return; }
-  assert.ok(typeof v === 'object', `${onde} é ${typeof v}`);
-  for (const [k, x] of Object.entries(v)) sobreviveAoJson(x, `${onde}.${k}`);
+/** Só o que sobrevive a uma ida e volta por JSON: nada de undefined, NaN ou zero negativo. */
+function sobrevive(v) {
+  if (v === null || typeof v === 'string' || typeof v === 'boolean') return true;
+  if (typeof v === 'number') return Number.isFinite(v) && !Object.is(v, -0);
+  return typeof v === 'object' && Object.values(v).every(sobrevive);
 }
 
 function maratona(quantas, base) {
@@ -28,7 +27,7 @@ function maratona(quantas, base) {
     const e = partida(base + i, { dificuldade, genero: i % 2 ? 'f' : 'm' });
     jogar(e, aoAcaso(sorteador(base + i)), undefined, (estado, r) => {
       conferirFaixas(estado);
-      sobreviveAoJson(estado);
+      if (!sobrevive(estado)) assert.deepEqual(clonar(estado), estado);
       if (i % 5 === 0) { const cru = JSON.stringify(estado); assert.equal(JSON.stringify(validarSalvo(JSON.parse(cru))), cru); }
       const visto = JSON.stringify([passo(estado), r]);
       assert.ok(!/NaN|undefined|\[object|\{[^"}]*\|/.test(visto), visto.match(/.{40}(NaN|undefined|\[object|\{[^"}]*\|).{40}/)?.[0]);

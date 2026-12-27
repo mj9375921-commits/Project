@@ -170,6 +170,7 @@ function titulo() {
 }
 
 function avancar() {
+  tutorial.parar();
   passoAtual = passo(jogo);
   if (passoAtual.tipo === 'fim') registrarFim(passoAtual.id);
   prepararCena(passoAtual);

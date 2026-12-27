@@ -29,13 +29,14 @@
 .espera .dlg-seguir { opacity: 1; animation: dlg-chama 1.1s ease-in-out infinite; }
 .dlg-seguir:focus-visible { opacity: 1; }
 @keyframes dlg-chama { 50% { transform: translateX(4px); } }
-.dlg-crise { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 6px; padding: 2px 9px; background: var(--barrar); color: #fff; font: 700 var(--f16)/1.2 var(--dado); }
+.dlg-crise { position: absolute; z-index: 1; right: 12px; top: -15px; transform: rotate(3deg); display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; background: var(--barrar); color: #fff; font: 700 var(--f16)/1.2 var(--dado); }
 .dlg-escolhas { display: grid; gap: 10px; min-height: 0; overflow-y: auto; padding-bottom: 5px; cursor: default; }
 .dlg-escolhas:empty { display: none; }
 .dlg-escolhas:focus-visible { outline: none; }
 .escolhendo { cursor: default; } .escolhendo .dlg-seguir { display: none; } .escolhendo .dlg-texto { min-height: 0; }
 .dlg-escolha { flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; min-height: 54px; padding: 9px 16px; text-align: left; animation: dlg-sobe 200ms calc(var(--ordem) * 55ms) var(--suave-sai) both; }
-.dlg-escolha .rotulo { flex: 1 1 60%; font-size: 1.1875rem; }
+.dlg-papel[data-lado='dir'] .dlg-crise { right: auto; left: 12px; }
+.dlg-escolha .rotulo { flex: 1 1 60%; align-items: flex-start; font-size: 1.1875rem; }
 .dlg-escolha[aria-disabled='true'] { background: #57425f; color: var(--claro); opacity: 1; }
 .dlg-escolha.escolhida { background: var(--damasco); }
 .dlg-escolha:hover:not([aria-disabled='true']) { background: var(--papel-2); } .dlg-escolha.escolhida:hover:not([aria-disabled='true']) { background: var(--damasco); }
@@ -43,7 +44,7 @@
 .dlg-previsao { display: inline-flex; gap: 8px; flex: none; }
 .dlg-efeito { display: inline-flex; align-items: center; gap: 1px; color: var(--tinta-2); } .dlg-efeito .ico { width: 22px; height: 22px; }
 .dlg-efeito .dlg-sinal { width: 13px; height: 13px; font: 700 var(--f16)/1 var(--dado); } .dlg-sinal.bom { color: var(--bom); } .dlg-sinal.ruim { color: var(--ruim); } span.dlg-sinal:not(.ico) { width: auto; height: auto; }
-[aria-disabled='true'] .dlg-efeito { color: var(--suave); }
+[aria-disabled='true'] .dlg-efeito, [aria-disabled='true'] .dlg-sinal { color: var(--suave); }
 
 @media (max-height: 640px) { .dlg-texto { min-height: 3em; } .dlg-escolha { min-height: 46px; padding: 6px 12px; } .dlg-escolhas { gap: 8px; } }
 @media (min-width: 960px) and (min-height: 520px) {
@@ -51,7 +52,8 @@
   .dlg-mesa { padding-bottom: 40px; } .dlg-papel { padding: 30px 30px 24px; }
   .dlg-texto { font-size: 1.25rem; min-height: 3em; }
   /* Com espaço, quem ouve continua em cena, na sombra */
-  .dlg-retrato.calado { opacity: .5; } .narrador .dlg-retrato.calado { opacity: 0; }
+  .dlg-retrato::after { content: ''; position: absolute; inset: -5px -5px -14px; background: rgb(36 18 43 / .68); opacity: 0; transition: opacity 180ms; }
+  .dlg-retrato.calado { opacity: 1; } .dlg-retrato.calado::after { opacity: 1; } .narrador .dlg-retrato.calado { opacity: 0; }
 }
 /* Celular deitado: retrato ao lado do papel */
 @media (max-height: 519px) and (min-width: 560px) {

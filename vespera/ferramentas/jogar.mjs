@@ -123,7 +123,7 @@ async function jogar(semente) {
 
   /** Espera o jogo andar; enquanto não anda, faz o que uma pessoa faria: tocar para seguir, fechar dica, confirmar. */
   async function ateMudar(marca) {
-    for (let i = 0; i < 80; i++) {
+    for (let i = 0; i < 250; i++) {
       const agora = await ler();
       if (agora.marca !== marca && !(await pagina.locator('.fala-em-curso').count())) return true;
       if (await existe('dica-ok')) await acionar('dica-ok').catch(() => {});
@@ -159,7 +159,11 @@ async function jogar(semente) {
         const campo = escolher(p.navio.campos);
         if (await existe(`campo-${campo}`)) { await acionar(`campo-${campo}`); await pagina.waitForTimeout(60); if (await existe('acusar-sim')) { await olhar('acusar'); await acionar('acusar-sim'); return; } }
       }
-      if (p.fila.length && r.dia >= 4 && rnd() < 0.06 && await existe('fila-0')) { await acionar('fila-0'); return; }
+      if (p.fila.length && r.dia >= 4 && rnd() < 0.06 && await existe('fila-0')) {
+        for (let i = 0; i < 3 && await existe('aviso'); i++) { await alvo('aviso').click().catch(() => {}); await pagina.waitForTimeout(200); }
+        await acionar('fila-0');
+        return;
+      }
       await acionar(`acao-${escolherAcao(p.opcoes).acao}`);
     },
     async gabinete(p) {
@@ -218,7 +222,7 @@ async function jogar(semente) {
     await olhar('nova-partida');
     await acionar(`genero-${rnd() < 0.5 ? 'm' : 'f'}`);
     await acionar(`dificuldade-${opcoes.dificuldade ?? 'diplomata'}`);
-    if (!opcoes.dicas) await acionar('sem-dicas');
+    if (!opcoes.dicas) { if (teclado) { await pagina.locator('[data-t="sem-dicas"] input').focus(); await pagina.keyboard.press('Space'); } else await acionar('sem-dicas'); }
     await acionar('comecar');
     await pagina.waitForFunction(() => window.vespera.passo, null, { timeout: 6000 });
 

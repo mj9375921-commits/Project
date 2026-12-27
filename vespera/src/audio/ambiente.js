@@ -176,23 +176,22 @@ const MISTURA = {
 
 export function criarAmbiente({ ctx, saida, oficina }) {
   const alvo = { mar: 0, vento: 0, chuva: 0, gaivotas: 0, cidade: 0 };
-  const buffers = new Map(), pedidos = new Set(), camadas = new Map(), soltos = new Set();
+  const buffers = new Map(), pedidos = new Map(), camadas = new Map(), soltos = new Set();
   let batida = 0, vivo = true;
   const proximo = { gaivota: 6, sino: 40, motor: 25 };
   const entre = (a, b) => a + (b - a) * Math.random();
 
-  const pedir = (nome, aoFicar) => {
-    if (buffers.has(nome)) { aoFicar?.(); return; }
-    if (pedidos.has(nome)) return;
-    pedidos.add(nome);
-    oficina.pedir(prepararAmbiente(nome), 4, (fita) => {
+  const pedir = (nome, prioridade = 4) => {
+    if (buffers.has(nome)) return;
+    if (pedidos.has(nome)) { if (prioridade < 5) oficina.priorizar(pedidos.get(nome), prioridade); return; }
+    pedidos.set(nome, oficina.pedir(prepararAmbiente(nome), prioridade, (fita) => {
       if (!fita || !vivo) return;
       const b = ctx.createBuffer(2, fita.n, fita.sr);
       b.getChannelData(0).set(fita.esq);
       b.getChannelData(1).set(fita.dir);
       buffers.set(nome, b);
-      aoFicar?.();
-    });
+      if (MISTURA[nome]) ajustar(nome);
+    }));
   };
 
   function ajustar(nome, tau = 1.1) {
@@ -200,7 +199,7 @@ export function criarAmbiente({ ctx, saida, oficina }) {
     let c = camadas.get(nome);
     if (!c) {
       if (quanto < 0.002) return;
-      if (!buffers.has(nome)) { pedir(nome, () => ajustar(nome)); return; }
+      if (!buffers.has(nome)) { pedir(nome); return; }
       const fonte = ctx.createBufferSource(), ganho = ctx.createGain();
       fonte.buffer = buffers.get(nome);
       fonte.loop = true;
@@ -249,6 +248,7 @@ export function criarAmbiente({ ctx, saida, oficina }) {
     } catch { /* uma gaivota a menos */ }
   }
   batida = setTimeout(reger, 1000);
+  NOMES_AMBIENTE.forEach((nome) => pedir(nome, 5)); // para a tempestade já encontrar a chuva pronta
 
   return {
     definir(novo) {

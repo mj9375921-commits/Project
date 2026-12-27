@@ -155,9 +155,8 @@ export function montar(ctx, inicial) {
     if (!document.getElementById('camada').childElementCount && document.activeElement !== ficha) ficha.focus({ preventScroll: true });
     destravar();
     avisarHoras();
-    const meu = p;
-    await ritmo.esperar(420);
-    if (p === meu && livre) ctx.tutorial.gatilho(temCulpa() ? 'revelado' : 'navio_chegou', p);
+    // Junto com a ficha: se a dica viesse depois, roubaria o toque de quem já ia decidir.
+    if (livre) ctx.tutorial.gatilho(temCulpa() ? 'revelado' : 'navio_chegou', p);
   }
 
   const temCulpa = () => p.navio.revelado && p.opcoes.some((o) => o.acao === 'multar');

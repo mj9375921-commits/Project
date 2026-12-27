@@ -7,13 +7,13 @@ export const RAIO = 7.6;
 const ALTO = 25, BOCA = 11.5;
 
 export function lugarDasTorres(q) {
-  const s = q.sCorrente, rec = q.F.w * entre(0.008, 0.08, q.largo);
+  const s = q.sCorrente, rec = q.F.w * (q.modo === 'final' ? 0.1 : entre(0.008, 0.08, q.largo));
   return { s, y: q.yc, esq: q.F.x + rec, dir: q.F.x + q.F.w - rec };
 }
 
 export function pintarTorres(ctx, q, t, mundo) {
   const l = lugarDasTorres(q);
-  for (const lado of [-1, 1]) { ctx.save(); ctx.translate(lado < 0 ? l.esq : l.dir, l.y); ctx.scale(l.s, l.s); base(ctx, q, t, mundo, lado, l); torre(ctx, t, mundo, lado, l.s); ctx.restore(); }
+  for (const lado of [-1, 1]) { ctx.save(); ctx.translate(lado < 0 ? l.esq : l.dir, l.y); ctx.scale(l.s, l.s); base(ctx, q, t, mundo, lado, l); torre(ctx, t, mundo, lado, l.s, l.esq / l.s); ctx.restore(); }
 }
 
 function base(ctx, q, t, mundo, lado, l) {
@@ -21,7 +21,7 @@ function base(ctx, q, t, mundo, lado, l) {
   const fim = 20 + (lado < 0 ? l.esq : q.W - l.dir) / l.s, fundo = (q.H - l.y) / l.s + 4, F = (c, nx = 0.1) => t.face(c, nx * lado, 0.1, -0.95);
   if (lado < 0) { // molhe de pedra
     pol([[fim, 5.4], [-8.4, 5.4], [-4, 9], [fim, 10.4]], t.face('#e8d2ac', 0, 1, -0.1)); pol([[fim, -fundo], [-9.2, -fundo], [-9.2, -1.4], [-8.4, 5.4], [fim, 5.4]], F('#a98f86')); pol([[fim, 4.1], [-8.6, 4.1], [-8.4, 5.4], [fim, 5.4]], t.face('#f0dcb8', 0, 0.7, -0.7));
-    ctx.strokeStyle = t.tom('#6b5064', 0.1); ctx.lineWidth = 0.28; ctx.beginPath(); for (let i = 0; i < 4; i++) { const y = 1.2 - i * 3.6; ctx.moveTo(-fim, -y); ctx.lineTo(8.8, -y); for (let x = -6 + (i % 2) * 3.4; x < fim; x += 6.8) { ctx.moveTo(-x, -y); ctx.lineTo(-x, -y + 3.6); } } ctx.stroke();
+    ctx.strokeStyle = t.tom('#6b5064', 0.1); ctx.lineWidth = 0.28; ctx.beginPath(); for (let i = 0; i < Math.min(40, fundo / 3.6); i++) { const y = 1.2 - i * 3.6; ctx.moveTo(-fim, -y); ctx.lineTo(8.8, -y); for (let x = -6 + (i % 2) * 3.4; x < fim; x += 6.8) { ctx.moveTo(-x, -y); ctx.lineTo(-x, -y + 3.6); } } ctx.stroke();
     pol([[fim, -fundo], [-9.2, -fundo], [-9.2, -2.2], [fim, -2.2]], css(t.marPerto, 0.35));
     if (mundo.povo > 45) for (let i = 0; i < Math.round(mundo.povo / 16); i++) { const x = 11 + i * 3.1 + fixo(i) * 2; ctx.fillStyle = F(['#e2674a', '#2f7f86', '#fff3e2', '#f7c65c', '#b83b5e'][i % 5]); ctx.fillRect(-x, -8.4 - 3.6, 1.7, 3.8); ctx.fillStyle = F('#c98a68'); ctx.beginPath(); ctx.arc(-x + 0.85, -13, 0.95, 0, TAU); ctx.fill(); }
   } else { // rochas
@@ -31,7 +31,7 @@ function base(ctx, q, t, mundo, lado, l) {
   }
 }
 
-function torre(ctx, t, mundo, lado, s) {
+function torre(ctx, t, mundo, lado, s, beira) {
   const R = RAIO, N = 7, luz = t.tomLuz(1);
   const cil = (r0, r1, y0, y1, tinta) => { for (let i = 0; i < N; i++) { const a = -Math.PI / 2 + (i * Math.PI) / N, b = a + Math.PI / N + 0.02, m = (a + b) / 2, c = Math.round(t.incide(Math.sin(m), 0.05, -Math.cos(m)) * 5) / 5; ctx.fillStyle = t.tom(tinta, c); ctx.beginPath(); ctx.moveTo(Math.sin(a) * r0, -y0 + Math.cos(a) * r0 * 0.24); ctx.lineTo(Math.sin(b) * r0, -y0 + Math.cos(b) * r0 * 0.24); ctx.lineTo(Math.sin(b) * r1, -y1 + Math.cos(b) * r1 * 0.24); ctx.lineTo(Math.sin(a) * r1, -y1 + Math.cos(a) * r1 * 0.24); ctx.closePath(); ctx.fill(); } };
   const tampo = (r, y, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(0, -y, r, r * 0.24, 0, 0, TAU); ctx.fill(); };
@@ -50,10 +50,10 @@ function torre(ctx, t, mundo, lado, s) {
   if (lado > 0) { ctx.strokeStyle = t.tom('#6a4c68', 0.4); ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(0, -ALTO); ctx.lineTo(0, -ALTO - 7); ctx.stroke(); ctx.fillStyle = t.janelas > 0.1 ? '#ffd37d' : t.tom('#ff7a5c', 0.8); ctx.beginPath(); ctx.arc(0, -ALTO - 7.6, 1.2, 0, TAU); ctx.fill(); }
   ctx.strokeStyle = t.tom('#e8c79a', 0.6); ctx.lineWidth = 0.62; ctx.lineCap = 'round'; if (lado < 0) { ctx.beginPath(); ctx.moveTo(0, -ALTO - 14); ctx.lineTo(0, -mastroTopo()); ctx.stroke(); }
   if (mundo.obras.has('regua') && lado < 0) { // régua luminosa de calado
-    const x = -1.4; ctx.fillStyle = t.tom('#2a1730', 0.35); ctx.fillRect(x - 0.6, -20.4, 4.4, 19); for (let i = 0; i < 9; i++) { ctx.fillStyle = i % 2 ? '#ff7a5c' : '#fff3d2'; ctx.fillRect(x, -19.8 + i * 2, i % 2 ? 2 : 3.2, 1.15); } ctx.fillStyle = '#8ff0c8'; ctx.beginPath(); ctx.moveTo(x + 3.4, -9.6); ctx.lineTo(x + 5.6, -10.8); ctx.lineTo(x + 5.6, -8.4); ctx.fill();
+    const x = -0.1; ctx.fillStyle = t.tom('#2a1730', 0.35); ctx.fillRect(x - 0.6, -20.4, 4.4, 19); for (let i = 0; i < 9; i++) { ctx.fillStyle = i % 2 ? '#ff7a5c' : '#fff3d2'; ctx.fillRect(x, -19.8 + i * 2, i % 2 ? 2 : 3.2, 1.15); } ctx.fillStyle = '#8ff0c8'; ctx.beginPath(); ctx.moveTo(x + 3.7, -4.6); ctx.lineTo(x + 5.8, -5.8); ctx.lineTo(x + 5.8, -3.4); ctx.fill();
   }
-  if (mundo.placa) { // falência: torre arrendada
-    const txt = 'ARRENDADA', h = 3.4, w = larguraPalavra(txt, h, 0.22), y = 18; ctx.fillStyle = '#b83b5e'; ctx.fillRect(-w / 2 - 1.6, -y - 1.5, w + 3.2, h + 3); ctx.strokeStyle = '#ffd37d'; ctx.lineWidth = 0.5; ctx.strokeRect(-w / 2 - 1, -y - 0.9, w + 2, h + 1.8); palavra(ctx, txt, -w / 2, -y + h, h, '#fff3e2', 0.17, 0.22);
+  if (mundo.placa && lado < 0) { // falência: torre arrendada
+    const txt = 'ARRENDADA', h = 2.7, w = larguraPalavra(txt, h, 0.22), y = 18; ctx.translate(Math.max(0, w / 2 + 2.6 - beira), 0); ctx.fillStyle = '#b83b5e'; ctx.fillRect(-w / 2 - 1.6, -y - 1.5, w + 3.2, h + 3); ctx.strokeStyle = '#ffd37d'; ctx.lineWidth = 0.5; ctx.strokeRect(-w / 2 - 1, -y - 0.9, w + 2, h + 1.8); palavra(ctx, txt, -w / 2, -y + h, h, '#fff3e2', 0.17, 0.22);
   }
 }
 const mastroTopo = () => ALTO + 24;

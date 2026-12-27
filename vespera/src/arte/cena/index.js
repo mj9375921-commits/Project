@@ -1,7 +1,7 @@
 // A cena do Estreito. Porta única: criarCena e miniaturaNavio (contrato, seção 8).
-import { limitar, entre, degrau, suave, saida, saidaSuave, vaivem, entrada, novaTela, numero, inverso, TAU, fixo } from './util.js';
+import { limitar, entre, degrau, suave, saida, saidaSuave, vaivem, entrada, novaTela, numero, TAU, fixo } from './util.js';
 import { css, mistura } from './cor.js';
-import { criarTema, CHAVE_NOITE } from './paleta.js';
+import { criarTema } from './paleta.js';
 import { montarQuadro } from './camera.js';
 import { pintarCeu, pintarEstrelas, pintarSol, pintarLua, semearNuvens, pintarNuvens, lugarDoAstro } from './ceu.js';
 import { pintarMar, semearRiscos, pintarRiscos, semearTrilha, pintarTrilha, risco } from './mar.js';
@@ -36,7 +36,7 @@ export function criarCena(canvas, { reduzirMovimento = false } = {}) {
   let nuvens = [], riscos = [], trilha = null, luzesCais = [];
   let navio = null, indo = null, atracado = null, lancha = null, rebocador = null, barcoTitulo = null;
   let animacao = null, aberta = 0, alvoAberta = 0, treme = 0, respingo = 9, lampejo = 0;
-  let olhar = 0, alvoOlhar = 0, desligar = [];
+  let tetoDpr = 2, lentos = 0, contados = 0, olhar = 0, alvoOlhar = 0, desligar = [];
 
   // ---------- mundo e tema ----------
   function lerMundo() {
@@ -135,7 +135,7 @@ export function criarCena(canvas, { reduzirMovimento = false } = {}) {
 
     if (barcoTitulo && tipoModo === 'titulo') { const volta = W + 170 * q.s0, u = reduz ? W * 0.5 + 75 * q.s0 : (tempo * 7.5 * q.s0 / 3 + W * 0.34) % volta; barcoTitulo.por(W + 85 * q.s0 - u, 0.8, Math.PI + 0.03); barcoTitulo.vel = 0.25; barcoTitulo.desenhar(x, q, t, tq, { dpr, reduz, parado: true }); }
     const op = { dpr, reduz, desvio: dn }, atores = [];
-    if (tipoModo === 'jogo') { if (atracado) atores.push([atracado, true]); if (indo) atores.push([indo, true]); if (navio) atores.push([navio, !navio.movendo]); if (rebocador) atores.push([rebocador, true]); if (lancha) atores.push([lancha, true]); }
+    if (tipoModo === 'jogo') { if (atracado) atores.push([atracado, true]); if (indo) atores.push([indo, true]); if (navio) atores.push([navio, !navio.movendo]); if (rebocador) atores.push([rebocador, false]); if (lancha) atores.push([lancha, !animacao]); }
     atores.sort((a, b) => a[0].fr - b[0].fr);
     let penhascoFeito = false;
     const penhascoNaFrente = () => { if (!penhascoFeito) { x.drawImage(camadas.penhasco.c, camadas.penhasco.x + desvio(q.sPenhasco), camadas.penhasco.y, camadas.penhasco.w, camadas.penhasco.h); penhascoFeito = true; } };
@@ -147,7 +147,7 @@ export function criarCena(canvas, { reduzirMovimento = false } = {}) {
 
     // Primeiro plano
     const df = desvio(q.sCorrente); x.save(); x.translate(df, 0);
-    if (mundo.aberta !== 2) { pintarReflexoCorrente(x, q, t, aberta); if (tipoModo !== 'titulo' || true) pintarCorrente(x, q, t, limitar(aberta), reduz ? 0 : treme + 0.09 * Math.sin(tempo * 0.9)); if (respingo < 0.9 && !reduz) respingar(x, t); }
+    if (mundo.aberta !== 2) { pintarReflexoCorrente(x, q, t, aberta); pintarCorrente(x, q, t, limitar(aberta), reduz ? 0 : treme + 0.09 * Math.sin(tempo * 0.9)); if (respingo < 0.9 && !reduz) respingar(x, t); }
     if (mescla < 1 && torresVelhas) { x.drawImage(torresVelhas.c, torresVelhas.x, torresVelhas.y, torresVelhas.w, torresVelhas.h); x.globalAlpha = suave(mescla); }
     const tr = camadas.torres; x.drawImage(tr.c, tr.x, tr.y, tr.w, tr.h); x.globalAlpha = 1;
     bandeiraDaTorre(x, t, tq);
@@ -184,7 +184,7 @@ export function criarCena(canvas, { reduzirMovimento = false } = {}) {
     }
     if (a?.tipo === 'multa' && lancha && a.k > 0.22 && a.k < 0.5) { const u = (a.k - 0.22) / 0.28, p = navio.costado(q, t, 0.55, dn), s = q.s0, X = entre(lancha.xTela + dn, p.x, suave(u)), Y = entre(q.agua(q.zn / lancha.fr) - 9 * s, p.y - 15 * s, suave(u)) - Math.sin(Math.PI * u) * 8 * s; x.save(); x.translate(X, Y); x.rotate(Math.sin(u * 9) * 0.3); x.fillStyle = '#fff6e2'; x.fillRect(-2.6 * s, -3.4 * s, 5.2 * s, 6.8 * s); x.fillStyle = '#c22b37'; x.fillRect(-1.8 * s, -2.4 * s, 3.6 * s, 0.9 * s); x.fillRect(-1.8 * s, -0.7 * s, 3.6 * s, 0.5 * s); x.fillRect(-1.8 * s, 0.6 * s, 2.6 * s, 0.5 * s); x.restore(); }
     if (rebocador && a && (a.tipo === 'compra' || a.tipo === 'apreende')) {
-      const p = navio.costado(q, t, 0.97, dn), s = q.s0 * navio.fr, rx = rebocador.xTela + dn + 12 * s, ry = q.agua(q.zn / rebocador.fr) - 7 * s; if (a.k > 0.3) { x.strokeStyle = tema.tom('#f4e0bb', 0.7); x.lineWidth = Math.max(1, 0.45 * s); x.beginPath(); x.moveTo(rx, ry); x.quadraticCurveTo((rx + p.x) / 2, (ry + p.y - 8 * s) / 2 + 3 * s, p.x, p.y - 9 * s); x.stroke(); }
+      const p = navio.costado(q, t, 0.97, dn), s = q.s0 * navio.fr, rx = rebocador.xTela + dn - 6 * s, ry = q.agua(q.zn / rebocador.fr) - 7 * s; if (a.k > 0.3) { x.strokeStyle = tema.tom('#f4e0bb', 0.7); x.lineWidth = Math.max(1, 0.45 * s); x.beginPath(); x.moveTo(rx, ry); x.quadraticCurveTo((rx + p.x) / 2, (ry + p.y - 8 * s) / 2 + 3 * s, p.x, p.y - 9 * s); x.stroke(); }
       if (a.tipo === 'apreende' && !reduz) { const X = rebocador.xTela + dn, Y = q.agua(q.zn / rebocador.fr) - 21 * s, g = tempo * 7, c = Math.cos(g); x.fillStyle = css('#ff3b3b', 0.2); x.beginPath(); for (const d of [1, -1]) { x.moveTo(X, Y); x.lineTo(X + d * c * 44 * s, Y - 7 * s); x.lineTo(X + d * c * 44 * s, Y + 7 * s); x.closePath(); } x.fill(); x.fillStyle = css('#ff5a4a', 0.35); x.beginPath(); x.arc(X, Y, 4.6 * s, 0, TAU); x.fill(); x.fillStyle = '#ffd0c0'; x.beginPath(); x.arc(X, Y, 1.4 * s, 0, TAU); x.fill(); }
     }
   }
@@ -205,7 +205,7 @@ export function criarCena(canvas, { reduzirMovimento = false } = {}) {
   function rebocar() {
     return { comeco() { rebocador = novoBarco(REBOCADOR); }, mover(k) {
       const s = q.s0, u = saida(limitar(k / 0.3)), v = degrau(0.3, 1, k), f = entre(1, 0.5, v), x = entre(q.cx, q.xCidade * 0.52, v); navio.movendo = v > 0; navio.por(x, f, entre(196 * G, 181 * G, v)); navio.vel = v > 0 ? 0.35 * Math.sin(Math.PI * v) : 0;
-      rebocador.por(entre(-30 * s, x - (navio.modelo.g.L * navio.escala * 0.5 + 24) * s * f, u), Math.min(1.02, f * 1.02), Math.PI + 0.1); rebocador.vel = 0.5; rebocador.alfa = 1 - degrau(0.93, 1, k);
+      rebocador.por(entre(-30 * s, x - navio.modelo.g.L * navio.escala * 0.27 * s * f, u), f * 1.13, Math.PI + 0.1); rebocador.vel = 0.5; rebocador.alfa = 1 - degrau(0.93, 1, k);
     }, fim() { navio.por(q.xCidade * 0.52, 0.5, 181 * G); navio.vel = 0; navio.movendo = false; atracado = navio; atracado.some = 3.2; navio = null; rebocador = null; } };
   }
   const novoBarco = (v) => new NavioVivo(v);
@@ -233,7 +233,7 @@ export function criarCena(canvas, { reduzirMovimento = false } = {}) {
     const alvo = Math.min(1, alvoAberta), antes = aberta, v = alvo > aberta ? 2.9 : 1.5; aberta += limitar(alvo - aberta, -v * dt, v * dt); if (antes < 0.16 && aberta >= 0.16 && !reduz) respingo = 0; respingo += dt;
     if (antes > 0.001 && aberta <= 0.001) lampejo = 1; lampejo = Math.max(0, lampejo - dt * 1.4); treme = Math.sin(tempo * 19) * 0.55 * lampejo * lampejo;
     if (reduz) { aberta = alvo; treme = 0; }
-    if (lancha && !animacao) { lancha.partida = (lancha.partida ?? 0); if (!navio) lancha = null; }
+    if (lancha && !animacao) { if (!navio) lancha = null; }
     if (atracado) { atracado.some -= dt; atracado.alfa = limitar(atracado.some / 0.5); if (atracado.some <= 0) atracado = null; }
     if (indo) { indo.alfa -= dt / 0.4; if (indo.alfa <= 0) indo = null; }
     const deriva = reduz ? 0 : Math.sin(tempo * 0.16) * 0.8; olhar += ((reduz ? 0 : alvoOlhar) + deriva - olhar) * Math.min(1, dt * 2.4);
@@ -242,7 +242,12 @@ export function criarCena(canvas, { reduzirMovimento = false } = {}) {
   function laco(agora) {
     if (!ligado) return; quadroPedido = requestAnimationFrame(laco); const dt = limitar((agora - ultimo) / 1000, 0, 0.1); ultimo = agora; if (!q || !camadas) return;
     const parado = reduz && !animacao && mescla >= 1 && fotoAlfa <= 0 && !etapas.length && !sujo && !atracado && Math.abs(alvoAberta - aberta) < 0.01;
-    if (parado) return; sujo = false; avancar(dt); pintar();
+    if (parado) return; sujo = false; avancar(dt); pintar(); vigiar(dt);
+  }
+  // Aparelho que não acompanha: menos pixels, mesma pintura. No máximo dois degraus.
+  function vigiar(dt) {
+    if (animacao || etapas.length || mescla < 1) return; contados++; if (dt > 0.027) lentos++; if (contados < 120) return;
+    const mal = lentos > 70; contados = lentos = 0; if (mal && dpr > 1.2) { tetoDpr = Math.max(1.2, dpr * 0.78); cena.redimensionar(); }
   }
   const religar = () => { if (ligado && !document.hidden) { cancelAnimationFrame(quadroPedido); ultimo = performance.now(); quadroPedido = requestAnimationFrame(laco); } };
   const aoSumir = () => { if (document.hidden) { concluir(); cancelAnimationFrame(quadroPedido); } else religar(); };
@@ -252,7 +257,7 @@ export function criarCena(canvas, { reduzirMovimento = false } = {}) {
 
   function medir() {
     const w = canvas.clientWidth || 0, h = canvas.clientHeight || 0; if (w < 8 || h < 8) { q = null; return false; }
-    let d = Math.min(2, globalThis.devicePixelRatio || 1); d = Math.min(d, Math.sqrt(MAX_PIXELS / (w * h))); d = Math.max(0.5, d);
+    let d = Math.min(tetoDpr, globalThis.devicePixelRatio || 1); d = Math.min(d, Math.sqrt(MAX_PIXELS / (w * h))); d = Math.max(0.5, d);
     W = w; H = h; dpr = d; const cw = Math.round(w * d), ch = Math.round(h * d); if (canvas.width !== cw) canvas.width = cw; if (canvas.height !== ch) canvas.height = ch;
     enquadrarJa(); return true;
   }
@@ -297,4 +302,3 @@ function cenaMuda() {
   const nada = () => {}, pronto = () => Promise.resolve();
   return { definir: nada, fila: nada, chegar: pronto, animar: pronto, pular: nada, modo: nada, enquadrar: nada, iniciar: nada, parar: nada, redimensionar: nada, destruir: nada };
 }
-export { CHAVE_NOITE, inverso };

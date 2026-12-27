@@ -31,7 +31,7 @@ export function abrirNova(ctx) {
   const mares = h('fieldset', { classe: 'cra-grupo cra-mares' }, h('legend', {}, 'Como você quer o mar?'),
     MARES.map((m) => opcao('dificuldade', m.id, m.id === antes.dificuldade, `dificuldade-${m.id}`, svg(icone(m.icone), 'cra-mar'), h('span', { classe: 'cra-mar-nome' }, m.nome), h('span', { classe: 'cra-mar-texto' }, m.texto))));
 
-  const salvo = ctx.temSalvo() ? ctx.salvo() : null;
+  const salvo = ctx.temSalvo() && !ctx.salvo().fim ? ctx.salvo() : null;
   const cartao = h('form', { classe: 'cra', aoSubmit: (ev) => ev.preventDefault() },
     h('div', { classe: 'cra-topo' }, h('span', { classe: 'cra-furo', 'aria-hidden': 'true' }), escudo('ves', 'grande'), h('p', {}, h('strong', {}, 'República de Véspera'), h('span', {}, 'Torre da Corrente, posto de Vigia'))),
     fotos,
@@ -46,7 +46,7 @@ export function abrirNova(ctx) {
     nome.blur();
     const valor = (grupo) => cartao.querySelector(`input[name="cra-${grupo}"]:checked`).value;
     // Pergunta agora, e não ao abrir: a partida pode ter chegado de outro aparelho com a folha já aberta.
-    if (ctx.temSalvo()) {
+    if (ctx.temSalvo() && !ctx.salvo().fim) {
       const { dia } = ctx.salvo();
       if (!(await confirmar({ titulo: 'Trocar de crachá?', texto: `Sua partida do dia ${dia} será apagada e uma nova começa do zero. Conquistas, finais e Almanaque continuam seus.`, sim: 'Assinar o novo', nao: 'Manter a antiga', perigo: true }))) return;
     }

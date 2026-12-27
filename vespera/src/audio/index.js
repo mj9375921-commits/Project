@@ -23,7 +23,8 @@ let atrasados = []; // efeitos pedidos no mesmo toque que acordou o contexto
 
 const agora = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 const calmo = (promessa) => { promessa?.catch?.(nada); };
-const curva = (v) => v * v; // o ouvido percebe potência, não amplitude
+const curva = (v) => v ** 1.5; // meio curso do controle soa como metade
+const REFORCO = 1.41; // +3 dB antes do limitador: alto-falante de celular agradece
 const parado = () => pausas.jogo || pausas.pagina || pedido.mudo;
 
 /** Curva do aparador: reta até -2,5 dBFS, depois dobra macia e nunca passa de -0,3. */
@@ -86,8 +87,8 @@ export function montarMesa(ctx) {
     ctx, canais, fim,
     volumes({ geral: g, musica, efeitos, vozes }, tau = 0.03) {
       const t = ctx.currentTime;
-      const ir = (n, v) => { n.gain.cancelScheduledValues(t); if (tau) n.gain.setTargetAtTime(curva(v), t, tau); else n.gain.setValueAtTime(curva(v), t); };
-      ir(geral, g); ir(canais.musica, musica); ir(canais.efeitos, efeitos); ir(canais.ambiente, efeitos); ir(canais.vozes, vozes);
+      const ir = (n, v, reforco = 1) => { const g = curva(v) * reforco; n.gain.cancelScheduledValues(t); if (tau) n.gain.setTargetAtTime(g, t, tau); else n.gain.setValueAtTime(g, t); };
+      ir(geral, g, REFORCO); ir(canais.musica, musica); ir(canais.efeitos, efeitos); ir(canais.ambiente, efeitos); ir(canais.vozes, vozes);
     },
     abrir(sim, tau = 0.05) {
       const t = ctx.currentTime;
