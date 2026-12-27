@@ -1,5 +1,5 @@
 /* O gabinete à noite */
-.gab { background: var(--noite-900); }
+.gab { overflow: clip; background: var(--noite-900); }
 .gab-fundo, .gab-desenho { position: absolute; inset: 0; }
 .gab-escuro { position: absolute; inset: 0; background: #12071a; opacity: 0; pointer-events: none; transition: opacity 460ms ease-out; }
 .gab.apagada .gab-escuro { opacity: .93; pointer-events: auto; }
@@ -19,8 +19,8 @@
 .chama { transform-origin: 12px 20px; animation: chama 1.9s ease-in-out infinite alternate; } .gab-vela:nth-child(2) .chama { animation-delay: -.7s; } .gab-vela:nth-child(3) .chama { animation-delay: -1.3s; }
 @keyframes chama { 0% { transform: scale(1) skewX(0); } 30% { transform: scale(.96, 1.05) skewX(-3deg); } 65% { transform: scale(1.03, .94) skewX(4deg); } 100% { transform: scale(.98, 1.03) skewX(-1deg); } }
 
-.gab-mesa { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: var(--e8) var(--e12); align-content: end; max-width: 620px; width: 100%; margin: 0 auto; }
-.gab-objeto { position: relative; display: grid; justify-items: center; align-content: end; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; transition: transform var(--t-painel) var(--suave-sai); }
+.gab-mesa { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e8) var(--e12); align-content: end; max-width: 620px; width: 100%; margin: 0 auto; }
+.gab-objeto { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: end; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; transition: transform var(--t-painel) var(--suave-sai); }
 .gab-figura { display: block; width: min(100%, 25vh); max-width: 250px; aspect-ratio: 200 / 150; }
 .gab-etiqueta { position: relative; display: grid; min-width: min(9rem, 100%); max-width: 100%; margin-top: -10px; padding: 5px var(--e12) 6px; text-align: center; border-radius: var(--raio-papel); color: var(--tinta); box-shadow: 0 3px 0 rgb(20 8 26 / .4); }
 .gab-etiqueta strong { display: flex; justify-content: center; align-items: center; gap: 4px; font: 700 var(--f18)/1.15 var(--dado); } .gab-etiqueta span:last-child { font: 500 var(--f14)/1.2 var(--dado); color: var(--tinta-2); }

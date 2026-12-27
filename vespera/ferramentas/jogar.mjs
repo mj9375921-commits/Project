@@ -70,6 +70,8 @@ async function jogar(semente) {
   const alvo = (t) => pagina.locator(`[data-t="${t}"]:visible`).last();
   const existe = async (t) => (await pagina.locator(`[data-t="${t}"]:visible`).count()) > 0;
   const acionar = async (t) => {
+    // Como uma pessoa: com uma dica da Íris aberta, primeiro fecha a dica.
+    if (t !== 'dica-ok' && t !== 'sem-dicas-tutorial' && await existe('dica-ok')) { await acionar('dica-ok'); await pagina.waitForTimeout(150); }
     const el = alvo(t);
     if (teclado) { await el.focus(); await pagina.keyboard.press('Enter'); } else await el.tap();
   };
@@ -173,7 +175,6 @@ async function jogar(semente) {
         const objeto = escolher(abertos);
         await acionar(`objeto-${objeto}`);
         await pagina.waitForTimeout(120);
-        if (await existe('dica-ok')) { await acionar('dica-ok'); await pagina.waitForTimeout(120); }
         await olhar(`folha-${objeto}`);
         const prefixo = { telefone: 'ligar-', mapa: 'tarifa-', obras: 'obra-', armazem: 'armazem-', rua: 'rua-' }[objeto];
         const itens = pagina.locator(`.folha [data-t^="${prefixo}"]:visible:not([aria-disabled="true"]):not([disabled])`);
@@ -181,12 +182,14 @@ async function jogar(semente) {
         const antes = (await ler()).marca;
         if (n) {
           const item = itens.nth(Math.floor(rnd() * n));
+          if (await existe('dica-ok')) { await acionar('dica-ok'); await pagina.waitForTimeout(150); }
           if (teclado) { await item.focus(); await pagina.keyboard.press('Enter'); } else await item.tap();
           await pagina.waitForTimeout(120);
           if (objeto === 'telefone') {
             const assuntos = pagina.locator('[data-t^="assunto-"]:visible:not([aria-disabled="true"])');
             const q = await assuntos.count();
             await olhar('telefone-assuntos');
+            if (await existe('dica-ok')) { await acionar('dica-ok'); await pagina.waitForTimeout(150); }
             if (q) { await assuntos.nth(Math.floor(rnd() * q)).click(); await pagina.waitForTimeout(80); }
           }
           for (let i = 0; i < 20 && await pagina.locator('.fala-em-curso').count(); i++) { await pagina.keyboard.press('Space'); await pagina.waitForTimeout(50); }
