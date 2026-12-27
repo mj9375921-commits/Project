@@ -6,7 +6,9 @@ Jogo de geopolítica para celular e computador, em português. Você assume por 
 
 ## Jogar
 
-Abra `vespera.html` em qualquer navegador atual. É um arquivo só, funciona sem internet e salva a partida no aparelho.
+No Claude: [claude.ai/artifact/Pepzok9397zDDWEvKq2Drh](https://claude.ai/artifact/Pepzok9397zDDWEvKq2Drh). Ali a partida também fica guardada na sua conta, e você continua de outro aparelho.
+
+Ou abra `vespera.html` em qualquer navegador atual. É um arquivo só, funciona sem internet e salva a partida no aparelho.
 
 | | Celular | Computador |
 |---|---|---|

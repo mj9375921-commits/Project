@@ -43,7 +43,7 @@
 .tit-via-conta { font: 500 var(--f13)/1.1 var(--dado); color: var(--tinta-2); }
 .tit-via:active { transform: translateY(2px); }
 .tit-via:focus-visible { outline: 3px solid var(--framboesa); outline-offset: -8px; }
-.tit-miudos { display: flex; justify-content: center; gap: var(--e24); }
+.tit-miudos { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--e8) var(--e24); }
 .tit-miudo { min-height: 44px; padding: 0 var(--e12); border: 0; background: none; color: var(--claro); font: 500 var(--f16)/1 var(--dado); cursor: pointer; text-decoration: underline; text-decoration-color: rgb(255 243 226 / .4); text-underline-offset: 5px; }
 @media (hover: hover) { .tit-via:hover { transform: translateY(-2px); } .tit-miudo:hover { text-decoration-color: var(--damasco); } }
 @media (max-width: 359px) { .tit { padding-inline: var(--e16); } .tit-via { font-size: var(--f14); min-height: 74px; } .tit-via .ico { width: 22px; height: 22px; } }
@@ -296,3 +296,5 @@ html[data-texto='enorme'] .jor-nome { font-size: 2rem; } html[data-texto='enorme
 @media (min-width: 720px) { .aju-lista { grid-template-columns: 1fr 1fr; gap: var(--e16) var(--e24); } }
 
 .cre { display: grid; gap: var(--e16); text-align: center; } .cre-logo { width: min(260px, 80%); margin: 0 auto; padding: var(--e16); background: var(--noite-900); border-radius: 6px; } .cre-parte h3 { font: 400 var(--f22)/1.2 var(--titulo); margin-bottom: 4px; } .cre-parte p { max-width: 52ch; margin: 0 auto; }
+/* Botões do Claude (compartilhar, comentar): só aparecem publicados, e somem quando não oferecidos. */
+.tit-miudos claude-share, .tit-miudos claude-comment { --claude-color: var(--claro); --claude-background: rgb(36 18 43 / .55); --claude-height: 44px; --claude-radius: 6px; --claude-font-family: var(--dado); }

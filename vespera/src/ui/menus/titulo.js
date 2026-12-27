@@ -39,7 +39,7 @@ export function montar(ctx) {
   desenhar();
 
   const capa = h('div', { classe: 'tit-capa' }, h('h1', { classe: 'tit-logo' }, svg(logo(), 'tit-logo-svg')), h('p', { classe: 'tit-lema' }, h('span', {}, 'Três impérios. Um estreito.'), ' ', h('span', {}, 'Vinte e uma noites.')));
-  const menu = h('nav', { classe: 'tit-menu', 'aria-label': 'Menu principal' }, acoes, vias, h('div', { classe: 'tit-miudos' }, miudo('ajuda', 'Como jogar'), miudo('creditos', 'Créditos')));
+  const menu = h('nav', { classe: 'tit-menu', 'aria-label': 'Menu principal' }, acoes, vias, h('div', { classe: 'tit-miudos' }, miudo('ajuda', 'Como jogar'), miudo('creditos', 'Créditos'), h('claude-share', {}), h('claude-comment', {})));
   const el = h('section', { classe: 'tit', 'aria-label': 'Véspera' }, capa, menu);
 
   // A paisagem compõe o quadro no espaço que o texto deixa livre.
