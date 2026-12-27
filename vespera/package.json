@@ -1,0 +1,17 @@
+{
+  "name": "vespera",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "VÉSPERA: jogo de geopolítica sobre o estreito mais importante do mundo",
+  "scripts": {
+    "servir": "node ferramentas/servir.mjs",
+    "testar": "node --test testes/",
+    "validar": "node ferramentas/validar.mjs",
+    "robos": "node ferramentas/robos.mjs",
+    "build": "node ferramentas/build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
