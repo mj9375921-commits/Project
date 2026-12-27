@@ -5,7 +5,7 @@ export const BENS = ['energia', 'comida', 'industria'];
 export const NECESSIDADES = { tal: ['energia', 'industria'], bor: ['comida', 'industria'], mer: ['energia', 'comida'] };
 export const EXPORTA = { tal: 'comida', bor: 'energia', mer: 'industria' };
 export const COMPRADORAS = { energia: ['tal', 'mer'], comida: ['bor', 'mer'], industria: ['tal', 'bor'] };
-export const PREFIXO = { tal: 'TAL', bor: 'BOR', mer: 'MER', liv: 'LIV', sem: 'SEM' };
+export const PREFIXO = { tal: 'TAL', bor: 'BOR', mer: 'MER', liv: 'LIV', sem: 'SEM', ves: 'VES' };
 export const EMBAIXADOR = { tal: 'cassandra', bor: 'anatol', mer: 'zaira' };
 
 export const CAMPOS = ['registro', 'calado', 'carga', 'valor', 'transponder', 'tripulacao'];

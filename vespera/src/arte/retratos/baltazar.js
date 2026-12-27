@@ -8,7 +8,7 @@ const HUMOR = {
   neutro: { cab: 'rotate(2 100 180)', o: { hi: 4.6, ho: 4, bi: 2.6, bo: 3.4 }, s: [-1, 0, 2], b: { e: -2, d: -2, m: 1 } },
   feliz: { cab: 'translate(0 -3)rotate(-5 100 180)', o: { hi: 3.8, ho: 3.4, bi: .4, bo: .4 }, s: [-3, -4, 1], b: { e: -4, d: -4, m: -1, abre: 16, dentes: .4, l: 17, r: 17 }, ri: 1 },
   serio: { cab: 'translate(0 2)', o: { hi: 4.2, ho: 4.2, bi: 2.6, bo: 3.2 }, s: [3, 0, 0], b: { e: 1, d: 1, m: 0 } },
-  bravo: { cab: 'translate(0 5)', o: { hi: 2.8, ho: 5, bi: 2.4, bo: 2.8 }, s: [8, 2, -3], b: { e: 5, d: 5, m: -3, abre: 13, dentes: .3, l: 11, r: 11 } },
+  bravo: { cab: 'translate(0 5)', o: { hi: 2.8, ho: 5, bi: 2.4, bo: 2.8 }, s: [12, 3, -5], b: { e: 5, d: 5, m: -3, abre: 13, dentes: .3, l: 11, r: 11 } },
   triste: { cab: 'translate(0 7)rotate(5 100 180)', o: { hi: 4.4, ho: 2.2, bi: 2.4, bo: 3 }, gy: 1.5, s: [-6, 0, 4], b: { e: 3.4, d: 3.4, m: -1 } },
   surpreso: { cab: 'translate(0 -3)rotate(3 100 180)', o: { hi: 7.6, ho: 7.2, bi: 4.4, bo: 5 }, s: [-6, -7, -3], b: { e: .6, d: .6, m: -2, abre: 12, l: 9, r: 9 } },
 };
@@ -56,6 +56,7 @@ export function baltazar(h) {
     + forma('100,128* 86,127 72,134 58,146* 76,148 90,143 100,138.4 110,143 124,148 142,146* 128,134 114,127', B.base)
     + forma('100,128* 114,127 128,134 142,146* 124,148 110,143 100,138.4*', B.sombra)
     + pinceladas([['94,131 80,134 67,143', [0, 3, 0]], ['96,135 86,138 78,144', [0, 1.8, 0]]], B.luz)
+    + (h === 'bravo' ? pinceladas([['96,93 97.6,86 95,80', [0, 2, 0]], ['104,93 103,86 106,80', [0, 2, 0]]], P.funda) : '')
     + (H.ri ? pinceladas([['62,97 57,94 54,89', [0, 1.6, 0]], ['62,101 57,101 53.6,99', [0, 1.4, 0]]], P.sombra) : '')
     + [[77.5, -1], [122.5, 1]].map(([x, lado]) => olho({ x, y: 99.6, l: 10, lado, incl: -.4, cor: '#6a5a24', luzIris: '#c2a04a', ri: 5.2, gx: .2, gy: H.gy || 0, co: 2, asa: 1, prega: [3.8, 3.8, 1.2], corPrega: P.sombra, ...H.o })).join('')
     + pincel([[91, 87 + s[0]], [82, 81.6 + s[1]], [71, 82 + s[1]], [61, 88 + s[2]]], [5, 7, 6, 0], B.sombra)

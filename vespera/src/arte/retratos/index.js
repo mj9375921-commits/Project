@@ -7,9 +7,11 @@ import { lia } from './lia.js';
 import { baltazar } from './baltazar.js';
 import { cassandra } from './cassandra.js';
 import { anatol } from './anatol.js';
+import { zaira } from './zaira.js';
+import { mirta } from './mirta.js';
 import { voce, narrador } from './especiais.js';
 
-const DESENHOS = { iris, elias, nina, otavio, lia, baltazar, cassandra, anatol, voce_m: h => voce('m', h), voce_f: h => voce('f', h), narrador };
+const DESENHOS = { iris, elias, nina, otavio, lia, baltazar, cassandra, anatol, zaira, mirta, voce_m: h => voce('m', h), voce_f: h => voce('f', h), narrador };
 const HUMORES = ['neutro', 'feliz', 'serio', 'bravo', 'triste', 'surpreso'];
 
 export const RETRATOS = [

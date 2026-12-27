@@ -193,12 +193,12 @@ function comprar(e, n, r) {
 }
 
 function multar(e, n) {
-  const valor = multaDevida(e, n);
-  anotar(e, 'multas', valor);
   entregar(e, n, n.real.qtd);
   e.estat.multados += 1;
   acertar(e, n);
-  if (!semPadrao(n, 'multar')) mudarRel(e, n.real.bandeira, EFEITO.multar);
+  if (semPadrao(n, 'multar')) return;
+  anotar(e, 'multas', multaDevida(e, n));
+  mudarRel(e, n.real.bandeira, EFEITO.multar);
 }
 
 function apreender(e, n, r) {

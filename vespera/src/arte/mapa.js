@@ -106,7 +106,7 @@ function rosa(x, y, r) {
 // Cruzes de recife: por que ninguém dá a volta no Estreito
 const RECIFES = [[126, 92], [136, 84], [133, 98], [146, 92], [143, 78], [208, 296], [219, 304], [212, 314], [224, 320], [206, 328]].map(([x, y]) => `M${x - 2.5} ${y}h5M${x} ${y - 2.5}v5`).join('');
 
-const ROSA = [146, 290];
+const ROSA = [126, 298];
 const RUMOS = Array.from({ length: 16 }, (_, i) => { const a = i * Math.PI / 8; return `M${ROSA.join(' ')}l${n(460 * Math.cos(a))} ${n(460 * Math.sin(a))}`; }).join('');
 
 export function mapa(visao) {
@@ -133,7 +133,7 @@ export function mapa(visao) {
   const bens = terras.map((k) => `<circle cx="${MEIO[k][0]}" cy="${MEIO[k][1]}" r="10.5" fill="${COR[k].e}" stroke="${PAPEL}" stroke-width="2"/>${poe(icone(EXPORTA[k]), MEIO[k][0] - 7, MEIO[k][1] - 7, 14, PAPEL)}`).join('');
 
   const livres = area('liv', ILHAS.map(([x, y, d, nome]) => `<g transform="translate(${x} ${y})"><circle r="19" fill="#000" fill-opacity="0"/>${p(d, '#4aa39f', ' transform="translate(0 1) scale(1.45)"')}${p(d, TERRA, ` stroke="${COR.liv.e}" stroke-width="2"`)}${p('M-5 1c2-4 7-4 9 0z', COR.liv.m)}${texto(0, 17, nome, 'largo', PAPEL)}</g>`).join('')
-    + poe(brasao('liv'), 172, 254, 15) + texto(190, 266, NOMES.liv, 'liv', PAPEL, 'start'));
+    + poe(brasao('liv'), 157, 254, 15) + texto(175, 266, NOMES.liv, 'liv', PAPEL, 'start'));
   const sem = area('sem', `<rect x="312" y="180" width="86" height="34" fill="#000" fill-opacity="0"/>${poe(brasao('sem'), 309, 187, 14)}${texto(326, 198.5, NOMES.sem, 'sem', PAPEL, 'start')}`);
 
   const [vx, vy] = CENTRO;

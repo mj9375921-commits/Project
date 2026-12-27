@@ -1,6 +1,6 @@
 // O que a tela pode saber de um navio. A verdade (`mentiras`, `real`) só sai daqui depois de `revelado`.
 import { ACOLHER, DIAS, DIA_CHAMAR, DIA_COMPRAR, DIA_DO_CAMPO, DIA_INSPECIONAR, DIFICULDADES, MULTA, TRIPULACAO_MAXIMA, VALOR_DA_ARMA } from './numeros.js';
-import { BENS, CAMPO_DA_MENTIRA, CAMPOS, EXPORTA, NOME_BEM, NOME_TIPO, POTENCIAS, PREFIXO, falar, florins, maiuscula, plural } from './vocabulario.js';
+import { BENS, CAMPO_DA_MENTIRA, CAMPOS, EXPORTA, NOME_BEM, NOME_TIPO, PREFIXO, falar, florins, maiuscula, plural } from './vocabulario.js';
 import { precisa, precoMercado, situacaoEstoque, valorMercado } from './economia.js';
 import { espaco, temObra } from './mudancas.js';
 
@@ -31,7 +31,7 @@ export const culpas = (e, n) => [...n.mentiras, ...(excessoDeGuerra(e, n) ? ['ex
 
 const EXPLICAR = {
   bandeira_falsa: (e, n) => {
-    const dono = POTENCIAS.concat('liv', 'sem').find((f) => n.registro.startsWith(PREFIXO[f]));
+    const dono = Object.keys(PREFIXO).find((f) => n.registro.startsWith(PREFIXO[f]));
     return `A bandeira é ${falar(n.bandeira, 'de')}, mas o registro ${n.registro} é ${falar(dono ?? n.real.bandeira, 'de')}.`;
   },
   carga_oculta: (e, n) => `O casco marca ${n.calado}. Pela carga declarada, devia marcar ${caladoNormal(e, n)}.`,
