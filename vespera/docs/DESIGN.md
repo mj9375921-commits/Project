@@ -16,9 +16,9 @@ Noite (fundos): `--noite-900 #24122b` · `--noite-800 #341b3c` · `--noite-700 #
 Texto sobre noite: `--claro #fff3e2` · `--suave #cdb3c4`
 Papel: `--papel #fff3e2` · `--papel-2 #f7e3c8` · vias coloridas `--via-rosa #ffdfd6` · `--via-azul #dcebf3` · `--via-verde #e3efd8` · `--via-amarela #ffeeb5`
 Texto sobre papel: `--tinta #2a1730` · `--tinta-2 #6a4c68`
-Entardecer (destaques): `--damasco #ffb36b` · `--coral #ff7a5c` · `--framboesa #b83b5e`
+Entardecer (destaques): `--damasco #ffb36b` · `--coral #ff7a5c` · `--framboesa #a8345a`
 Mar: `--mar-900 #0b2f3a` · `--mar-700 #125060` · `--mar-500 #1f8089` · `--mar-300 #6cc0b4`
-Ações (fundo com texto branco): `--liberar #17795a` · `--barrar #c22b37` · `--inspecionar #1f6a9c` · `--comprar #8f5a0a` · `--apreender #5b3a78`
+Ações (fundo com texto branco): `--liberar #136e51` · `--barrar #c22b37` · `--inspecionar #1f6a9c` · `--comprar #8f5a0a` · `--apreender #5b3a78`
 
 Facções, versão escura (sobre papel) e clara (sobre noite):
 
@@ -26,7 +26,7 @@ Facções, versão escura (sobre papel) e clara (sobre noite):
 |---|---|---|
 | tal | `#14688c` | `#5cc2ea` |
 | bor | `#b32634` | `#ff7d85` |
-| mer | `#8f5f00` | `#ffc44d` |
+| mer | `#855800` | `#ffc44d` |
 | liv | `#3b7136` | `#8fd184` |
 | sem | `#4b4453` | `#b9b0c4` |
 | ves | `#6b3d92` | `#cfa2f0` |

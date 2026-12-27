@@ -95,7 +95,9 @@ async function jogar(semente) {
         if (!vivo(el) || el.closest('.aviso, .dica') || el.classList.contains('so-leitor')) continue;
         const c = el.getBoundingClientRect();
         if (!c.width || !c.height) continue;
-        if (c.left < -1 || c.right > L + 1) saida.push(`“${nome(el)}” sai da tela na horizontal`);
+        // Dentro de uma faixa que rola de lado (a fila de navios), sair da tela é o esperado.
+        const rola = (x) => { for (let p = x.parentElement; p; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowX)) return true; return false; };
+        if ((c.left < -1 || c.right > L + 1) && !rola(el)) saida.push(`“${nome(el)}” sai da tela na horizontal`);
         const rolavel = el.closest('.rola, .corpo');
         if (!rolavel && (c.top < -1 || c.bottom > A + 1)) saida.push(`“${nome(el)}” sai da tela na vertical`);
         if (el.tagName !== 'A' && el.type !== 'range' && (c.width < 43.5 || c.height < 43.5)) saida.push(`“${nome(el)}” tem alvo de ${Math.round(c.width)}×${Math.round(c.height)}`);

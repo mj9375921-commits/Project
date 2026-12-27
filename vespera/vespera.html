@@ -29,11 +29,11 @@
   --papel: #fff3e2; --papel-2: #f7e3c8;
   --via-rosa: #ffdfd6; --via-azul: #dcebf3; --via-verde: #e3efd8; --via-amarela: #ffeeb5;
   --tinta: #2a1730; --tinta-2: #6a4c68;
-  --damasco: #ffb36b; --coral: #ff7a5c; --framboesa: #b83b5e;
+  --damasco: #ffb36b; --coral: #ff7a5c; --framboesa: #a8345a;
   --mar-900: #0b2f3a; --mar-700: #125060; --mar-500: #1f8089; --mar-300: #6cc0b4;
-  --liberar: #17795a; --barrar: #c22b37; --inspecionar: #1f6a9c; --comprar: #8f5a0a; --apreender: #5b3a78;
-  --bom: #17795a; --ruim: #c22b37; --bom-claro: #7fe0b0; --ruim-claro: #ff9a9f;
-  --tal: #14688c; --bor: #b32634; --mer: #8f5f00; --liv: #3b7136; --sem: #4b4453; --ves: #6b3d92;
+  --liberar: #136e51; --barrar: #c22b37; --inspecionar: #1f6a9c; --comprar: #8f5a0a; --apreender: #5b3a78;
+  --bom: #136e51; --ruim: #c22b37; --bom-claro: #7fe0b0; --ruim-claro: #ff9a9f;
+  --tal: #14688c; --bor: #b32634; --mer: #855800; --liv: #3b7136; --sem: #4b4453; --ves: #6b3d92;
   --tal-c: #5cc2ea; --bor-c: #ff7d85; --mer-c: #ffc44d; --liv-c: #8fd184; --sem-c: #b9b0c4; --ves-c: #cfa2f0;
 
   --titulo: 'Limelight', 'Josefin Sans', Georgia, serif;
@@ -181,6 +181,9 @@ html[data-movimento='menos'] *, html[data-movimento='menos'] *::before, html[dat
 .florins { display: inline-flex; align-items: center; gap: .3em; font: 600 1em/1.2 var(--dado); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dica { position: fixed; z-index: 60; max-width: min(300px, calc(100vw - 16px)); padding: var(--e8) var(--e12); font: 500 var(--f14)/1.35 var(--texto); animation: some-entra 120ms ease-out both; }
 .tela:focus-visible, .folha:focus-visible { outline: none; } /* foco de contêiner, posto por código */
+/* Com uma folha aberta, o aviso desce: em cima fica o botão de fechar. */
+body:has(#camada .folha) #avisos { top: auto; bottom: calc(var(--e16) + env(safe-area-inset-bottom, 0px)); }
+body:has(#camada .folha) .aviso { pointer-events: none; }
 </style>
 <style>
 /* Barra superior, tela do Estreito e dicas da Íris */
@@ -466,7 +469,7 @@ html[data-movimento='menos'] *, html[data-movimento='menos'] *::before, html[dat
 .dlg-pular { position: absolute; z-index: 3; right: calc(12px + var(--seg-dir)); top: calc(var(--seg-topo) + var(--hud) + 14px); min-height: 44px; font-size: var(--f16); }
 .sobreposto .dlg-pular { top: calc(var(--seg-topo) + 12px); }
 .dlg-mesa { position: relative; z-index: 2; flex: none; display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 760px; max-height: 82%; margin: 0 auto; padding: 0 12px calc(16px + var(--seg-baixo)); }
-.dlg-papel { position: relative; flex: 0 1 auto; padding: 22px 18px 18px; }
+.dlg-papel { position: relative; flex: 0 1 auto; padding: 1.6rem 18px 18px; }
 /* Faltando altura na hora de escolher, quem cede e rola é o texto já lido, não as escolhas */
 .dlg-papel { display: flex; flex-direction: column; min-height: 0; }
 .escolhendo .dlg-papel { flex-shrink: 1000; min-height: 130px; }
@@ -818,7 +821,7 @@ html[data-texto='enorme'] .jor-nome { font-size: 2rem; } html[data-texto='enorme
 </style>
 <style>
 /* O gabinete à noite */
-.gab { background: var(--noite-900); }
+.gab { overflow: clip; background: var(--noite-900); }
 .gab-fundo, .gab-desenho { position: absolute; inset: 0; }
 .gab-escuro { position: absolute; inset: 0; background: #12071a; opacity: 0; pointer-events: none; transition: opacity 460ms ease-out; }
 .gab.apagada .gab-escuro { opacity: .93; pointer-events: auto; }
@@ -838,8 +841,8 @@ html[data-texto='enorme'] .jor-nome { font-size: 2rem; } html[data-texto='enorme
 .chama { transform-origin: 12px 20px; animation: chama 1.9s ease-in-out infinite alternate; } .gab-vela:nth-child(2) .chama { animation-delay: -.7s; } .gab-vela:nth-child(3) .chama { animation-delay: -1.3s; }
 @keyframes chama { 0% { transform: scale(1) skewX(0); } 30% { transform: scale(.96, 1.05) skewX(-3deg); } 65% { transform: scale(1.03, .94) skewX(4deg); } 100% { transform: scale(.98, 1.03) skewX(-1deg); } }
 
-.gab-mesa { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: var(--e8) var(--e12); align-content: end; max-width: 620px; width: 100%; margin: 0 auto; }
-.gab-objeto { position: relative; display: grid; justify-items: center; align-content: end; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; transition: transform var(--t-painel) var(--suave-sai); }
+.gab-mesa { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e8) var(--e12); align-content: end; max-width: 620px; width: 100%; margin: 0 auto; }
+.gab-objeto { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: end; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; transition: transform var(--t-painel) var(--suave-sai); }
 .gab-figura { display: block; width: min(100%, 25vh); max-width: 250px; aspect-ratio: 200 / 150; }
 .gab-etiqueta { position: relative; display: grid; min-width: min(9rem, 100%); max-width: 100%; margin-top: -10px; padding: 5px var(--e12) 6px; text-align: center; border-radius: var(--raio-papel); color: var(--tinta); box-shadow: 0 3px 0 rgb(20 8 26 / .4); }
 .gab-etiqueta strong { display: flex; justify-content: center; align-items: center; gap: 4px; font: 700 var(--f18)/1.15 var(--dado); } .gab-etiqueta span:last-child { font: 500 var(--f14)/1.2 var(--dado); color: var(--tinta-2); }
@@ -20779,8 +20782,14 @@ html[data-texto='enorme'] .jor-nome { font-size: 2rem; } html[data-texto='enorme
   var ICONE_AVISO = { infracao: "alerta", bom: "certo", ruim: "errado", info: "ajuda", premio: "conquista" };
   function aviso({ tipo = "info", titulo: titulo16, texto: texto3 = "", icone: nome }) {
     const caixa2 = document.getElementById("avisos");
+    const letra = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const limite = innerHeight < 720 || letra > 18 ? 1 : 2;
     const vivos = [...caixa2.children].filter((x) => !x.classList.contains("sai"));
-    if (vivos.length > 1) (vivos.find((x) => x.classList.contains("premio")) ?? vivos[0]).remove();
+    while (vivos.length >= limite) {
+      const x = vivos.find((v) => v.classList.contains("premio")) ?? vivos[0];
+      x.remove();
+      vivos.splice(vivos.indexOf(x), 1);
+    }
     let relogio2 = 0;
     const some = () => {
       clearTimeout(relogio2);
@@ -22573,6 +22582,7 @@ html[data-texto='enorme'] .jor-nome { font-size: 2rem; } html[data-texto='enorme
     ]],
     ["O mundo", [
       ["energia", "Reservas", "Cada potência gasta seus bens toda noite. Quem fica sem culpa você, e a Tensão sobe."],
+      ["povo", "Desgaste", "Toda noite o Povo e as relações caem um pouco, mais a cada ato. O relatório avisa antes."],
       ["florim", "Pedágio", "5% agrada, 10% ninguém comenta, 20% irrita."],
       ["militar", "Navios de guerra", "Encher só um arsenal desequilibra o mar. Diferença grande alimenta a Tensão."],
       ["alerta", "Última chance", "Antes de cada derrota há uma cena de crise. Nada acaba de surpresa."]
@@ -24556,6 +24566,7 @@ svg[data-mapa] .vm-largo{display:none}
 
   // src/ui/gabinete/index.js
   var FOLHAS = { telefone: telefone_exports, mapa: mapa_exports, obras: obras_exports, armazem: armazem_exports, rua: rua_exports };
+  var FOCO = { telefone: ".tel-gente", mapa: ".map-abas", obras: ".obra-area li", armazem: ".arm-prateleira", rua: ".gab-linha" };
   var NOMES4 = { telefone: "Telefone", mapa: "Mapa", obras: "Obras", armazem: "Armazém", rua: "A rua" };
   function montar17(ctx2, inicial) {
     let p4 = inicial;
@@ -24621,8 +24632,15 @@ svg[data-mapa] .vm-largo{display:none}
       );
     }
     const conteudo2 = () => FOLHAS[aberta.nome].desenhar(ctx2, p4, { local: aberta.local, fazer, redesenhar: redesenharFolha });
+    function focoDaDica() {
+      const alvo = aberta.folha.corpo.querySelector(FOCO[aberta.nome]);
+      if (alvo) alvo.dataset.tut = aberta.nome;
+    }
     function redesenharFolha() {
-      if (aberta) trocarNoLugar(aberta.folha.corpo, conteudo2());
+      if (aberta) {
+        trocarNoLugar(aberta.folha.corpo, conteudo2());
+        focoDaDica();
+      }
     }
     function abrir2(nome) {
       if (ocupado2 || aberta) return;
@@ -24643,7 +24661,7 @@ svg[data-mapa] .vm-largo{display:none}
         }
       });
       delete mesa2.querySelector(`[data-tut="${nome}"]`)?.dataset.tut;
-      aberta.folha.corpo.dataset.tut = nome;
+      focoDaDica();
       ctx2.tutorial.gatilho(nome, p4);
     }
     async function fazer(acao, { som, efeito: efeito2, depois: depois2 } = {}) {
