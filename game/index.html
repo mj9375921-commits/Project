@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>A Chama de Lumen</title>
+<meta name="claude:search" content="A Chama de Lumen é um jogo de aventura em pixel art, no estilo dos RPGs de 16 bits vistos de cima. A jogadora explora uma vila de pescadores, um bosque, uma gruta escura, ruínas no deserto e um farol, resolve quebra-cabeças com uma lanterna, conversa com personagens e enfrenta um único chefe final. Tem trilha sonora chiptune original e cerca de 40 minutos de história em português.">
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0a14; overflow: hidden; touch-action: none; }
+  body { display: flex; align-items: center; justify-content: center; font-family: monospace; color: #cfc6e8; }
+  #game { image-rendering: pixelated; image-rendering: crisp-edges; display: block; outline: none; }
+  #touch { position: fixed; inset: 0; pointer-events: none; display: none; }
+  #touch.on { display: block; }
+  .tb { position: absolute; pointer-events: auto; border-radius: 50%; background: rgba(255,255,255,0.10);
+        border: 2px solid rgba(255,255,255,0.25); color: rgba(255,255,255,0.7); font: bold 16px monospace;
+        display: flex; align-items: center; justify-content: center; user-select: none; -webkit-user-select: none; }
+  .tb.down { background: rgba(255,255,255,0.28); }
+  #dpad { position: absolute; left: 18px; bottom: 18px; width: 144px; height: 144px; pointer-events: auto; }
+  #dpad .tb { width: 48px; height: 48px; border-radius: 10px; }
+</style>
+</head>
+<body>
+<canvas id="game" width="320" height="180" tabindex="0"></canvas>
+<div id="touch">
+  <div id="dpad">
+    <div class="tb" data-k="up" style="left:48px;top:0">▲</div>
+    <div class="tb" data-k="left" style="left:0;top:48px">◀</div>
+    <div class="tb" data-k="right" style="left:96px;top:48px">▶</div>
+    <div class="tb" data-k="down" style="left:48px;top:96px">▼</div>
+  </div>
+  <div class="tb" data-k="a" style="right:24px;bottom:70px;width:64px;height:64px">Z</div>
+  <div class="tb" data-k="b" style="right:100px;bottom:24px;width:56px;height:56px">X</div>
+  <div class="tb" data-k="c" style="right:100px;bottom:96px;width:44px;height:44px">C</div>
+  <div class="tb" data-k="start" style="right:24px;top:16px;width:52px;height:36px;border-radius:10px">☰</div>
+</div>
+<script src="js/art.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/data/story.js"></script>
+<script src="js/data/maps.js"></script>
+<script src="js/engine.js"></script>
+</body>
+</html>

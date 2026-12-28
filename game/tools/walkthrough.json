@@ -1,0 +1,678 @@
+[
+ {
+  "map": "tereza_house",
+  "x": 6,
+  "y": 9,
+  "do": "warp",
+  "to": "village"
+ },
+ {
+  "map": "village",
+  "x": 3,
+  "y": 15,
+  "do": "open",
+  "from": [
+   3,
+   16
+  ],
+  "face": "up"
+ },
+ {
+  "map": "village",
+  "x": 11,
+  "y": 10,
+  "do": "warp",
+  "to": "bento_forge"
+ },
+ {
+  "map": "bento_forge",
+  "x": 7,
+  "y": 4,
+  "do": "talk",
+  "from": [
+   7,
+   5
+  ],
+  "face": "up",
+  "script": "bento_sword"
+ },
+ {
+  "map": "bento_forge",
+  "x": 5,
+  "y": 8,
+  "do": "warp",
+  "to": "village"
+ },
+ {
+  "map": "village",
+  "x": 20,
+  "y": 0,
+  "do": "warp",
+  "to": "forest"
+ },
+ {
+  "map": "forest",
+  "x": 13,
+  "y": 11,
+  "do": "light",
+  "from": [
+   13,
+   12
+  ],
+  "face": "up"
+ },
+ {
+  "map": "forest",
+  "x": 32,
+  "y": 9,
+  "do": "light",
+  "from": [
+   32,
+   10
+  ],
+  "face": "up"
+ },
+ {
+  "map": "forest",
+  "x": 41,
+  "y": 3,
+  "do": "light",
+  "from": [
+   41,
+   4
+  ],
+  "face": "up"
+ },
+ {
+  "map": "forest",
+  "x": 8,
+  "y": 19,
+  "do": "talk",
+  "choose": 0,
+  "from": [
+   8,
+   20
+  ],
+  "face": "up",
+  "script": "juca_riddle"
+ },
+ {
+  "map": "forest",
+  "x": 24,
+  "y": 3,
+  "do": "door",
+  "from": [
+   24,
+   4
+  ],
+  "face": "up"
+ },
+ {
+  "map": "forest",
+  "x": 24,
+  "y": 0,
+  "do": "warp",
+  "to": "forest_shrine"
+ },
+ {
+  "map": "forest_shrine",
+  "x": 6,
+  "y": 11,
+  "do": "push",
+  "dir": "up",
+  "n": 3,
+  "from": [
+   6,
+   12
+  ],
+  "face": "up"
+ },
+ {
+  "map": "forest_shrine",
+  "x": 16,
+  "y": 8,
+  "do": "plate"
+ },
+ {
+  "map": "forest_shrine",
+  "x": 11,
+  "y": 3,
+  "do": "pickup"
+ },
+ {
+  "map": "forest_shrine",
+  "x": 11,
+  "y": 15,
+  "do": "warp",
+  "to": "forest"
+ },
+ {
+  "map": "forest",
+  "x": 23,
+  "y": 43,
+  "do": "warp",
+  "to": "village"
+ },
+ {
+  "map": "village",
+  "x": 38,
+  "y": 25,
+  "do": "burn",
+  "from": [
+   37,
+   25
+  ],
+  "face": "right"
+ },
+ {
+  "map": "village",
+  "x": 38,
+  "y": 24,
+  "do": "warp",
+  "to": "cave_1"
+ },
+ {
+  "map": "cave_1",
+  "x": 3,
+  "y": 11,
+  "do": "open",
+  "from": [
+   3,
+   12
+  ],
+  "face": "up"
+ },
+ {
+  "map": "cave_1",
+  "x": 20,
+  "y": 11,
+  "do": "door",
+  "from": [
+   20,
+   12
+  ],
+  "face": "up"
+ },
+ {
+  "map": "cave_1",
+  "x": 24,
+  "y": 5,
+  "do": "push",
+  "dir": "right",
+  "n": 2,
+  "from": [
+   23,
+   5
+  ],
+  "face": "right"
+ },
+ {
+  "map": "cave_1",
+  "x": 16,
+  "y": 8,
+  "do": "plate"
+ },
+ {
+  "map": "cave_1",
+  "x": 32,
+  "y": 8,
+  "do": "pickup"
+ },
+ {
+  "map": "cave_1",
+  "x": 34,
+  "y": 11,
+  "do": "door",
+  "from": [
+   34,
+   10
+  ],
+  "face": "down"
+ },
+ {
+  "map": "cave_1",
+  "x": 34,
+  "y": 19,
+  "do": "warp",
+  "to": "cave_2"
+ },
+ {
+  "map": "cave_2",
+  "x": 13,
+  "y": 25,
+  "do": "push",
+  "dir": "up",
+  "n": 2,
+  "from": [
+   13,
+   26
+  ],
+  "face": "up"
+ },
+ {
+  "map": "cave_2",
+  "x": 13,
+  "y": 23,
+  "do": "push",
+  "dir": "left",
+  "n": 3,
+  "from": [
+   14,
+   23
+  ],
+  "face": "left"
+ },
+ {
+  "map": "cave_2",
+  "x": 16,
+  "y": 23,
+  "do": "plate"
+ },
+ {
+  "map": "cave_2",
+  "x": 32,
+  "y": 25,
+  "do": "open",
+  "from": [
+   32,
+   24
+  ],
+  "face": "down"
+ },
+ {
+  "map": "cave_2",
+  "x": 31,
+  "y": 7,
+  "do": "door",
+  "from": [
+   31,
+   8
+  ],
+  "face": "up"
+ },
+ {
+  "map": "cave_2",
+  "x": 31,
+  "y": 2,
+  "do": "pickup"
+ },
+ {
+  "map": "cave_2",
+  "x": 2,
+  "y": 1,
+  "do": "warp",
+  "to": "cave_1"
+ },
+ {
+  "map": "cave_1",
+  "x": 20,
+  "y": 31,
+  "do": "warp",
+  "to": "village"
+ },
+ {
+  "map": "village",
+  "x": 29,
+  "y": 7,
+  "do": "warp",
+  "to": "tereza_house"
+ },
+ {
+  "map": "tereza_house",
+  "x": 8,
+  "y": 3,
+  "do": "talk",
+  "from": [
+   8,
+   4
+  ],
+  "face": "up",
+  "script": "truth"
+ },
+ {
+  "map": "tereza_house",
+  "x": 6,
+  "y": 9,
+  "do": "warp",
+  "to": "village"
+ },
+ {
+  "map": "village",
+  "x": 22,
+  "y": 31,
+  "do": "talk",
+  "choose": 0,
+  "from": [
+   22,
+   30
+  ],
+  "face": "down"
+ },
+ {
+  "map": "ruins_outer",
+  "x": 11,
+  "y": 9,
+  "do": "orb",
+  "from": [
+   21,
+   9
+  ],
+  "face": "left",
+  "beam": true
+ },
+ {
+  "map": "ruins_outer",
+  "x": 32,
+  "y": 9,
+  "do": "orb",
+  "from": [
+   21,
+   9
+  ],
+  "face": "right",
+  "beam": true
+ },
+ {
+  "map": "ruins_outer",
+  "x": 18,
+  "y": 8,
+  "do": "light",
+  "from": [
+   18,
+   11
+  ],
+  "face": "up",
+  "beam": true
+ },
+ {
+  "map": "ruins_outer",
+  "x": 25,
+  "y": 8,
+  "do": "light",
+  "from": [
+   25,
+   12
+  ],
+  "face": "up",
+  "beam": true
+ },
+ {
+  "map": "ruins_outer",
+  "x": 21,
+  "y": 4,
+  "do": "warp",
+  "to": "ruins_temple"
+ },
+ {
+  "map": "ruins_temple",
+  "x": 6,
+  "y": 21,
+  "do": "orb",
+  "from": [
+   6,
+   25
+  ],
+  "face": "up",
+  "beam": true
+ },
+ {
+  "map": "ruins_temple",
+  "x": 9,
+  "y": 21,
+  "do": "orb",
+  "from": [
+   9,
+   25
+  ],
+  "face": "up",
+  "beam": true
+ },
+ {
+  "map": "ruins_temple",
+  "x": 7,
+  "y": 13,
+  "do": "open",
+  "from": [
+   7,
+   14
+  ],
+  "face": "up"
+ },
+ {
+  "map": "ruins_temple",
+  "x": 20,
+  "y": 20,
+  "do": "door",
+  "from": [
+   20,
+   21
+  ],
+  "face": "up"
+ },
+ {
+  "map": "ruins_temple",
+  "x": 17,
+  "y": 11,
+  "do": "orb",
+  "from": [
+   17,
+   14
+  ],
+  "face": "up",
+  "beam": true
+ },
+ {
+  "map": "ruins_temple",
+  "x": 23,
+  "y": 11,
+  "do": "orb",
+  "from": [
+   23,
+   14
+  ],
+  "face": "up",
+  "beam": true
+ },
+ {
+  "map": "ruins_temple",
+  "x": 12,
+  "y": 8,
+  "do": "light",
+  "from": [
+   12,
+   14
+  ],
+  "face": "up",
+  "beam": true
+ },
+ {
+  "map": "ruins_temple",
+  "x": 28,
+  "y": 8,
+  "do": "light",
+  "from": [
+   28,
+   14
+  ],
+  "face": "up",
+  "beam": true
+ },
+ {
+  "map": "ruins_temple",
+  "x": 20,
+  "y": 31,
+  "do": "warp",
+  "to": "ruins_outer"
+ },
+ {
+  "map": "ruins_outer",
+  "x": 4,
+  "y": 17,
+  "do": "open",
+  "from": [
+   4,
+   18
+  ],
+  "face": "up"
+ },
+ {
+  "map": "ruins_outer",
+  "x": 21,
+  "y": 4,
+  "do": "warp",
+  "to": "ruins_temple"
+ },
+ {
+  "map": "ruins_temple",
+  "x": 20,
+  "y": 7,
+  "do": "door",
+  "from": [
+   20,
+   8
+  ],
+  "face": "up"
+ },
+ {
+  "map": "ruins_temple",
+  "x": 20,
+  "y": 2,
+  "do": "pickup"
+ },
+ {
+  "map": "ruins_temple",
+  "x": 20,
+  "y": 31,
+  "do": "warp",
+  "to": "ruins_outer"
+ },
+ {
+  "map": "ruins_outer",
+  "x": 21,
+  "y": 34,
+  "do": "talk",
+  "choose": 0,
+  "from": [
+   21,
+   33
+  ],
+  "face": "down"
+ },
+ {
+  "map": "village",
+  "x": 38,
+  "y": 6,
+  "do": "warp",
+  "to": "lighthouse_1"
+ },
+ {
+  "map": "lighthouse_1",
+  "x": 3,
+  "y": 2,
+  "do": "light",
+  "from": [
+   3,
+   14
+  ],
+  "face": "up",
+  "beam": true
+ },
+ {
+  "map": "lighthouse_1",
+  "x": 20,
+  "y": 2,
+  "do": "light",
+  "from": [
+   20,
+   14
+  ],
+  "face": "up",
+  "beam": true
+ },
+ {
+  "map": "lighthouse_1",
+  "x": 11,
+  "y": 7,
+  "do": "orb",
+  "from": [
+   11,
+   14
+  ],
+  "face": "up",
+  "beam": true
+ },
+ {
+  "map": "lighthouse_1",
+  "x": 11,
+  "y": 1,
+  "do": "warp",
+  "to": "lighthouse_2"
+ },
+ {
+  "map": "lighthouse_2",
+  "x": 9,
+  "y": 10,
+  "do": "push",
+  "dir": "up",
+  "n": 5,
+  "from": [
+   9,
+   11
+  ],
+  "face": "up"
+ },
+ {
+  "map": "lighthouse_2",
+  "x": 3,
+  "y": 5,
+  "do": "plate"
+ },
+ {
+  "map": "lighthouse_2",
+  "x": 6,
+  "y": 1,
+  "do": "open",
+  "from": [
+   6,
+   2
+  ],
+  "face": "up"
+ },
+ {
+  "map": "lighthouse_2",
+  "x": 12,
+  "y": 7,
+  "do": "door",
+  "from": [
+   11,
+   7
+  ],
+  "face": "right"
+ },
+ {
+  "map": "lighthouse_2",
+  "x": 17,
+  "y": 10,
+  "do": "orb",
+  "from": [
+   13,
+   10
+  ],
+  "face": "right",
+  "beam": true
+ },
+ {
+  "map": "lighthouse_2",
+  "x": 21,
+  "y": 1,
+  "do": "warp",
+  "to": "lighthouse_top"
+ },
+ {
+  "map": "lighthouse_top",
+  "x": 10,
+  "y": 10,
+  "do": "trigger",
+  "script": "boss_intro"
+ }
+]
