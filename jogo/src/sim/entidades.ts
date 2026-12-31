@@ -1,0 +1,434 @@
+import { Vector3 } from "three";
+import { Curva, amortecer, difAngulo, limitar, suave } from "./matematica";
+import type { Mundo } from "./mundo";
+
+const a = new Vector3();
+const b = new Vector3();
+
+// ------------------------------------------------------------------ trilhos
+
+export interface Trilho {
+  curva: Curva;
+  ativo: boolean;
+  centro: Vector3;
+  alcance2: number;
+}
+
+/** Fio esticado entre pontos, com a barriga que todo fio faz. */
+export const criarTrilho = (pontos: Vector3[], barriga = 0): Trilho => {
+  const ps: Vector3[] = [];
+  for (let i = 0; i < pontos.length - 1; i++) {
+    const de = pontos[i];
+    const ate = pontos[i + 1];
+    const cai = barriga * (de.distanceTo(ate) / 30);
+    for (let k = 0; k < 6; k++) {
+      const t = k / 6;
+      const p = new Vector3().lerpVectors(de, ate, t);
+      p.y -= 4 * cai * t * (1 - t);
+      ps.push(p);
+    }
+  }
+  ps.push(pontos[pontos.length - 1].clone());
+  const curva = new Curva(ps, 1.5);
+  const centro = curva.ponto(curva.total / 2, new Vector3());
+  let r = 0;
+  for (let i = 0; i < curva.n; i++) {
+    r = Math.max(r, curva.amostra(i, a).distanceTo(centro));
+  }
+  return { curva, ativo: true, centro, alcance2: (r + 3) ** 2 };
+};
+
+// -------------------------------------------------------------------- vento
+
+export interface Corrente {
+  curva: Curva;
+  raio: number;
+  /** Velocidade que a corrente dá, em m/s. */
+  forca: number;
+  dormindo: boolean;
+  /** 0 parada, 1 soprando. */
+  acordada: number;
+}
+
+export interface Termica {
+  base: Vector3;
+  altura: number;
+  raio: number;
+  forca: number;
+  dormindo: boolean;
+  acordada: number;
+}
+
+// --------------------------------------------------------------------- nós
+
+export interface Ponta {
+  /** Onde a ponta fica quando ninguém segura. */
+  casa: Vector3;
+  pos: Vector3;
+  solta: boolean;
+}
+
+/** Emaranhado de linha. Desfaz quando todas as pontas são puxadas. */
+export class No {
+  readonly pontas: Ponta[];
+  /** Índice da ponta na mão de Tiê, ou -1. */
+  puxando = -1;
+  /** 0 a 1: quanto a ponta atual já esticou. */
+  estica = 0;
+  /** 0 a 1: quanto do nó já se desfez, para o desenho. */
+  desfaz = 0;
+  desfeito = false;
+  ativo = true;
+
+  constructor(
+    readonly pos: Vector3,
+    readonly raio: number,
+    pontas: Vector3[],
+    /** Distância do nó em que a ponta se solta. */
+    readonly alcance: number,
+  ) {
+    this.pontas = pontas.map((p) => ({
+      casa: p.clone(),
+      pos: p.clone(),
+      solta: false,
+    }));
+  }
+
+  get restam(): number {
+    return this.pontas.filter((p) => !p.solta).length;
+  }
+
+  passo(dt: number, m: Mundo): void {
+    const alvo = 1 - this.restam / this.pontas.length;
+    this.desfaz = amortecer(
+      this.desfaz,
+      this.desfeito ? 1 : alvo * 0.8,
+      this.desfeito ? 1.6 : 2.5,
+      dt,
+    );
+    if (!this.ativo || this.desfeito) return;
+    const j = m.jogador;
+    if (this.puxando >= 0) {
+      const ponta = this.pontas[this.puxando];
+      ponta.pos.copy(j.pos);
+      ponta.pos.y += 1;
+      const d0 = ponta.casa.distanceTo(this.pos);
+      const d = j.pos.distanceTo(this.pos);
+      this.estica = limitar((d - d0) / Math.max(1, this.alcance - d0), 0, 1);
+      if (this.estica >= 1) this.soltarPonta(m);
+      return;
+    }
+    this.estica = 0;
+    if (j.travado || j.estado === "puxao") return;
+    for (let i = 0; i < this.pontas.length; i++) {
+      const p = this.pontas[i];
+      if (p.solta) continue;
+      p.pos.lerp(p.casa, 1 - Math.exp(-3 * dt));
+      a.copy(j.pos);
+      a.y += 0.9;
+      if (a.distanceToSquared(p.casa) < 9) {
+        this.puxando = i;
+        m.emitir({ tipo: "noPega", pos: p.casa.clone() });
+        return;
+      }
+    }
+  }
+
+  private soltarPonta(m: Mundo): void {
+    const j = m.jogador;
+    this.pontas[this.puxando].solta = true;
+    this.puxando = -1;
+    // A linha solta de uma vez e empurra Tiê para longe do nó.
+    a.copy(j.pos).sub(this.pos).setY(0).normalize();
+    j.vel.addScaledVector(a, 7);
+    j.fitas = j.fitasMax;
+    const resta = this.restam;
+    m.emitir({ tipo: "noPonta", pos: j.pos.clone(), resta });
+    if (resta === 0) {
+      this.desfeito = true;
+      m.emitir({ tipo: "noDesfeito", pos: this.pos.clone() });
+    }
+  }
+
+  largar(): void {
+    this.puxando = -1;
+    this.estica = 0;
+  }
+
+  desfazerJa(): void {
+    for (const p of this.pontas) p.solta = true;
+    this.puxando = -1;
+    this.desfeito = true;
+    this.desfaz = 1;
+  }
+}
+
+// ---------------------------------------------------------------- montarias
+
+export interface Montaria {
+  pos: Vector3;
+  vel: Vector3;
+  yaw: number;
+  rolagem: number;
+  raio: number;
+  aceita: boolean;
+  deixaDescer: boolean;
+  inclinar(x: number, z: number): void;
+  assento(out: Vector3): Vector3;
+}
+
+export type EstadoRaia = "dormindo" | "vindo" | "esperando" | "voando" | "livre";
+
+/** Arraia: metade bicho, metade pipa. */
+export class Raia implements Montaria {
+  readonly pos = new Vector3();
+  readonly vel = new Vector3();
+  yaw = 0;
+  rolagem = 0;
+  arfagem = 0;
+  estado: EstadoRaia = "dormindo";
+  /** Distância percorrida na rota. */
+  s = 0;
+  /** Batida de asa, em voltas. */
+  asa = Math.random();
+  deixaDescer = false;
+  chegou = false;
+  velocidade = 0;
+
+  private readonly desvio = new Vector3();
+  private readonly querDesvio = new Vector3();
+  private readonly antes = new Vector3();
+  private tempo = Math.random() * 10;
+
+  constructor(
+    public rota: Curva,
+    /** Envergadura em metros. */
+    readonly tamanho: number,
+    private readonly cruzeiro: number,
+    readonly folga: number,
+    private readonly volta = false,
+  ) {
+    rota.ponto(0, this.pos);
+    rota.tangente(0, a);
+    this.yaw = Math.atan2(a.x, a.z);
+    this.antes.copy(this.pos);
+  }
+
+  get raio(): number {
+    return this.tamanho * 0.42 + 1.2;
+  }
+
+  get aceita(): boolean {
+    return this.estado === "esperando" || this.estado === "voando";
+  }
+
+  acordar(): void {
+    if (this.estado === "dormindo") this.estado = "vindo";
+  }
+
+  /** A arraia escuta o corpo de Tiê: inclinar muda o caminho. */
+  inclinar(x: number, z: number): void {
+    const dir = x * Math.cos(this.yaw) - z * Math.sin(this.yaw);
+    const frente = x * Math.sin(this.yaw) + z * Math.cos(this.yaw);
+    this.querDesvio.set(
+      limitar(-dir, -1, 1) * this.folga,
+      limitar(-frente, -1, 1) * this.folga * 0.45,
+      0,
+    );
+  }
+
+  assento(out: Vector3): Vector3 {
+    return out
+      .copy(this.pos)
+      .setY(this.pos.y + this.tamanho * 0.035 + 0.25);
+  }
+
+  passo(dt: number, m: Mundo): void {
+    this.tempo += dt;
+    const levando = m.jogador.montaria === this;
+    let alvoVel = 0;
+    let flutua = 0;
+    switch (this.estado) {
+      case "dormindo":
+        break;
+      case "vindo":
+        flutua = 1.6;
+        if (this.pos.distanceTo(this.base(a, flutua)) < 0.5) {
+          this.estado = "esperando";
+        }
+        break;
+      case "esperando":
+        flutua = 1.6 + Math.sin(this.tempo * 1.3) * 0.25;
+        if (levando) this.estado = "voando";
+        break;
+      case "voando":
+        flutua = 1.6;
+        alvoVel = this.cruzeiro;
+        if (!levando && !this.volta) alvoVel = this.cruzeiro * 0.75;
+        break;
+      case "livre":
+        flutua = 1.6;
+        alvoVel = this.cruzeiro * 0.8;
+        break;
+    }
+    this.velocidade = amortecer(this.velocidade, alvoVel, 0.9, dt);
+    this.s += this.velocidade * dt;
+    if (this.s >= this.rota.total) {
+      if (this.volta || this.estado === "livre") this.s -= this.rota.total;
+      else {
+        this.s = this.rota.total;
+        this.chegou = true;
+      }
+    }
+    if (!levando) this.querDesvio.set(0, 0, 0);
+    this.desvio.lerp(this.querDesvio, 1 - Math.exp(-1.8 * dt));
+
+    this.antes.copy(this.pos);
+    this.rota.tangente(this.s, b);
+    const yawAlvo = Math.atan2(b.x, b.z);
+    const giro = difAngulo(this.yaw, yawAlvo);
+    this.yaw += giro * (1 - Math.exp(-3.5 * dt));
+    this.base(a, flutua);
+    // Desvio lateral no plano da rota.
+    a.x += -Math.cos(yawAlvo) * this.desvio.x;
+    a.z += Math.sin(yawAlvo) * this.desvio.x;
+    a.y += this.desvio.y;
+    const pressa = this.estado === "vindo" ? 1.1 : this.estado === "dormindo" ? 0 : 6;
+    if (pressa > 0) this.pos.lerp(a, 1 - Math.exp(-pressa * dt));
+    this.vel.copy(this.pos).sub(this.antes).divideScalar(Math.max(dt, 1e-4));
+    this.rolagem = amortecer(
+      this.rolagem,
+      limitar(giro * 2.2 + (this.querDesvio.x - this.desvio.x) * -0.06, -0.8, 0.8),
+      2.5,
+      dt,
+    );
+    this.arfagem = amortecer(this.arfagem, limitar(b.y, -0.6, 0.6), 2, dt);
+    const ritmo =
+      this.estado === "dormindo"
+        ? 0
+        : 0.34 + limitar(b.y, -0.2, 0.8) * 0.5 + this.velocidade * 0.006;
+    this.asa += ritmo * dt;
+  }
+
+  private base(out: Vector3, sobe: number): Vector3 {
+    this.rota.ponto(this.s, out);
+    out.y += sobe * suave(0, 1, 1);
+    return out;
+  }
+}
+
+// ----------------------------------------------------------- pipas com cerol
+
+export type EstadoCortante = "patrulha" | "caca" | "foge" | "tonta" | "presa";
+
+/** Pipa preta com cerol na linha: persegue a rabiola de Tiê. */
+export class Cortante {
+  readonly pos: Vector3;
+  readonly vel = new Vector3();
+  estado: EstadoCortante = "patrulha";
+  yaw = 0;
+  private relogio = 0;
+  private readonly fase = Math.random() * Math.PI * 2;
+
+  constructor(
+    readonly casa: Vector3,
+    readonly ronda: number,
+    readonly alcance: number,
+    readonly rapidez: number,
+    /** Tamanho em relação à pipa comum. */
+    readonly escala = 1,
+  ) {
+    this.pos = casa.clone();
+    this.pos.x += ronda;
+  }
+
+  atordoar(tempo: number): void {
+    if (this.estado === "presa") return;
+    this.estado = "tonta";
+    this.relogio = tempo;
+  }
+
+  passo(dt: number, m: Mundo): void {
+    if (this.estado === "presa") return;
+    this.relogio -= dt;
+    const j = m.jogador;
+    a.copy(j.pos);
+    a.y += 1.4;
+    const d = a.distanceTo(this.pos);
+    const foraDeCasa = this.pos.distanceTo(this.casa);
+    const podeCacar = !j.travado && j.estado !== "puxao";
+
+    if (this.estado === "patrulha" && d < this.alcance && podeCacar) {
+      this.estado = "caca";
+      m.emitir({ tipo: "cortanteViu", pos: this.pos.clone() });
+    } else if (
+      this.estado === "caca" &&
+      (d > this.alcance * 1.6 || foraDeCasa > this.alcance * 2.6 || !podeCacar)
+    ) {
+      this.estado = "patrulha";
+    } else if (
+      (this.estado === "foge" || this.estado === "tonta") &&
+      this.relogio <= 0
+    ) {
+      this.estado = "patrulha";
+    }
+
+    switch (this.estado) {
+      case "patrulha": {
+        const t = m.tempo * 0.5 + this.fase;
+        b.set(
+          this.casa.x + Math.cos(t) * this.ronda,
+          this.casa.y + Math.sin(t * 1.7) * 3,
+          this.casa.z + Math.sin(t) * this.ronda,
+        ).sub(this.pos);
+        this.vel.lerp(
+          b.multiplyScalar(0.8).clampLength(0, 11),
+          1 - Math.exp(-1.6 * dt),
+        );
+        break;
+      }
+      case "caca": {
+        b.copy(a).addScaledVector(j.vel, 0.28).sub(this.pos);
+        b.normalize().multiplyScalar(this.rapidez);
+        this.vel.lerp(b, 1 - Math.exp(-1.9 * dt));
+        if (d < 1.6 * this.escala + 0.4 && j.cortar(m, this.pos)) {
+          this.estado = "foge";
+          this.relogio = 3.2;
+        }
+        break;
+      }
+      case "foge":
+        b.copy(this.pos).sub(a).normalize().multiplyScalar(13);
+        b.y = 7;
+        this.vel.lerp(b, 1 - Math.exp(-2.4 * dt));
+        break;
+      case "tonta":
+        this.vel.multiplyScalar(Math.exp(-1.6 * dt));
+        this.vel.y -= 3 * dt;
+        break;
+    }
+    this.pos.addScaledVector(this.vel, dt);
+    const chao = m.terreno.altura(this.pos.x, this.pos.z) + 2.4;
+    if (this.pos.y < chao) this.pos.y = chao;
+    if (this.vel.x ** 2 + this.vel.z ** 2 > 1) {
+      this.yaw = Math.atan2(this.vel.x, this.vel.z);
+    }
+  }
+}
+
+// -------------------------------------------------------------- coletáveis
+
+export interface Retalho {
+  id: string;
+  pos: Vector3;
+  /** Fora do caminho principal. */
+  oculto: boolean;
+  pego: boolean;
+  visivel: boolean;
+}
+
+export interface PipaPerdida {
+  id: string;
+  pos: Vector3;
+  pega: boolean;
+}

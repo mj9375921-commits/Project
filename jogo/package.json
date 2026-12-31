@@ -1,0 +1,28 @@
+{
+  "name": "sopro",
+  "version": "1.0.0",
+  "description": "SOPRO: aventura 3D sobre uma menina, uma pipa e o vento",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "lint": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource/alegreya": "6.0.2",
+    "@fontsource/alegreya-sans": "6.0.2",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/three": "0.187.0",
+    "playwright": "1.63.0",
+    "typescript": "5.9.3",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}
