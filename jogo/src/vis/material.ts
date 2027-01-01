@@ -30,7 +30,7 @@ attribute vec4 aMat;
 attribute float aBalanca;
 #ifdef POR_INSTANCIA
 attribute vec4 aTinta;
-varying float vSorte;
+flat varying float vSorte;
 #endif
 varying vec3 vPos, vNor, vCor, vLocal;
 varying vec4 vMat;
@@ -74,7 +74,7 @@ void main() {
 varying vec3 vPos, vNor, vCor, vLocal;
 varying vec4 vMat;
 #ifdef POR_INSTANCIA
-varying float vSorte;
+flat varying float vSorte;
 #endif
 ${o.declara ?? ""}
 void main() {

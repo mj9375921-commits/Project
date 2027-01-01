@@ -29,7 +29,7 @@ npm run build    # sai em jogo/dist
 | Interface (`src/ui`) | pronta, falta rever em telas de celular |
 | Capítulo 1, Lençóis | pronto |
 | Capítulo 2, Maré | pronto |
-| Capítulo 3, Retalhos | física e roteiro prontos, falta desenhar |
+| Capítulo 3, Retalhos | pronto |
 | Capítulos 4 a 6 e epílogo | a fazer |
 | Publicação | a fazer |
 

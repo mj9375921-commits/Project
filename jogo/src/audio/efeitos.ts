@@ -365,6 +365,16 @@ export class Efeitos {
         m.sopro(t, 0.07, { forca: 0.05, de: 5200, q: 1.4 });
         break;
       }
+      case "lanterna":
+        // Cada lanterna entra um degrau acima da anterior.
+        this.arpejo(this.escada(acorde, 57 + e.quantas * 3, 6), 0.1, 0.44);
+        m.sopro(t, 0.9, { forca: 0.2, de: 300, ate: 1500, q: 0.6, ataque: 0.1, eco: 0.5 });
+        break;
+      case "fogo": {
+        const { lado, perto } = this.lugar(e.pos);
+        this.fogos(lado, perto);
+        break;
+      }
       case "retalho":
         this.arpejo(this.escada(acorde, 62, 9), 0.075, 0.42);
         m.sopro(t, 0.5, { forca: 0.1, de: 700, ate: 2300, ataque: 0.1, eco: 0.4 });
@@ -444,9 +454,6 @@ export class Efeitos {
         break;
       case "foguete":
         m.sopro(t, 0.9, { forca: 0.08 * perto, de: 1500, ate: 3800, q: 11, ataque: 0.2, lado, eco: 0.3 });
-        break;
-      case "fogos":
-        this.fogos(lado, perto);
         break;
       case "aperta":
         this.corda(38, 0, 0.5, 0.5);

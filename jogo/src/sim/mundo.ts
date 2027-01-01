@@ -55,6 +55,7 @@ export type Evento =
   | { tipo: "corte"; pos: Vector3 }
   | { tipo: "cortanteViu"; pos: Vector3 }
   | { tipo: "lanterna"; pos: Vector3; quantas: number }
+  | { tipo: "fogo"; pos: Vector3; cor: number }
   | { tipo: "puxao" }
   | { tipo: "assobio"; pos: Vector3 }
   | { tipo: "resposta"; pos: Vector3; notas: number }
@@ -216,6 +217,7 @@ export class Mundo {
   private seguida = 0;
   private relogioFita = 0;
   private relogioSeguro = 0;
+  private relogioFogos = 0;
   readonly seguro = new Vector3();
 
   constructor(readonly nivel: Nivel) {
@@ -463,6 +465,22 @@ export class Mundo {
     for (const n of this.nos) n.passo(dt, this);
     this.coletar(dt);
     this.proteger(dt);
+    if (this.sinais.fogos) this.soltarFogos(dt);
+  }
+
+  /** Fogos à frente de Tiê, na altura em que a câmera olha. */
+  private soltarFogos(dt: number): void {
+    this.relogioFogos -= dt;
+    if (this.relogioFogos > 0) return;
+    this.relogioFogos = 0.28 + Math.random() * 0.75;
+    const j = this.jogador;
+    const a = Math.atan2(j.vel.x, j.vel.z) + (Math.random() - 0.5) * 2;
+    const longe = 70 + Math.random() * 80;
+    this.emitir({
+      tipo: "fogo",
+      pos: new Vector3(j.pos.x + Math.sin(a) * longe, j.pos.y + longe * (0.04 + 0.2 * Math.random()), j.pos.z + Math.cos(a) * longe),
+      cor: Math.floor(Math.random() * 6),
+    });
   }
 
   private passoRoteiro(dt: number): void {

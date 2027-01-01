@@ -164,6 +164,72 @@ vec3 corMar(vec3 V, float dist, vec3 liso) {
 }
 #endif
 
+#ifdef TIPO_MORRO
+precision highp sampler2DArray;
+uniform sampler2DArray uEstampas;
+
+float acasoDe(vec2 c, float s) {
+  return fract(sin(dot(c, vec2(127.1, 311.7)) + s * 74.7) * 43758.5453);
+}
+vec3 corColcha(float k) {
+  return k < 0.2 ? vec3(0.2, 0.25, 0.1) : k < 0.36 ? vec3(0.42, 0.19, 0.11) : k < 0.52 ? vec3(0.5, 0.33, 0.11)
+    : k < 0.7 ? vec3(0.09, 0.16, 0.3) : k < 0.84 ? vec3(0.1, 0.27, 0.23) : vec3(0.56, 0.47, 0.34);
+}
+
+/** O morro é uma colcha: quadrados de chita acolchoados e costurados à mão. */
+vec3 corMorro(vec3 V, float dist, vec3 liso) {
+  vec2 q = vPos.xz;
+  vec4 m1 = texture(uRuido, q * 0.0041);
+  vec4 m3 = texture(uRuido, q * 0.21);
+  vec2 g = q + (texture(uRuido, q * 0.011).rg - 0.5) * 5.0;
+  float lado = 5.4;
+  vec2 c = floor(g / lado);
+  // Parte dos quadrados foi feita de quatro retalhos menores.
+  if (acasoDe(c, 1.0) < 0.34) {
+    lado *= 0.5;
+    c = floor(g / lado) + 500.0;
+  }
+  vec2 f = fract(g / lado) - 0.5;
+  vec2 b = (0.5 - abs(f)) * lado;
+  float beira = min(b.x, b.y);
+  vec2 fora = b.x < b.y ? vec2(sign(f.x), 0.0) : vec2(0.0, sign(f.y));
+  float perto = 1.0 - smoothstep(40.0, 150.0, dist);
+
+  vec3 pano = corColcha(acasoDe(c, 2.0));
+  vec3 linha = mix(corColcha(acasoDe(c, 3.0)), vec3(0.72, 0.62, 0.46), 0.55);
+  float camada = floor(acasoDe(c, 4.0) * 7.99);
+  vec2 gira = acasoDe(c, 5.0) < 0.5 ? g : vec2(g.y, -g.x);
+  vec3 e = texture(uEstampas, vec3(gira * 0.3, camada)).rgb;
+  vec3 alb = mix(mix(pano, linha, e.r * 0.72), pano * 0.55, e.g * 0.7);
+  // De longe os quadrados viram uma cor só, senão o horizonte ferve.
+  alb = mix(alb, mix(vec3(0.17, 0.16, 0.15), vec3(0.25, 0.19, 0.14), m1.r), smoothstep(190.0, 620.0, dist));
+  alb *= 0.78 + 0.3 * m3.a + 0.24 * (m1.g - 0.5);
+
+  // Cada retalho é fofo no meio e afunda na costura.
+  float vinco = 1.0 - smoothstep(0.0, 0.62, beira);
+  vec3 n = liso;
+  n.xz += fora * vinco * 0.55 * perto;
+  n.xz += (vec2(m3.g, m3.r) - 0.5) * 0.12 * perto;
+  n = normalize(n);
+  alb *= mix(1.0, 0.5, pow(vinco, 3.0) * perto);
+  float w = max(fwidth(beira), 0.002);
+  float corre = b.x < b.y ? g.y : g.x;
+  float pontos = (1.0 - smoothstep(0.035, 0.035 + w, abs(beira - 0.2))) * smoothstep(0.28, 0.4, abs(fract(corre * 1.9) - 0.5) * 2.0);
+  alb = mix(alb, vec3(0.86, 0.79, 0.64), pontos * (1.0 - smoothstep(14.0, 50.0, dist)) * 0.85);
+
+  float sombra = vLuz.r;
+  if (dist < uSombraRaio * 1.6) sombra *= sombraEm(vPos, liso);
+  float dif = smoothstep(-0.2, 1.0, dot(n, uSol));
+  vec3 raspa = mix(vec3(1.15, 0.88, 0.72), vec3(1.0), smoothstep(0.0, 0.5, dif));
+  vec3 amb = mix(uCorChao, uCorAmb, n.y * 0.5 + 0.5) * vLuz.g;
+  vec3 cor = alb * (uCorSol * dif * raspa * sombra + amb + luzesPontuais(vPos, n));
+  // Pelinho do tecido contra a luz.
+  float raso = pow(1.0 - max(dot(n, V), 0.0), 4.0);
+  cor += (uCorSol * 0.3 * sombra + uCeuMeio * 0.2) * raso * (alb + 0.06);
+  return cor;
+}
+#endif
+
 void main() {
   vec3 V = cameraPosition - vPos;
   float dist = length(V);
@@ -171,6 +237,12 @@ void main() {
   vec3 liso = normalize(vNor);
 #ifdef TIPO_AREIA
   vec3 cor = corAreia(V, dist, liso, 0.0);
+#endif
+#ifdef TIPO_MORRO
+  // Embaixo, a colcha acaba na areia da praia.
+  float praia = smoothstep(3.1, 2.7, vPos.y + (texture(uRuido, vPos.xz * 0.05).r - 0.5) * 2.4) * step(300.0, vPos.z);
+  vec3 cor = praia < 1.0 ? corMorro(V, dist, liso) : vec3(0.0);
+  if (praia > 0.0) cor = mix(cor, corAreia(V, dist, liso, 0.0), praia);
 #endif
 #ifdef TIPO_MAR
   float k = vLuz.a + (texture(uRuido, vPos.xz * 0.07).g - 0.5) * 0.45 * step(0.01, vLuz.a) * step(vLuz.a, 0.99);

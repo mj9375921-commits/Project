@@ -17,9 +17,11 @@ import {
   type WebGLRenderer,
 } from "three";
 import { aproximar, mistura, suave } from "../sim/matematica";
+import { RUAS } from "../niveis/retalhos";
 import type { Mundo } from "../sim/mundo";
 import { criarAgua } from "./agua";
 import { U, criarRuido } from "./base";
+import { Casario } from "./casario";
 import { carregarNuvens, criarCeu } from "./ceu";
 import {
   CorrentesVisuais,
@@ -31,6 +33,7 @@ import {
 import { Espelho, REFLETE } from "./espelho";
 import { FarolVisual } from "./farol";
 import { Fio } from "./linha";
+import { MaquinaVisual } from "./maquina";
 import { PipasCaidas, criarObjetos } from "./objetos";
 import { criarCristas } from "./ondas";
 import { Efeitos } from "./particulas";
@@ -39,6 +42,7 @@ import { Raias } from "./raias";
 import type { Luz, Tema } from "./temas";
 import { TerrenoVisual } from "./terreno";
 import { TieVisual } from "./tie";
+import { CortantesVisuais, LanternasVisuais, criarFiosDeLuz } from "./vila";
 
 export interface Qualidade {
   /** Amostras de suavização de bordas. */
@@ -121,7 +125,9 @@ export class Cena {
     const correntes = new CorrentesVisuais(m);
     this.raias = new Raias(m, this.efeitos.estouros);
     const farol = new FarolVisual(m);
-    this.partes.push(fitas, retalhos, pipas, caidas, correntes, this.raias, farol);
+    const lanternas = new LanternasVisuais(m);
+    const cortantes = new CortantesVisuais(m);
+    this.partes.push(fitas, retalhos, pipas, caidas, correntes, this.raias, farol, lanternas, cortantes);
     this.nos = m.nos.map((n) => new NoVisual(n, tema.no[0], tema.no[1]));
     const solidos = [
       this.tie.grupo,
@@ -133,6 +139,13 @@ export class Cena {
       ...this.nos.map((n) => n.grupo),
     ];
     this.mundo3d.add(this.efeitos.grupo, fitas.malha, retalhos.grupo, correntes.grupo, farol.grupo, ...solidos);
+    this.mundo3d.add(lanternas.grupo, cortantes.grupo, criarFiosDeLuz(m));
+    if (tema.terreno === "morro") {
+      const casario = new Casario(m, RUAS);
+      const maquina = new MaquinaVisual(m.objetos.find((o) => o.tipo === "maquina")!.pos);
+      this.partes.push(casario, maquina);
+      this.mundo3d.add(casario.grupo, maquina.grupo, maquina.fios);
+    }
     const cristas = criarCristas(m);
     if (cristas) this.mundo3d.add(cristas);
     const e = m.nivel.espelho;

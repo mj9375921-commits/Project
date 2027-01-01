@@ -12,6 +12,7 @@ import {
   OneFactor,
   OneMinusSrcAlphaFactor,
   Vector3,
+  Vector4,
   type ShaderMaterial,
 } from "three";
 import { amortecer, limitar, sorteio } from "../sim/matematica";
@@ -420,6 +421,7 @@ void main() {
 const cima = new Vector3();
 const lado = new Vector3();
 const ponto = new Vector3();
+const FOGOS = ["#ffb03a", "#ff5a4a", "#58d6ff", "#8dff8a", "#ff86c8", "#ffe9a8"].map((h) => new Color(h));
 
 /** Liga os acontecimentos da simulação às partículas. */
 export class Efeitos {
@@ -431,6 +433,9 @@ export class Efeitos {
   private conta = 0;
   private forca = 0;
   private readonly chao: Color;
+  /** Lugar do último fogo e quanto do clarão dele ainda resta. */
+  private readonly clarao = new Vector4();
+  private readonly corClarao = new Color();
   private readonly espuma = new Color("#eafcff");
   private readonly ouro = new Color("#ffd98a");
   private readonly pano = ["#f7ecd4", "#e9b44c", "#5f8fbd", "#ef8f6b", "#8fb58a", "#f3c5cf"].map(
@@ -454,6 +459,12 @@ export class Efeitos {
     const j = m.jogador;
     this.estouros.quadro(m.tempo);
     this.poeira.quadro(dt, m.vento, camVel);
+    if (this.clarao.w > 0) {
+      // O fogo clareia os telhados embaixo dele.
+      this.clarao.w = Math.max(0, this.clarao.w - dt * 1.5);
+      U.uLuzPos.value[0].set(this.clarao.x, this.clarao.y, this.clarao.z, this.clarao.w > 0 ? 190 : 0);
+      U.uLuzCor.value[0].copy(this.corClarao).multiplyScalar(130 * this.clarao.w ** 2);
+    }
 
     const desliza = j.estado === "escorregando" && j.velH > 3;
     const noTerreno = desliza && Math.abs(tie.y - m.chao(tie.x, tie.z)) < 0.25;
@@ -498,6 +509,25 @@ export class Efeitos {
         this.estouros.soltar(Tipo.nuvem, ponto, cima, 0.5 + 0.7 * r(), 0.14 + 0.24 * k * r(), this.cor());
       }
     }
+  }
+
+  /** Flor de fogo: uma casca redonda que abre, pende e se apaga. */
+  private fogo(pos: Vector3, cor: number): void {
+    const r = this.r;
+    const n = Math.round(95 * this.fracao);
+    const tom = FOGOS[cor];
+    const miolo = FOGOS[(cor + 2) % FOGOS.length];
+    for (let i = 0; i < n; i++) {
+      const y = 1 - (2 * (i + 0.5)) / n;
+      const a = i * 2.39996;
+      const k = Math.sqrt(1 - y * y);
+      const dentro = i % 4 === 0;
+      const f = dentro ? 17 : 32 + r() * 4;
+      cima.set(Math.cos(a) * k * f, y * f, Math.sin(a) * k * f);
+      this.estouros.soltar(Tipo.luz, pos, cima, 1.5 + r() * 0.9, 0.5 + r() * 0.4, dentro ? miolo : tom, 1.5, 5);
+    }
+    this.clarao.set(pos.x, pos.y, pos.z, 1);
+    this.corClarao.copy(tom);
   }
 
   /** Reage a um acontecimento do mundo. */
@@ -554,6 +584,12 @@ export class Efeitos {
       }
       case "trilho":
         if (e.entrou) s.estourar(Tipo.luz, j.pos, q(8), 2, 2, { vida: 0.4, tam: 0.06, cor: this.ouro, brilho: 1, grav: 8 });
+        break;
+      case "lanterna":
+        s.estourar(Tipo.luz, e.pos, q(46), 7, 9, { vida: 1.6, tam: 0.085, cor: this.ouro, brilho: 0.8, grav: 3, espalha: 1 });
+        break;
+      case "fogo":
+        this.fogo(e.pos, e.cor);
         break;
       case "acordou":
         s.estourar(Tipo.luz, e.pos, q(30), 5, 6, { vida: 1.4, tam: 0.14, cor: this.espuma, brilho: 0.6, espalha: 5 });

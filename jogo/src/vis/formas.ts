@@ -19,6 +19,7 @@ import {
   unir,
 } from "./escultura";
 import { farol, jangada, palafita, pedra } from "./formas_mar";
+import { bandeirinhas, poste, toldo } from "./formas_vila";
 import {
   MADEIRA,
   METAL,
@@ -166,18 +167,18 @@ const dedal = (): BufferGeometry => {
       d = unir(d, Math.hypot(Math.max(0, r - m.raio + 0.12), (y - 0.3) * 0.9) - 0.26, 0.1);
       // Covinhas em fileiras.
       if (y > 1.3 && r > 1) {
-        const linha = Math.round((y - 1.6) / 0.62);
-        const cy = 1.6 + linha * 0.62;
-        const n = 26;
+        const linha = Math.round((y - 1.6) / 0.8);
+        const cy = 1.6 + linha * 0.8;
+        const n = 20;
         const a = (Math.atan2(x, z) / (Math.PI * 2)) * n + (linha % 2) * 0.5;
         const da = ((a - Math.round(a)) / n) * Math.PI * 2 * r;
-        d = tirar(d, Math.hypot(da, y - cy, r - largo - 0.05) - 0.2, 0.05);
+        d = tirar(d, Math.hypot(da, y - cy, r - largo - 0.05) - 0.26, 0.06);
       }
       return d * 0.8;
     },
     new Vector3(-m.raio - 0.3, -0.2, -m.raio - 0.3),
     new Vector3(m.raio + 0.3, m.altura + 0.3, m.raio + 0.3),
-    0.17,
+    0.24,
   );
   return pintar(g, "#cfd2d8", [0.5, 0.85, 0, 0]);
 };
@@ -547,6 +548,9 @@ const FORMAS: Partial<Record<TipoObjeto, () => BufferGeometry>> = {
   palafita,
   farol,
   pedra,
+  toldo,
+  poste,
+  bandeirinhas,
 };
 
 export const formaDe = (tipo: TipoObjeto): BufferGeometry | null =>

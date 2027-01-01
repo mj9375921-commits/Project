@@ -45,7 +45,7 @@ const encosta = (z: number): number => {
 };
 
 /** A rua sobe em zigue-zague. É uma fita métrica. */
-export const RUA: [x: number, z: number][] = [
+const RUA: [x: number, z: number][] = [
   [0, 342],
   [3, 318],
   [16, 286],
@@ -58,7 +58,7 @@ export const RUA: [x: number, z: number][] = [
   [66, 128],
   [60, 100],
 ];
-export const RUA_ALTA: [x: number, z: number][] = [
+const RUA_ALTA: [x: number, z: number][] = [
   [-78, 20],
   [-84, -12],
   [-60, -44],
@@ -69,6 +69,8 @@ export const RUA_ALTA: [x: number, z: number][] = [
   [30, -128],
   [6, -150],
 ];
+
+export const RUAS = [RUA, RUA_ALTA];
 
 const grota = (x: number): number => 60 + 13 * Math.sin(x * 0.014);
 
@@ -91,7 +93,7 @@ const criarAltura = (): FuncaoAltura => {
     return y;
   };
   const plano = (x: number, z: number) => largos(x, z, natural(x, z));
-  const ruas = [RUA, RUA_ALTA].map(
+  const ruas = RUAS.map(
     (r) => new Leito(r.map(([x, z]) => ({ x, z, y: plano(x, z), largura: 4.6 })), 9, 0.15),
   );
   return (x, z) => largos(x, z, ruas.reduce((h, r) => r.esculpir(x, z, h), natural(x, z)));
@@ -261,7 +263,7 @@ const montar = (m: Mundo, h: FuncaoAltura, helice: Curva, fios: ReturnType<typeo
   const topoDe = ([x, z, alto]: Laje, dx = 0, acima = 0, dz = 0) => new Vector3(x + dx, h(x, z) + alto + acima, z + dz);
 
   // O resto do morro: fileiras de casas que olham para o mar.
-  const ruas = [RUA, RUA_ALTA].map((q) => new Curva(q.map(([x, z]) => new Vector3(x, 0, z)), 3));
+  const ruas = RUAS.map((q) => new Curva(q.map(([x, z]) => new Vector3(x, 0, z)), 3));
   const p = new Vector3();
   const longeDaRua = (x: number, z: number) =>
     Math.min(...ruas.map((q) => q.ponto(q.maisPerto(x, 0, z, 0), p).distanceTo(new Vector3(x, 0, z))));
@@ -445,16 +447,20 @@ const etapas = (m: Mundo, helice: Curva): Etapa[] => {
   const [x1, z1] = LAJES_A[6];
   const [x2, z2] = LAJES_B[0];
   const [x3, z3] = LAJES_B[9];
+  /** A noite cai um pouco a cada lanterna. */
+  const anoitece = (i: number) => (m.sinais.depois = (i + 1) * 0.13);
   /** Espera a lanterna. Se Tiê passar reto, ela acende sozinha. */
   const lanterna = function* (i: number, passou: () => boolean): Roteiro {
     const l = m.lanternas[i];
     yield () => l.acesa || passou();
     m.acender(l);
+    anoitece(i);
     m.objetivo = null;
   };
   const jaAcesa = (i: number) => () => {
     const l = m.lanternas[i];
     m.acender(l);
+    anoitece(i);
     l.voo = 1;
   };
   m.sinais.farol = 1;
@@ -624,7 +630,9 @@ const etapas = (m: Mundo, helice: Curva): Etapa[] => {
         m.reviver(new Vector3(ALTO.x, ALTO.y, ALTO.z), 1400, 36);
         m.sinais.depois = 1;
         m.emitir({ tipo: "som", nome: "luz" });
-        yield 2.4;
+        yield 1.5;
+        m.emitir({ tipo: "som", nome: "foguete" });
+        yield 0.9;
         m.sinais.fogos = 1;
         yield 2;
         festa.dormindo = false;

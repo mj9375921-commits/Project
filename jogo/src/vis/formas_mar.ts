@@ -242,12 +242,12 @@ export const farol = (): BufferGeometry => {
   };
   const fio = (y0: number, y1: number, r0: number, r1: number, cor: string): void => {
     const perfil: [number, number][] = [];
-    const voltas = Math.round((y1 - y0) / 0.42);
+    const voltas = Math.round((y1 - y0) / 0.6);
     for (let i = 0; i <= voltas * 3; i++) {
       const t = i / (voltas * 3);
       perfil.push([r0 + (r1 - r0) * t + 0.16 * Math.abs(Math.sin(t * voltas * Math.PI)), y0 + (y1 - y0) * t]);
     }
-    p.push(pintar(torno(perfil, 32), cor, [0.1, 0, 0, 0.12]));
+    p.push(pintar(torno(perfil, 24), cor, [0.1, 0, 0, 0.12]));
   };
   // Base de pedra e três carretéis, cada um mais fino.
   disco(-2, m.raio, 6);
