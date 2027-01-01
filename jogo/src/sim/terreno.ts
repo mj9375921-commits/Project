@@ -3,6 +3,17 @@ import { Curva, limitar, mistura, suave } from "./matematica";
 
 export type FuncaoAltura = (x: number, z: number) => number;
 
+/**
+ * Cada quadrado da grade é cortado ao longo da crista, para as dunas não
+ * ficarem serrilhadas. Verdadeiro quando o corte vai de (0,0) a (1,1).
+ */
+export const diagonalPrincipal = (
+  h00: number,
+  h10: number,
+  h01: number,
+  h11: number,
+): boolean => Math.abs(h00 - h11) <= Math.abs(h10 - h01);
+
 /** Grade de alturas centrada na origem: `largura` em x, `comprimento` em z. */
 export class Terreno {
   readonly nx: number;
@@ -52,14 +63,18 @@ export class Terreno {
     const k = j * n + i;
     const a = this.alturas;
     const h00 = a[k];
+    const h10 = a[k + 1];
+    const h01 = a[k + n];
     const h11 = a[k + n + 1];
     // Mesma diagonal dos triângulos desenhados: o pé encosta no chão visível.
-    if (u > v) {
-      const h10 = a[k + 1];
-      return h00 + (h10 - h00) * u + (h11 - h10) * v;
+    if (diagonalPrincipal(h00, h10, h01, h11)) {
+      return u > v
+        ? h00 + (h10 - h00) * u + (h11 - h10) * v
+        : h00 + (h11 - h01) * u + (h01 - h00) * v;
     }
-    const h01 = a[k + n];
-    return h00 + (h11 - h01) * u + (h01 - h00) * v;
+    return u + v < 1
+      ? h00 + (h10 - h00) * u + (h01 - h00) * v
+      : h11 + (h01 - h11) * (1 - u) + (h10 - h11) * (1 - v);
   }
 
   normal(x: number, z: number, out: Vector3): Vector3 {

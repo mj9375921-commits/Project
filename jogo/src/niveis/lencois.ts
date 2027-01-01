@@ -98,8 +98,14 @@ const criarAltura = (): FuncaoAltura => {
 
     // O mundo desce da casa até as lagoas e sobe de novo na serra de areia.
     const planalto = 55 * suave(60, 520, z);
+    // Crista sinuosa, mais alta onde o caminho cruza.
+    const curvaSerra = z + 363 + 0.1 * x + 34 * ruido(x * 0.0085, 3.1, 18);
+    const altoSerra =
+      mistura(27, 46, Math.exp(-(((x + 50) / 90) ** 2))) +
+      17 * ruido(x * 0.014, 8.4, 19);
     const serra =
-      46 * Math.exp(-(((z + 363 + 0.1 * x) / 30) ** 2)) +
+      altoSerra *
+        Math.exp(-((curvaSerra / (curvaSerra > 0 ? 40 : 24)) ** 2)) +
       8 * suave(-140, -290, z);
     h += planalto + serra - 2.2 + 3.2 * fbm(x * 0.006, z * 0.006, 2, 17);
 
