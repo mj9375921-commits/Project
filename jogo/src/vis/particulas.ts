@@ -254,7 +254,8 @@ void main() {
   b += vec3(sin(uTempo * 0.7 + aBase.w * 40.0), sin(uTempo * 0.5 + aBase.w * 70.0) * 0.6, cos(uTempo * 0.6 + aBase.w * 50.0)) * 0.7;
   vec3 p = cameraPosition + mod(b - cameraPosition, L) - L * 0.5;
   vec4 c = viewMatrix * vec4(p, 1.0);
-  vec3 d = mat3(viewMatrix) * uAr * 0.022;
+  // Pó vira risco com a velocidade. Vaga-lume continua ponto.
+  vec3 d = mat3(viewMatrix) * uAr * 0.022 * (1.0 - uPisca);
   float comp = length(d.xy);
   vec2 dir = comp > 1e-4 ? d.xy / comp : vec2(1.0, 0.0);
   float tam = uTam * (0.4 + aBase.w);

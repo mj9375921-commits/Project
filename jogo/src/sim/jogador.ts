@@ -740,7 +740,6 @@ export class Jogador {
         p1.set(this.pos.x, y, this.pos.z);
         const fundo = contato(f, p1, RAIO, n);
         if (fundo <= 0) continue;
-        if (f.corta) this.cortar(m, p1);
         if (n.y > 0.7) continue;
         const h = Math.hypot(n.x, n.z);
         if (h < 0.05) {
@@ -777,7 +776,7 @@ export class Jogador {
     const z = this.pos.z - w.z * 0.75;
     let alvo = -Infinity;
     for (const f of m.colisores.perto(x, z)) {
-      if (!f.ativo || f.corta) continue;
+      if (!f.ativo) continue;
       const h = topo(f, x, z, this.pos.y + 1.75, v2);
       if (h > alvo && v2.y > 0.6) alvo = h;
     }

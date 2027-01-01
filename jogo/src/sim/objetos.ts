@@ -29,7 +29,6 @@ export type TipoObjeto =
   | "arvore"
   | "raiz"
   | "cogumelo"
-  | "teia"
   | "gaveta"
   | "pedra"
   | "nuvemArco"
@@ -84,7 +83,7 @@ export const MEDIDAS = {
   dedal: { raio: 3.4, altura: 5.6 },
   alfinete: { altura: 13, raio: 0.22, cabeca: 1.1 },
   farol: { raio: 9, altura: 58 },
-  arvore: { raio: 3.6, altura: 46 },
+  arvore: { raio: 3.6, altura: 46, copa: 13.5 },
   cogumelo: { chapeu: 2.6, altura: 2.4 },
   tambor: { raio: 1.5, altura: 1.5 },
   poste: { altura: 7.6 },
@@ -272,6 +271,8 @@ export const colisoresDe = (o: Objeto): Forma[] => {
       const m = MEDIDAS.arvore;
       return [
         capsula(em(o, 0, -3, 0), em(o, 0, m.altura, 0), m.raio * 0.74 * e.x),
+        // Cair na copa é cair num pompom.
+        esfera(em(o, 0, m.altura + 1, 0), m.copa * 0.62 * e.x, { piso: "folha", quica: 15 }),
       ];
     }
     case "raiz": {
@@ -306,14 +307,10 @@ export const colisoresDe = (o: Objeto): Forma[] => {
           em(o, 0, m.altura * 0.78, 0),
           m.chapeu * 0.92 * e.x,
           m.altura * 0.22 * e.y,
-          { piso: "folha", quica: 15 + 5 * e.y },
+          { piso: "folha", quica: 15 + 5 * e.x },
         ),
       ];
     }
-    case "teia":
-      return [
-        caixa(em(o, 0, 0, 0), meia(o, 4, 3.4, 0.12), o.rot, { corta: true }),
-      ];
     case "gaveta":
       return [
         caixa(em(o, 0, 0.3, 0), meia(o, 5, 0.3, 4), o.rot),

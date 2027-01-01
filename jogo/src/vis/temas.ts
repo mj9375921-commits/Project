@@ -35,7 +35,7 @@ export interface Tema extends Luz {
   /** Mar sólido: cor da crista acesa e do fundo. */
   mar?: { raso: Color; fundo: Color };
   /** Luz de depois que `sinais.depois` liga, como a noite que cai no farol. */
-  depois?: Luz & { estrelas: number };
+  depois?: Luz & { estrelas: number; nevoa?: number };
   /** Quanto de cor e movimento existe antes de o vento voltar. */
   vida: number;
   morta: Color;
@@ -187,6 +187,53 @@ export const TEMAS: Record<string, Tema> = {
     poeira: { cor: cor("#ffcf9a", 1.1), quantidade: 180, tamanho: 0.026, sobe: 0.18, pisca: 0.3 },
     no: ["#c9242f", "#17161f"],
     po: cor("#d8b694"),
+    rastroClaro: 0,
+  },
+  mata: {
+    ceu: "mata",
+    sol: [206, 46],
+    corSol: cor("#b4dcff", 0.86),
+    corAmb: cor("#4f9fc0", 0.72),
+    corChao: cor("#3a7f78", 0.5),
+    ceuAlto: cor("#06122c", 0.62),
+    ceuMeio: cor("#123a55", 0.62),
+    ceuBaixo: cor("#2a6f74", 0.6),
+    halo: cor("#8fe0e0", 0.28),
+    nuvemLuz: cor("#8fc4d8", 0.42),
+    nuvemSombra: cor("#1f4460", 0.42),
+    disco: cor("#eaf6ff", 5),
+    tamanhoDisco: 0.99962,
+    estrelas: 1,
+    nevoa: [0.0052, 46, 0, 0.95],
+    terreno: "mata",
+    chao: [cor("#5f8050"), cor("#2f4f48"), cor("#8a6440")],
+    agua: null,
+    depois: {
+      corSol: cor("#c8e8ff", 1),
+      corAmb: cor("#5fb4c8", 0.84),
+      corChao: cor("#4a9f8c", 0.6),
+      ceuAlto: cor("#081838", 0.7),
+      ceuMeio: cor("#1a4c70", 0.7),
+      ceuBaixo: cor("#3f9a94", 0.66),
+      halo: cor("#a8f0e8", 0.34),
+      nuvemLuz: cor("#a8dce8", 0.6),
+      nuvemSombra: cor("#2a5878", 0.5),
+      disco: cor("#f2faff", 6),
+      estrelas: 1.7,
+      nevoa: 0.0028,
+    },
+    vida: 0.5,
+    morta: cor("#cfe2ea", 0.85),
+    exposicao: 1.12,
+    contraste: 1.08,
+    saturacao: 1.16,
+    tomSombra: cor("#e4f2ff"),
+    tomLuz: cor("#f6fff6"),
+    brilho: 0.95,
+    raios: 0.3,
+    poeira: { cor: cor("#ffd774", 2.2), quantidade: 300, tamanho: 0.034, sobe: 0.06, pisca: 1 },
+    no: ["#c9242f", "#1b1a22"],
+    po: cor("#5d7a5c"),
     rastroClaro: 0,
   },
 };

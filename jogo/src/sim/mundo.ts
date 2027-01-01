@@ -7,9 +7,11 @@ import type {
   Lanterna,
   Montaria,
   No,
+  Orelha,
   PipaPerdida,
   Raia,
   Retalho,
+  Teia,
   Termica,
   Trilho,
 } from "./entidades";
@@ -35,7 +37,10 @@ export type Dica =
   | "afastar"
   | "enrolar"
   | "puxar"
-  | "segurar";
+  | "segurar"
+  | "acender"
+  | "orelhas"
+  | "afrouxar";
 
 export type Evento =
   | { tipo: "passo"; forca: number; piso: Piso }
@@ -161,6 +166,9 @@ export interface Pulso {
   t: number;
 }
 
+/** Luz que o assobio deixa na mata: até onde vai, com que pressa, quanto dura. */
+export const ACESO = { alcance: 48, vel: 34, dura: 7.5 } as const;
+
 /** Quantas ondas de vida cabem ao mesmo tempo no desenho. */
 export const VIDAS = 6;
 
@@ -181,6 +189,8 @@ export class Mundo {
   readonly raias: Raia[] = [];
   readonly cortantes: Cortante[] = [];
   readonly lanternas: Lanterna[] = [];
+  readonly orelhas: Orelha[] = [];
+  readonly teias: Teia[] = [];
   readonly retalhos: Retalho[] = [];
   readonly pipas: PipaPerdida[] = [];
   readonly fitas: Vector3[] = [];
@@ -242,6 +252,7 @@ export class Mundo {
     for (const o of this.objetos) {
       for (const f of colisoresDe(o)) this.colisores.adicionar(f);
     }
+    for (const o of this.orelhas) this.colisores.adicionar(o.forma);
     const j = this.jogador;
     j.fitasMax = this.nivel.fitasInicio + bonus;
     j.planarLiberado = this.nivel.numero > 1;
@@ -398,6 +409,14 @@ export class Mundo {
     }
   }
 
+  /** A luz do último assobio ainda está neste lugar? */
+  acesoEm(p: Vector3): boolean {
+    return this.pulsos.some((q) => {
+      const d = q.pos.distanceTo(p);
+      return d < ACESO.alcance && d < q.t * ACESO.vel && q.t < ACESO.dura;
+    });
+  }
+
   /**
    * Força do vento no jogador. Escreve em `out` a velocidade desejada e
    * devolve o peso de 0 a 1.
@@ -459,13 +478,37 @@ export class Mundo {
     for (const t of this.termicas) {
       t.acordada = amortecer(t.acordada, t.dormindo ? 0 : 1, 1.4, dt);
     }
+    for (const o of this.orelhas) {
+      const acesa = this.acesoEm(o.pos) || this.vento > 0.5;
+      o.aberta = aproximar(o.aberta, acesa ? 1 : 0, dt * (acesa ? 3.4 : 1.4));
+      o.forma.ativo = o.aberta > 0.4;
+    }
     for (const r of this.raias) r.passo(dt, this);
     this.jogador.passo(dt, entrada, this);
+    for (const t of this.teias) this.passoTeia(t, dt);
     for (const c of this.cortantes) c.passo(dt, this);
     for (const n of this.nos) n.passo(dt, this);
     this.coletar(dt);
     this.proteger(dt);
     if (this.sinais.fogos) this.soltarFogos(dt);
+  }
+
+  private passoTeia(t: Teia, dt: number): void {
+    if (t.rota >= 0) {
+      t.rota += dt;
+      return;
+    }
+    // No plano da teia: x para o lado, y para cima, z atravessa.
+    const j = this.jogador;
+    v.copy(j.pos).sub(t.pos);
+    v.y += 0.9;
+    const z = v.x * Math.sin(t.yaw) + v.z * Math.cos(t.yaw);
+    const x = v.x * Math.cos(t.yaw) - v.z * Math.sin(t.yaw);
+    if (Math.abs(z) > 0.9 || (x / 4) ** 2 + (v.y / 3.4) ** 2 > t.esc ** 2) return;
+    t.rota = 0;
+    if (j.fitas > 0) j.fitas--;
+    j.vel.multiplyScalar(0.6);
+    this.emitir({ tipo: "corte", pos: j.pos.clone() });
   }
 
   /** Fogos à frente de Tiê, na altura em que a câmera olha. */

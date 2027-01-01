@@ -15,6 +15,7 @@ import {
 import { limitar, suave } from "../sim/matematica";
 import { diagonalPrincipal, type Terreno } from "../sim/terreno";
 import { criarMaterial } from "./base";
+import { texturaBordado } from "./bordado";
 import { texturaEstampas } from "./estampas";
 import { texturaRenda } from "./renda";
 import type { Tema } from "./temas";
@@ -162,6 +163,7 @@ export class TerrenoVisual {
           uRenda: { value: texturaRenda() },
         }),
         ...(tema.terreno === "morro" && { uEstampas: { value: texturaEstampas() } }),
+        ...(tema.terreno === "mata" && { uBordado: { value: texturaBordado() } }),
       },
       vertexShader: VERTICE,
       fragmentShader: FRAGMENTO_TERRENO,

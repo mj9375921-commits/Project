@@ -1,9 +1,13 @@
+import { BORDADO } from "./bordado";
+
 /** Chão de todos os capítulos. Cada TIPO_ liga só o que o lugar precisa. */
 export const FRAGMENTO_TERRENO = /* glsl */ `
 uniform vec3 uClara, uEscura, uDetalhe;
 uniform float uAgua;
 varying vec3 vPos, vNor;
 varying vec4 vLuz;
+/** O que brilha sozinho no chão. Entra depois de tirar a cor do que está parado. */
+vec3 luzPropria = vec3(0.0);
 
 /** Areia seca, molhada e debaixo d'água. \`umida\` de 0 a 1 soma à conta da água. */
 vec3 corAreia(vec3 V, float dist, vec3 liso, float umida) {
@@ -230,11 +234,92 @@ vec3 corMorro(vec3 V, float dist, vec3 liso) {
 }
 #endif
 
+#ifdef TIPO_MATA
+${BORDADO}
+
+/** Folha caída em cada casa da grade: devolve 1 dentro dela e a nervura em y. */
+vec3 folhaCaida(vec2 q) {
+  vec2 k = floor(q);
+  vec4 h = fract(sin(vec4(dot(k, vec2(127.1, 311.7)), dot(k, vec2(269.5, 183.3)), dot(k, vec2(419.2, 371.9)), dot(k, vec2(97.3, 157.1)))) * 43758.5453);
+  vec2 f = fract(q) - 0.5 - (h.xy - 0.5) * 0.36;
+  float a = h.z * 6.2831853;
+  f = mat2(cos(a), sin(a), -sin(a), cos(a)) * f;
+  // Duas circunferências que se cruzam dão a forma da folha.
+  float d = length(vec2(abs(f.x) + 0.2, f.y)) - 0.36;
+  float w = fwidth(d) + 0.004;
+  return vec3(smoothstep(w, -w, d) * step(0.42, h.w), smoothstep(0.018, 0.004, abs(f.x)), h.w);
+}
+
+/** Musgo de feltro com folhas caídas e canteiros bordados. */
+vec3 corMata(vec3 V, float dist, vec3 liso, float cetim) {
+  // Na parede do barranco o desenho sobe por ela, em vez de esticar.
+  vec3 pende = abs(liso);
+  vec2 q = pende.y > 0.62 ? vPos.xz : pende.z > pende.x ? vPos.xy : vPos.zy;
+  vec4 m1 = texture(uRuido, q * 0.0061);
+  vec4 m2 = texture(uRuido, q * 0.043);
+  vec4 m3 = texture(uRuido, q * 0.27);
+  float perto = 1.0 - smoothstep(18.0, 70.0, dist);
+  float aceso = acesoEm(vPos);
+
+  vec3 alb = mix(uEscura, uClara, smoothstep(0.3, 0.75, m2.r * 0.6 + m1.g * 0.5));
+  alb = mix(alb, uDetalhe * 0.6, smoothstep(0.5, 0.8, m1.r) * 0.5);
+  alb *= 0.62 + 0.5 * m3.a + 0.4 * (m3.g - 0.5) * perto;
+  vec3 n = liso;
+  n.xz += (vec2(m3.g, m3.a) - 0.5) * 0.4 * perto + (vec2(m2.g, m2.r) - 0.5) * 0.35;
+
+  if (perto > 0.0) {
+    vec3 f1 = folhaCaida(q * 0.72 + m2.r * 0.6);
+    vec3 f2 = folhaCaida(q * 1.1 + 31.7);
+    vec3 f = f1.x > 0.5 ? f1 : f2;
+    vec3 corF = f.z > 0.82 ? vec3(0.3, 0.1, 0.07) : f.z > 0.62 ? vec3(0.36, 0.22, 0.07) : vec3(0.17, 0.17, 0.07);
+    float cobre = f.x * perto * (1.0 - cetim) * smoothstep(0.25, 0.55, m2.g + 0.1);
+    alb = mix(alb, corF * (0.7 + 0.5 * m3.g), cobre);
+    alb = mix(alb, corF * 1.9, cobre * f.y * 0.6);
+  }
+  float canteiro = smoothstep(0.38, 0.56, m1.a * 0.35 + m2.g * 0.5 + m1.g * 0.25) * (1.0 - cetim);
+  vec3 luzinha = bordar(alb, q / 11.5, aceso, canteiro * (1.0 - smoothstep(90.0, 220.0, dist)));
+
+  // O igarapé é uma fita de cetim estendida no leito.
+  float veio = 0.0;
+  if (cetim > 0.0) {
+    float dobra = sin(q.x * 0.9 + q.y * 0.35 + m2.r * 9.0) * 0.5 + sin(q.y * 0.8 - q.x * 0.5 + m1.g * 24.0) * 0.5;
+    vec3 seda = mix(vec3(0.02, 0.1, 0.17), vec3(0.05, 0.27, 0.34), 0.5 + 0.5 * dobra);
+    alb = mix(alb, seda, cetim);
+    n = normalize(mix(n, liso + vec3(cos(q.x * 0.9 + m2.r * 9.0), 0.0, sin(q.y * 0.8 + m1.g * 24.0)) * 0.16, cetim));
+    // Linhas de bordado correm pela fita, como água.
+    float corre = m2.r * 7.0 + m1.g * 26.0 + (q.x + q.y * 0.4) * 0.55;
+    float larg = max(fwidth(corre) * 1.3, 0.05);
+    veio = smoothstep(larg, 0.0, abs(fract(corre) - 0.5) - 0.02) * (0.5 + 0.5 * sin(q.y * 0.5 + uTempo * 2.2 + m2.r * 12.0));
+    veio *= cetim * (1.0 - smoothstep(60.0, 190.0, dist));
+  }
+  n = normalize(n);
+
+  // A copa fecha quase todo o céu: a lua entra por buracos.
+  float buraco = smoothstep(0.44, 0.62, texture(uRuido, q * 0.0125 + vPos.y * 0.006).r);
+  float sombra = vLuz.r * mix(0.22, 1.0, buraco);
+  if (dist < uSombraRaio * 1.6) sombra *= sombraEm(vPos, liso);
+  float dif = smoothstep(-0.15, 1.0, dot(n, uSol));
+  vec3 amb = mix(uCorChao, uCorAmb, n.y * 0.5 + 0.5) * vLuz.g;
+  vec3 cor = alb * (uCorSol * dif * sombra * 1.5 + amb + luzesPontuais(vPos, n));
+  float raso = pow(1.0 - max(dot(n, V), 0.0), 4.0);
+  cor += (uCorSol * 0.24 * sombra + uCeuMeio * 0.3) * raso * (alb + 0.03);
+  if (cetim > 0.0) {
+    vec3 R = reflect(-V, n);
+    cor += cetim * (ceuCor(vec3(R.x, abs(R.y), R.z)) * (0.06 + 0.5 * raso) + uCorSol * pow(max(dot(R, uSol), 0.0), 18.0) * 0.7 * sombra);
+  }
+  luzPropria = luzinha + veio * vec3(0.1, 0.75, 0.85) * (0.18 + 0.9 * aceso);
+  return cor;
+}
+#endif
+
 void main() {
   vec3 V = cameraPosition - vPos;
   float dist = length(V);
   V /= dist;
   vec3 liso = normalize(vNor);
+#ifdef TIPO_MATA
+  vec3 cor = corMata(V, dist, liso, smoothstep(0.35, 0.6, vLuz.a + (texture(uRuido, vPos.xz * 0.09).g - 0.5) * 0.3));
+#endif
 #ifdef TIPO_AREIA
   vec3 cor = corAreia(V, dist, liso, 0.0);
 #endif
@@ -253,7 +338,7 @@ void main() {
   // Linha de renda onde o mar encosta na areia.
   cor = mix(cor, uCorSol * 0.55 + uCorAmb * 0.8, smoothstep(0.07, 0.0, abs(k - 0.5)) * 0.8);
 #endif
-  cor = viver(cor, vPos);
+  cor = viver(cor, vPos) + luzPropria;
   gl_FragColor = vec4(nevoa(cor, vPos), 1.0);
 }
 `;

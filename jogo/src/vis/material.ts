@@ -10,6 +10,8 @@ interface Opcoes {
   declaraVertice?: string;
   /** Código extra na cor de base, antes da luz. */
   base?: string;
+  /** Código extra em `cor`, depois da luz: o que brilha sozinho. */
+  brilho?: string;
   declara?: string;
   uniforms?: Record<string, IUniform>;
   transparente?: boolean;
@@ -96,13 +98,14 @@ void main() {
   vec3 luz = uCorSol * dif * raspa * sombra;
   luz += uCorSol * passa * sombra * (0.55 * max(-ndl, 0.0) + 0.7 * pow(max(dot(-V, uSol), 0.0), 3.0));
   vec3 amb = mix(uCorChao, uCorAmb, n.y * 0.5 + 0.5);
-  vec3 cor = alb * (luz + amb + luzesPontuais(vPos, n));
+  vec3 lampadas = luzesPontuais(vPos, n);
+  vec3 cor = alb * (luz + amb + lampadas);
 
   vec3 R = reflect(-V, n);
   float fres = pow(1.0 - max(dot(n, V), 0.0), 4.0);
   if (metal > 0.01) {
     vec3 ceu = R.y > 0.0 ? ceuCompleto(R, 5.0) : mix(uCeuBaixo, uCorChao * 2.4, smoothstep(0.0, -0.35, R.y));
-    vec3 m = alb * ceu * 1.05 + ceu * fres * 0.4;
+    vec3 m = alb * (ceu * 1.05 + lampadas * 0.8) + ceu * fres * 0.4;
     m += uCorSol * pow(max(dot(R, uSol), 0.0), 90.0) * 5.0 * sombra;
     cor = mix(cor, m, metal);
   }
@@ -112,6 +115,7 @@ void main() {
   cor += (uCeuMeio * 0.22 + uCorSol * 0.42 * contra * sombra) * fres * (alb + 0.12) * (1.0 - metal);
   cor = viver(cor, vPos);
   cor += alb * emite * 4.0;
+  ${o.brilho ?? ""}
   gl_FragColor = vec4(nevoa(cor, vPos), alfa);
 }`,
   });

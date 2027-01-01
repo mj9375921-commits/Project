@@ -78,6 +78,21 @@ export const DICAS: Record<Dica, Record<Meio, string>> = {
     toque: "Segure {pular} para puxar",
     controle: "Segure {A} para puxar",
   },
+  acender: {
+    teclado: "O assobio {E} acende a mata",
+    toque: "O assobio {assobiar} acende a mata",
+    controle: "O assobio {Y} acende a mata",
+  },
+  orelhas: {
+    teclado: "Com a luz do assobio {E} o tronco ganha degraus",
+    toque: "Com a luz do assobio {assobiar} o tronco ganha degraus",
+    controle: "Com a luz do assobio {Y} o tronco ganha degraus",
+  },
+  afrouxar: {
+    teclado: "Fique perto do nó, sem puxar, e assobie {E}",
+    toque: "Fique perto do nó, sem puxar, e assobie {assobiar}",
+    controle: "Fique perto do nó, sem puxar, e assobie {Y}",
+  },
   segurar: {
     teclado: "Segure {Espaço}",
     toque: "Segure {pular}",

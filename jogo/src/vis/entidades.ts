@@ -233,6 +233,7 @@ export class PipasPerdidas {
 /** Emaranhado gigante. Abre quando as pontas são puxadas. */
 export class NoVisual {
   readonly grupo = new Group();
+  private readonly malha: Mesh;
   private readonly material: ShaderMaterial;
   private readonly fios: Fio[];
   private readonly argolas: Mesh[];
@@ -344,12 +345,11 @@ varying float vS, vTom;`,
   alb = mix(uC2, uC1, vTom) * (0.78 + 0.22 * sin(vS * 900.0));
   emite = (0.02 + uTensao * 0.09 * (0.5 + 0.5 * sin(vS * 50.0 - uTempo * 14.0))) * vTom;`,
     });
-    const malha = new Mesh(g, this.material);
-    malha.position.copy(no.pos);
-    malha.scale.setScalar(no.raio);
-    malha.castShadow = true;
-    malha.frustumCulled = false;
-    this.grupo.add(malha);
+    this.malha = new Mesh(g, this.material);
+    this.malha.position.copy(no.pos);
+    this.malha.castShadow = true;
+    this.malha.frustumCulled = false;
+    this.grupo.add(this.malha);
     this.fios = no.pontas.map(
       () => new Fio(26, { cor: "#ff3b46", largura: 0.13, emite: 0.55, minimo: 2 }),
     );
@@ -366,13 +366,15 @@ varying float vS, vTom;`,
     const u = this.material.uniforms;
     u.uAbre.value = no.desfeito ? no.desfaz : no.desfaz * 0.22;
     u.uTensao.value = no.puxando >= 0 ? 0.25 + no.estica * 0.75 : 0;
-    this.grupo.visible = no.ativo && no.desfaz < 0.985;
+    // O nó que só afrouxa está à vista desde longe, mesmo antes da vez dele.
+    this.grupo.visible = (no.ativo || no.aperta) && no.desfaz < 0.985;
     if (!this.grupo.visible) return;
+    this.malha.scale.setScalar(no.raio * (1 - 0.07 * Math.min(2, no.apertos)) * (1 + 0.3 * no.folga));
     no.pontas.forEach((k, i) => {
       const f = this.fios[i];
-      f.malha.visible = !k.solta;
-      this.argolas[i].visible = !k.solta && no.puxando !== i;
-      if (k.solta) return;
+      f.malha.visible = no.ativo && !k.solta;
+      this.argolas[i].visible = f.malha.visible && no.puxando !== i;
+      if (!f.malha.visible) return;
       const puxada = no.puxando === i;
       const folga = puxada ? (1 - no.estica) * 2.5 : 4.5;
       e.copy(k.pos).sub(no.pos).normalize();
@@ -463,7 +465,7 @@ void main() {
   float f = fract(vS * 1.6 - uTempo * 0.62 + vFase * 0.377);
   float cauda = smoothstep(0.0, 0.32, f) * smoothstep(0.42, 0.36, f);
   float pontas = smoothstep(0.0, 0.08, vS) * smoothstep(1.0, 0.92, vS);
-  float perto = smoothstep(0.8, 5.0, distance(cameraPosition, vPos));
+  float perto = smoothstep(3.0, 11.0, distance(cameraPosition, vPos));
   float a = cauda * pontas * (1.0 - vL * vL * 0.7) * uForca * perto * 0.75;
   if (a < 0.004) discard;
   gl_FragColor = vec4(nevoa(uCorSol * 0.75 + uCorAmb * 0.9, vPos), a);

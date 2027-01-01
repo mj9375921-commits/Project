@@ -40,17 +40,27 @@ export class Robo {
       this.presoEm = this.relogio;
     }
 
-    const olhar = 9 + j.velH * 0.55;
-    m.caminho.ponto(this.s + olhar, this.alvo);
+    const ate = m.sinais.linhaAte ?? m.caminho.total;
+    this.s = Math.min(this.s, ate);
+    m.caminho.ponto(Math.min(ate, this.s + 9 + j.velH * 0.55), this.alvo);
+    // Subida a pique: um degrau de cada vez.
+    if (this.alvo.y - p.y > 3) m.caminho.ponto(Math.min(ate, this.s + 4.5), this.alvo);
     let empurra = 1;
 
+    const no = m.nos.find((q) => q.ativo && !q.desfeito);
     if (m.objetivo) this.alvo.copy(m.objetivo);
+    if (m.sinais.assobie) {
+      // O roteiro pede calma: parado, um assobio de cada vez.
+      e.assobiar = this.relogio % 2.4 < 0.1;
+      return e;
+    }
+    // A linha acaba aqui: espera a história.
+    if (!no && !m.objetivo && ate < m.caminho.total && this.s > ate - 8) return e;
     const r = m.retalhos.find(
       (q) => !q.pego && q.visivel && !q.oculto && q.pos.distanceTo(p) < 34,
     );
     if (r) this.alvo.copy(r.pos);
 
-    const no = m.nos.find((q) => q.ativo && !q.desfeito);
     if (no && j.estado !== "montado" && no.pega <= 3 && no.pos.distanceTo(p) < no.alcance * 1.7) {
       if (no.puxando >= 0) {
         this.alvo
@@ -138,6 +148,7 @@ export class Robo {
             .distanceTo(p) < 50,
       ) ||
       m.termicas.some((t) => t.dormindo && t.base.distanceTo(p) < 50) ||
+      m.orelhas.some((o) => o.aberta < 0.9 && o.pos.distanceTo(p) < 26) ||
       m.raias.some((q) => q.estado === "dormindo" && q.pos.distanceTo(p) < 50);
     if (dormindo && this.relogio > this.assobiaEm) {
       this.assobiaEm = this.relogio + 2.5;

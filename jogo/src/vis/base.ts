@@ -49,6 +49,9 @@ export const U = {
   uPulsos: { value: [0, 1, 2].map(() => new Vector4(0, 0, 0, -1)) },
   uPulsoForca: { value: new Vector3() },
   uCorPulso: { value: new Color(0.5, 0.9, 1) },
+  /** Luz que o assobio deixa na mata: centro, raio da frente e força. */
+  uAcende: { value: [0, 1, 2].map(() => new Vector4()) },
+  uAcendeForca: { value: new Vector3() },
   uVento: { value: 0 },
   uTie: { value: new Vector3() },
   uRuido: { value: null as Texture | null },
@@ -80,6 +83,8 @@ uniform float uVidaBase;
 uniform vec3 uCorMorta;
 uniform vec4 uPulsos[3];
 uniform vec3 uPulsoForca, uCorPulso;
+uniform vec4 uAcende[3];
+uniform vec3 uAcendeForca;
 uniform float uVento;
 uniform vec3 uTie;
 
@@ -96,6 +101,17 @@ vec2 vidaEm(vec3 p) {
     anel += uVidaAnel[i] * exp(-x * x);
   }
   return vec2(v, anel);
+}
+
+/** Na mata: acende um tempo com o assobio e para sempre quando o vento volta. */
+float acesoEm(vec3 p) {
+  float s = (vidaEm(p).x - uVidaBase) / max(1.0 - uVidaBase, 0.01);
+  for (int i = 0; i < 3; i++) {
+    float d = distance(p, uAcende[i].xyz);
+    s = max(s, uAcendeForca[i] * smoothstep(0.0, 3.0, uAcende[i].w - d));
+  }
+  // Perto de Tiê sempre sobra um resto de luz.
+  return max(s, 0.3 * (1.0 - smoothstep(2.0, 11.0, distance(p, uTie))));
 }
 `;
 

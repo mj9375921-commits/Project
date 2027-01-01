@@ -19,6 +19,7 @@ import {
   unir,
 } from "./escultura";
 import { farol, jangada, palafita, pedra } from "./formas_mar";
+import { cogumelo, gaveta, raiz } from "./formas_mata";
 import { bandeirinhas, poste, toldo } from "./formas_vila";
 import {
   MADEIRA,
@@ -551,6 +552,9 @@ const FORMAS: Partial<Record<TipoObjeto, () => BufferGeometry>> = {
   toldo,
   poste,
   bandeirinhas,
+  raiz,
+  cogumelo,
+  gaveta,
 };
 
 export const formaDe = (tipo: TipoObjeto): BufferGeometry | null =>

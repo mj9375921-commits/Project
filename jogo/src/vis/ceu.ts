@@ -79,7 +79,8 @@ vec3 estrelas(vec3 d) {
     }
   }
   // Via Láctea: uma faixa torta feita das mesmas manchas do resto do jogo.
-  vec3 polo = normalize(vec3(0.55, 0.42, 0.72));
+  // Ela sobe do horizonte para onde a história anda, que é -z.
+  vec3 polo = normalize(vec3(0.88, 0.4, 0.16));
   float f = dot(d, polo);
   vec2 uv = vec2(atan(dot(d, normalize(cross(polo, vec3(0.0, 1.0, 0.0)))), d.y) * 0.32, f * 0.55);
   float m = textureLod(uRuido, uv, 0.0).r;

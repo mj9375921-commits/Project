@@ -19,8 +19,11 @@ const LADO = 220;
 const m1 = new Matrix4();
 const c = new Color();
 
-/** Desenha os objetos do capítulo em grupos por tipo e por região. */
-export const criarObjetos = (m: Mundo): Group => {
+/**
+ * Desenha os objetos do capítulo em grupos por tipo e por região. `base` muda a
+ * cor de todos antes da luz.
+ */
+export const criarObjetos = (m: Mundo, base = ""): Group => {
   const grupo = new Group();
   const formas = new Map<TipoObjeto, BufferGeometry | null>();
   const montes = new Map<string, Objeto[]>();
@@ -31,8 +34,8 @@ export const criarObjetos = (m: Mundo): Group => {
     if (l) l.push(o);
     else montes.set(k, [o]);
   }
-  const material = materialSolido({ instancias: true });
-  const materialDuplo = materialSolido({ instancias: true, dupla: true });
+  const material = materialSolido({ instancias: true, base });
+  const materialDuplo = materialSolido({ instancias: true, dupla: true, base });
   const DUPLOS: TipoObjeto[] = ["palmeira", "varal", "jangada", "palafita", "toldo", "bandeirinhas"];
   for (const lista of montes.values()) {
     const tipo = lista[0].tipo;

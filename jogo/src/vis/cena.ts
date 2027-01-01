@@ -18,8 +18,9 @@ import {
 } from "three";
 import { aproximar, mistura, suave } from "../sim/matematica";
 import { RUAS } from "../niveis/retalhos";
-import type { Mundo } from "../sim/mundo";
+import { ACESO, type Mundo } from "../sim/mundo";
 import { criarAgua } from "./agua";
+import { Arvoredo } from "./arvoredo";
 import { U, criarRuido } from "./base";
 import { Casario } from "./casario";
 import { carregarNuvens, criarCeu } from "./ceu";
@@ -34,6 +35,7 @@ import { Espelho, REFLETE } from "./espelho";
 import { FarolVisual } from "./farol";
 import { Fio } from "./linha";
 import { MaquinaVisual } from "./maquina";
+import { ACENDE, MataVisual, criarDossel } from "./mata";
 import { PipasCaidas, criarObjetos } from "./objetos";
 import { criarCristas } from "./ondas";
 import { Efeitos } from "./particulas";
@@ -62,6 +64,11 @@ interface Parte {
   quadro(dt: number, m: Mundo, camera: Vector3, atraso: number): void;
 }
 
+/** Parte que escolhe o que desenhar pelo que a câmera enxerga. */
+interface ParteDaVista {
+  quadro(dt: number, m: Mundo, camera: PerspectiveCamera): void;
+}
+
 const LUZES: [keyof Luz, { value: Color }][] = [
   ["corSol", U.uCorSol],
   ["corAmb", U.uCorAmb],
@@ -88,6 +95,7 @@ export class Cena {
   readonly efeitos: Efeitos;
   private readonly linha: Fio;
   private readonly partes: Parte[] = [];
+  private readonly daVista: ParteDaVista[] = [];
   private readonly nos: NoVisual[] = [];
   private readonly raias: Raias;
   private readonly espelho: Espelho | null;
@@ -135,7 +143,7 @@ export class Cena {
       pipas.grupo,
       caidas.grupo,
       this.raias.grupo,
-      criarObjetos(m),
+      criarObjetos(m, tema.terreno === "mata" ? ACENDE : ""),
       ...this.nos.map((n) => n.grupo),
     ];
     this.mundo3d.add(this.efeitos.grupo, fitas.malha, retalhos.grupo, correntes.grupo, farol.grupo, ...solidos);
@@ -145,6 +153,16 @@ export class Cena {
       const maquina = new MaquinaVisual(m.objetos.find((o) => o.tipo === "maquina")!.pos);
       this.partes.push(casario, maquina);
       this.mundo3d.add(casario.grupo, maquina.grupo, maquina.fios);
+    }
+    if (m.objetos.some((o) => o.tipo === "arvore")) {
+      const arvoredo = new Arvoredo(m, tema.terreno === "mata");
+      this.daVista.push(arvoredo);
+      this.mundo3d.add(arvoredo.grupo);
+    }
+    if (tema.terreno === "mata") {
+      const mata = new MataVisual(m, Math.min(1, q.detalhe));
+      this.daVista.push(mata);
+      this.mundo3d.add(mata.grupo, criarDossel(m));
     }
     const cristas = criarCristas(m);
     if (cristas) this.mundo3d.add(cristas);
@@ -191,6 +209,7 @@ export class Cena {
     const b = a.depois ?? a;
     for (const [nome, u] of LUZES) u.value.lerpColors(a[nome], b[nome], k);
     U.uEstrelas.value = mistura(a.estrelas, b.estrelas, k);
+    U.uNevoa.value.x = mistura(a.nevoa[0], a.depois?.nevoa ?? a.nevoa[0], k);
   }
 
   private criarSombra(): void {
@@ -247,7 +266,10 @@ export class Cena {
     this.tie.temPipa = (m.sinais.pipa ?? 1) > 0;
     this.tie.quadro(dt, tie, yaw, m);
     this.linha.malha.visible = (m.sinais.linha ?? 1) > 0;
+    const ate = (m.sinais.linhaAte ?? m.caminho.total) / m.caminho.total;
+    this.linha.malha.geometry.setDrawRange(0, Math.round(ate * (this.linha.maximo - 1)) * 6);
     for (const p of this.partes) p.quadro(dt, m, camera, atraso);
+    for (const p of this.daVista) p.quadro(dt, m, this.camera);
     for (const n of this.nos) n.quadro(m.tempo);
     this.efeitos.quadro(dt, tie, this.camVel);
     U.uVento.value = m.vento;
@@ -274,6 +296,9 @@ export class Cena {
       } else {
         U.uPulsos.value[i].w = -1;
       }
+      const t = p?.t ?? ACESO.dura;
+      if (p) U.uAcende.value[i].set(p.pos.x, p.pos.y, p.pos.z, Math.min(ACESO.alcance, t * ACESO.vel));
+      U.uAcendeForca.value.setComponent(i, suave(ACESO.dura, ACESO.dura * 0.66, t));
     }
 
     // A sombra acompanha Tiê, em passos do tamanho de um ponto do mapa.

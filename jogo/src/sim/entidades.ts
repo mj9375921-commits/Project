@@ -1,4 +1,5 @@
-import { Vector3 } from "three";
+import { Quaternion, Vector3 } from "three";
+import { caixa, type Forma } from "./colisao";
 import { Curva, amortecer, difAngulo, limitar } from "./matematica";
 import type { Mundo } from "./mundo";
 
@@ -61,6 +62,42 @@ export interface Termica {
   acordada: number;
 }
 
+// ------------------------------------------------------------ orelhas-de-pau
+
+/** Cogumelo de tronco: vira degrau enquanto a luz do assobio está nele. */
+export interface Orelha {
+  pos: Vector3;
+  /** Para onde ele cresce, para longe do tronco. */
+  yaw: number;
+  esc: number;
+  aberta: number;
+  forma: Forma;
+}
+
+export const criarOrelha = (pos: Vector3, yaw: number, esc: number): Orelha => ({
+  pos: pos.clone(),
+  yaw,
+  esc,
+  aberta: 0,
+  forma: caixa(
+    new Vector3(Math.sin(yaw), 0, Math.cos(yaw)).multiplyScalar(1.5 * esc).add(pos).setY(pos.y - 0.25),
+    new Vector3(1.9 * esc, 0.25, 1.6 * esc),
+    new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), yaw),
+    { piso: "folha", ativo: false },
+  ),
+});
+
+// ------------------------------------------------------------------- teias
+
+/** Teia de linha preta. Encostar leva uma fita, e a teia se rompe. */
+export interface Teia {
+  pos: Vector3;
+  yaw: number;
+  esc: number;
+  /** Segundos desde que rompeu, ou -1 se está inteira. */
+  rota: number;
+}
+
 // ---------------------------------------------------------------- lanternas
 
 /** Pipa com uma lanterna pendurada. Acende quando Tiê encosta, e sobe. */
@@ -93,6 +130,12 @@ export class No {
   desfaz = 0;
   desfeito = false;
   ativo = true;
+  /** Nó que aperta quando é puxado. Só se desfaz afrouxando. */
+  aperta = false;
+  /** Quantas vezes já apertou. */
+  apertos = 0;
+  /** 0 a 1: quanto já afrouxou. */
+  folga = 0;
 
   constructor(
     readonly pos: Vector3,
@@ -115,7 +158,7 @@ export class No {
   }
 
   passo(dt: number, m: Mundo): void {
-    const alvo = 1 - this.restam / this.pontas.length;
+    const alvo = this.aperta ? this.folga : 1 - this.restam / this.pontas.length;
     this.desfaz = amortecer(
       this.desfaz,
       this.desfeito ? 1 : alvo * 0.8,
@@ -131,7 +174,8 @@ export class No {
       const d0 = ponta.casa.distanceTo(this.pos);
       const d = j.pos.distanceTo(this.pos);
       this.estica = limitar((d - d0) / Math.max(1, this.alcance - d0), 0, 1);
-      if (this.estica >= 1) this.soltarPonta(m);
+      if (this.aperta && this.estica > 0.5) this.apertar(m);
+      else if (this.estica >= 1) this.soltarPonta(m);
       return;
     }
     this.estica = 0;
@@ -148,6 +192,25 @@ export class No {
         return;
       }
     }
+  }
+
+  /** A linha volta para o nó e arranca a ponta da mão. */
+  private apertar(m: Mundo): void {
+    const j = m.jogador;
+    this.apertos++;
+    this.largar();
+    j.vel.addScaledVector(a.copy(this.pos).sub(j.pos).setY(0).normalize(), 9);
+    m.emitir({ tipo: "som", nome: "aperta" });
+    m.emitir({ tipo: "tremor", forca: 0.35 });
+  }
+
+  /** Afrouxa uma parte. Quando a folga chega a 1, o nó se desfaz. */
+  afrouxar(m: Mundo, quanto: number): void {
+    this.folga = Math.min(1, this.folga + quanto);
+    if (this.folga < 0.999) return;
+    this.desfazerJa();
+    this.desfaz = 0.8;
+    m.emitir({ tipo: "noDesfeito", pos: this.pos.clone() });
   }
 
   private soltarPonta(m: Mundo): void {

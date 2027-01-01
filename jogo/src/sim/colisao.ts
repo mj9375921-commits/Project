@@ -7,8 +7,6 @@ interface Comum {
   piso: Piso;
   /** Velocidade para cima ao cair em cima. Zero se não quica. */
   quica: number;
-  /** Encostar corta uma fita da rabiola. */
-  corta: boolean;
   /** Desligado temporariamente pelo roteiro. */
   ativo: boolean;
 }
@@ -24,7 +22,6 @@ export type Forma = Comum &
 const comum = (extra?: Partial<Comum>): Comum => ({
   piso: "madeira",
   quica: 0,
-  corta: false,
   ativo: true,
   ...extra,
 });
