@@ -109,12 +109,12 @@ vec3 ceuCor(vec3 d) {
   return c + uCorHalo * (0.3 * pow(s, 5.0) + 0.55 * pow(s, 40.0));
 }
 
-/** Cor já multiplicada pela opacidade. */
-vec4 nuvensEm(vec3 d) {
+/** Cor já multiplicada pela opacidade. \`borra\` é o nível do mipmap. */
+vec4 nuvensEm(vec3 d, float borra) {
   float az = atan(d.x, d.z) - uCeuGiro;
   float el = asin(clamp(d.y, -1.0, 1.0));
   vec2 uv = vec2(az / (2.0 * PI) + 0.5, (el + 0.104719755) / 1.675516082);
-  vec3 t = textureLod(uNuvens, uv, 0.0).rgb;
+  vec3 t = textureLod(uNuvens, uv, borra).rgb;
   t *= t;
   vec3 c = uNuvemLuz * t.r * 2.0 + uNuvemSombra * t.g;
   // Perto do horizonte a nuvem se perde no ar.
@@ -123,8 +123,8 @@ vec4 nuvensEm(vec3 d) {
   return vec4(c, t.b) * smoothstep(-0.02, 0.012, d.y);
 }
 
-vec3 ceuCompleto(vec3 d) {
-  vec4 n = nuvensEm(d);
+vec3 ceuCompleto(vec3 d, float borra) {
+  vec4 n = nuvensEm(d, borra);
   return ceuCor(d) * (1.0 - n.a) + n.rgb;
 }
 

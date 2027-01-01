@@ -63,7 +63,7 @@ void main() {
 
   vec3 R = reflect(-V, n);
   R.y = abs(R.y);
-  vec3 refl = ceuCompleto(normalize(R + vec3(0.0, 0.02, 0.0)));
+  vec3 refl = ceuCompleto(normalize(R + vec3(0.0, 0.02, 0.0)), 1.0);
   float f = 0.02 + 0.98 * pow(1.0 - max(dot(n, V), 0.0), 5.0);
   f = min(f, 0.9);
   float sombra = dist < uSombraRaio * 1.6 ? sombraEm(vPos, vec3(0.0, 1.0, 0.0)) : 1.0;

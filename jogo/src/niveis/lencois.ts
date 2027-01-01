@@ -219,6 +219,13 @@ export const criarLencois = (): Nivel => {
     fitasInicio: 0,
     caminho,
     limite: 175,
+    vitrine: {
+      pos: [-11, 437],
+      yaw: 2.7,
+      angulo: -0.75,
+      distancia: 5.2,
+      altura: 1.1,
+    },
     altura: () => altura,
     montar,
     etapas,
@@ -403,6 +410,7 @@ const etapas = (m: Mundo): Etapa[] => {
         m.escuro = 1;
         m.escuroAlvo = 1;
         m.cerca = { centro: new Vector3(0, 0, 530), raio: 34 };
+        m.sinais.pipa = m.sinais.linha = 0;
         m.musica("silencio");
         yield 0.8;
         yield m.fala("pro1");

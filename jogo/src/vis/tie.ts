@@ -373,7 +373,7 @@ export class TieVisual {
     g.visible = this.temPipa;
     const peito = this.marionete.osso("peito").matrixWorld;
     // Nas costas, em diagonal.
-    v.set(0.0, -0.015, -0.215).applyMatrix4(peito);
+    v.set(0, 0.01, -0.25).applyMatrix4(peito);
     // Aberta, acima das mãos.
     this.onde("maoE", 0, 0, 0, um);
     this.onde("maoD", 0, 0, 0, w);
@@ -388,7 +388,7 @@ export class TieVisual {
     q1.copy(this.corpo.quaternion);
     q1.multiply(deitada);
     g.quaternion.slerp(q1, k);
-    const e = mistura(0.44, 1.35, Math.max(0, this.aberta));
+    const e = mistura(0.4, 1.35, Math.max(0, this.aberta));
     g.scale.setScalar(e);
     this.pipa.treme.value = amortecer(
       this.pipa.treme.value,

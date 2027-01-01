@@ -413,6 +413,17 @@ const casa = (): BufferGeometry => {
   const comp = Math.hypot(alto + 0.12, F + 0.55);
   const r = sorteio(12);
   for (const s of [-1, 1]) {
+    // Forro por baixo das telhas.
+    p.push(
+      pintar(
+        mover(
+          new BoxGeometry(2 * L + 0.9, 0.06, comp),
+          [0, A + alto / 2 + 0.06, (s * (F + 0.55)) / 2],
+          [s * incl, 0, 0],
+        ),
+        "#8a4a33",
+      ),
+    );
     for (let i = 0; i < 24; i++) {
       for (let j = 0; j < 6; j++) {
         const g = new CylinderGeometry(0.17, 0.2, comp / 6 + 0.12, 7, 1, true, -Math.PI / 2, Math.PI);
@@ -420,7 +431,7 @@ const casa = (): BufferGeometry => {
         const x = -L - 0.42 + (i / 23) * (2 * L + 0.84);
         const t = (j + 0.5) / 6;
         const tom = 0.82 + r() * 0.36;
-        mover(g, [0, 0, 0], [Math.PI / 2, 0, 0]);
+        mover(g, [0, 0, 0], [-Math.PI / 2, 0, 0]);
         const m = new Matrix4()
           .makeRotationY(s > 0 ? 0 : Math.PI)
           .multiply(new Matrix4().makeTranslation(x * s, A + alto + 0.08 - Math.sin(incl) * comp * t + 0.02 * r(), Math.cos(incl) * comp * t))
@@ -499,19 +510,32 @@ const palmeira = (): BufferGeometry => {
     const comp = 3.1 + r() * 0.7;
     const v: number[] = [];
     const ix: number[] = [];
-    const n = 11;
-    for (let i = 0; i <= n; i++) {
-      const t = i / n;
+    const n = 26;
+    const nerv = (d: number): number => d * sobe - 0.21 * d * d;
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) / n;
       const d = comp * t;
-      const y = d * sobe - 0.34 * d * d * 0.62;
-      const larg = 0.62 * Math.sin(Math.PI * Math.min(1, t * 0.86 + 0.13)) + 0.04;
-      // Folíolos: dentes que caem dos dois lados da nervura.
+      const larg = 0.85 * Math.sin(Math.PI * Math.min(1, t * 0.8 + 0.16)) + 0.08;
+      // Folíolo fino, caído, um de cada lado da nervura.
+      for (const s of [-1, 1]) {
+        const b = v.length / 3;
+        const ponta = d + 0.34 + 0.2 * r();
+        v.push(d - 0.05, nerv(d), 0, d + 0.1, nerv(d + 0.1), 0);
+        v.push(ponta, nerv(ponta) - larg * (0.42 + 0.25 * r()), s * larg);
+        ix.push(b, b + 1, b + 2);
+      }
+    }
+    // Nervura.
+    for (let i = 0; i <= 6; i++) {
+      const d = (comp * i) / 6;
       const b = v.length / 3;
-      v.push(d, y, 0);
-      const t2 = d + 0.22;
-      v.push(t2, y - 0.22 - larg * 0.28, larg, t2, y - 0.22 - larg * 0.28, -larg);
-      if (i < n) {
-        ix.push(b, b + 1, b + 3, b, b + 3, b + 2);
+      const e = 0.035 * (1 - i / 7);
+      v.push(d, nerv(d) + e, 0, d, nerv(d) - e, e, d, nerv(d) - e, -e);
+      if (i < 6) {
+        for (let k = 0; k < 3; k++) {
+          const k1 = (k + 1) % 3;
+          ix.push(b + k, b + k1, b + 3 + k, b + k1, b + 3 + k1, b + 3 + k);
+        }
       }
     }
     const g = new BufferGeometry();

@@ -112,6 +112,14 @@ export interface Nivel {
   caminho: Vector3[];
   /** Distância máxima do caminho antes de a linha puxar Tiê de volta. */
   limite: number;
+  /** Onde Tiê fica atrás do menu de título, e de onde a câmera olha. */
+  vitrine: {
+    pos: [x: number, z: number];
+    yaw: number;
+    angulo: number;
+    distancia: number;
+    altura: number;
+  };
   altura(): FuncaoAltura;
   montar(m: Mundo): void;
   etapas(m: Mundo): Etapa[];
@@ -243,6 +251,13 @@ export class Mundo {
     }
     this.roteiro = e.roteiro(this);
     this.espera = 0;
+  }
+
+  /** Volta ao começo da etapa atual. */
+  reiniciarEtapa(): void {
+    this.vento = this.ventoAlvo = 0;
+    this.eventos = [];
+    this.comecarEtapa(this.etapaAtual, true);
   }
 
   emitir(e: Evento): void {

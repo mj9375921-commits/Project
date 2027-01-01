@@ -23,10 +23,13 @@ void main() {
   vec2 d1 = vec2(0.34, 0.94);
   float o1 = dot(q, d1) * 8.2 + m2.r * 17.0 + m1.r * 30.0;
   float larg = fwidth(o1);
-  float a1 = (1.0 - smoothstep(0.7, 2.4, larg)) * smoothstep(0.62, 0.93, n.y);
-  a1 *= 0.05 + 0.16 * smoothstep(0.25, 0.75, m2.g);
+  float a0 = (1.0 - smoothstep(0.7, 2.4, larg)) * (0.07 + 0.15 * smoothstep(0.3, 0.7, m2.g));
+  float a1 = a0 * mix(0.45, 1.0, smoothstep(0.7, 0.93, n.y));
   float crista = sin(o1) + 0.35 * sin(o1 * 2.0 + 0.7);
   n.xz -= d1 * cos(o1) * a1;
+  // Ondulação suave, para ladeira grande não parecer lisa.
+  vec4 m4 = texture(uRuido, q.yx * 0.017 + 0.3);
+  n.xz += (vec2(m2.g, m4.g) - 0.5) * 0.2 + (vec2(m4.r, m2.r) - 0.5) * 0.12;
   // Grão visto de perto.
   float perto = 1.0 - smoothstep(6.0, 34.0, dist);
   n.xz += (vec2(m3.g, m3.a) - 0.5) * 0.16 * perto;
@@ -37,12 +40,13 @@ void main() {
   float molhada = 1.0 - smoothstep(uAgua + 0.15, uAgua + 1.1, vPos.y + (m2.g - 0.5) * 0.7);
   if (dist < uSombraRaio * 1.6) sombra *= sombraEm(vPos, liso);
 
-  vec3 alb = mix(uClara, uEscura, smoothstep(0.3, 0.8, m1.g) * 0.55 + (m2.r - 0.5) * 0.25);
-  alb = mix(alb, uDetalhe, (0.5 - 0.5 * crista) * a1 * 1.5);
+  vec3 alb = mix(uClara, uEscura, smoothstep(0.25, 0.8, m1.g) * 0.6 + (m2.r - 0.5) * 0.5 + (m3.g - 0.5) * 0.3 * perto);
+  alb = mix(alb, uDetalhe, (0.5 - 0.5 * crista) * a0 * 2.4);
   alb = mix(alb, alb * vec3(0.63, 0.66, 0.7), molhada * 0.75);
 
   // Terminador quente: a luz raspa na areia e fica dourada antes de sumir.
-  float dif = smoothstep(-0.08, 0.92, ndl);
+  float dif = clamp(ndl * 1.04 + 0.04, 0.0, 1.0);
+  dif *= 0.72 + 0.28 * dif;
   vec3 raspa = mix(vec3(1.18, 0.86, 0.62), vec3(1.0), smoothstep(0.0, 0.5, dif));
   vec3 luz = uCorSol * dif * raspa * mix(vec3(0.0), vec3(1.0), sombra);
   float oa = vLuz.g;

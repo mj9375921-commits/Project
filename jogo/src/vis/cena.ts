@@ -11,12 +11,25 @@ import {
   UnsignedIntType,
   Vector3,
   WebGLRenderTarget,
+  type InstancedMesh,
+  type Material,
+  type Mesh,
   type WebGLRenderer,
 } from "three";
 import type { Mundo } from "../sim/mundo";
 import { criarAgua } from "./agua";
 import { U, criarRuido } from "./base";
 import { carregarNuvens, criarCeu } from "./ceu";
+import {
+  CorrentesVisuais,
+  Fitas,
+  NoVisual,
+  PipasPerdidas,
+  Retalhos,
+} from "./entidades";
+import { Fio } from "./linha";
+import { PipasCaidas, criarObjetos } from "./objetos";
+import { Efeitos } from "./particulas";
 import { Pos } from "./pos";
 import type { Tema } from "./temas";
 import { TerrenoVisual } from "./terreno";
@@ -29,6 +42,12 @@ export interface Qualidade {
   raioSombra: number;
   /** Multiplica as distâncias de detalhe do terreno. */
   detalhe: number;
+  /** Fração das partículas. */
+  particulas: number;
+}
+
+interface Parte {
+  quadro(dt: number, m: Mundo, camera: Vector3): void;
 }
 
 /** Junta tudo que se vê em um capítulo. */
@@ -41,6 +60,12 @@ export class Cena {
   private readonly terreno: TerrenoVisual;
   private readonly alvoLuz = new Vector3();
   readonly tie: TieVisual;
+  readonly efeitos: Efeitos;
+  private readonly linha: Fio;
+  private readonly partes: Parte[] = [];
+  private readonly nos: NoVisual[] = [];
+  private readonly antes = new Vector3();
+  private readonly camVel = new Vector3();
 
   constructor(
     r: WebGLRenderer,
@@ -63,7 +88,48 @@ export class Cena {
     this.aplicarTema(az);
     this.criarSombra();
     this.tie = new TieVisual(pipa, q.detalhe >= 1);
-    this.mundo3d.add(this.tie.grupo);
+    this.efeitos = new Efeitos(m, tema, q.particulas);
+    this.linha = this.criarLinha();
+    const fitas = new Fitas(m);
+    const retalhos = new Retalhos(m);
+    const pipas = new PipasPerdidas(m);
+    const caidas = new PipasCaidas(m);
+    const correntes = new CorrentesVisuais(m);
+    this.partes.push(fitas, retalhos, pipas, caidas, correntes);
+    this.nos = m.nos.map((n) => new NoVisual(n, tema.no[0], tema.no[1]));
+    this.mundo3d.add(
+      this.tie.grupo,
+      this.efeitos.grupo,
+      this.linha.malha,
+      fitas.malha,
+      retalhos.grupo,
+      pipas.grupo,
+      caidas.grupo,
+      correntes.grupo,
+      criarObjetos(m),
+      ...this.nos.map((n) => n.grupo),
+    );
+  }
+
+  /** A linha do avô, do quarto até o fim do capítulo. */
+  private criarLinha(): Fio {
+    const c = this.m.caminho;
+    const n = Math.ceil(c.total / 2.2);
+    const pontos = Array.from({ length: n }, (_, i) => {
+      const p = c.ponto((i / (n - 1)) * c.total, new Vector3());
+      p.y = Math.max(p.y, this.m.chao(p.x, p.z) + 0.55);
+      return p;
+    });
+    const f = new Fio(n, {
+      cor: "#d31f2c",
+      largura: 0.042,
+      minimo: 1.8,
+      emite: 0.5,
+      pulsa: true,
+      balanca: 0.14,
+    });
+    f.definir(pontos);
+    return f;
   }
 
   private aplicarTema(azimute: number): void {
@@ -123,11 +189,26 @@ export class Cena {
     }
   }
 
+  /** Compila os shaders antes do primeiro quadro, para não travar depois. */
+  async aquecer(r: WebGLRenderer): Promise<void> {
+    await r.compileAsync(this.mundo3d, this.camera);
+  }
+
   /** Atualiza o que se move. `tie` e `yaw` já vêm interpolados. */
   quadro(dt: number, tie: Vector3, yaw: number): void {
     const m = this.m;
-    this.tie.quadro(dt, tie, yaw, m);
+    const camera = this.camera.position;
+    if (dt > 0) {
+      this.camVel.copy(camera).sub(this.antes).divideScalar(dt).clampLength(0, 45);
+      this.antes.copy(camera);
+    }
     U.uTempo.value = m.tempo;
+    this.tie.temPipa = (m.sinais.pipa ?? 1) > 0;
+    this.tie.quadro(dt, tie, yaw, m);
+    this.linha.malha.visible = (m.sinais.linha ?? 1) > 0;
+    for (const p of this.partes) p.quadro(dt, m, camera);
+    for (const n of this.nos) n.quadro(m.tempo);
+    this.efeitos.quadro(dt, tie, this.camVel);
     U.uVento.value = m.vento;
     U.uTie.value.copy(tie);
     m.vidas.forEach((v, i) => {
@@ -163,5 +244,12 @@ export class Cena {
     this.terreno.liberar();
     this.luz.shadow.map?.dispose();
     this.pos.liberar();
+    this.mundo3d.traverse((o) => {
+      const malha = o as Mesh;
+      if (!malha.isMesh) return;
+      malha.geometry.dispose();
+      (malha.material as Material).dispose();
+      (o as InstancedMesh).dispose?.();
+    });
   }
 }

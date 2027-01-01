@@ -3,6 +3,7 @@ import {
   BufferGeometry,
   LessEqualDepth,
   LinearFilter,
+  LinearMipmapLinearFilter,
   Mesh,
   NoColorSpace,
   RepeatWrapping,
@@ -28,9 +29,8 @@ export const carregarNuvens = async (nome: string): Promise<Texture> => {
   );
   t.colorSpace = NoColorSpace;
   t.wrapS = RepeatWrapping;
-  t.minFilter = LinearFilter;
+  t.minFilter = LinearMipmapLinearFilter;
   t.magFilter = LinearFilter;
-  t.generateMipmaps = false;
   return t;
 };
 
@@ -102,7 +102,7 @@ void main() {
   float s = dot(d, uSol);
   float borda = (1.0 - uTamanhoDisco) * 0.25;
   c += uDisco * smoothstep(uTamanhoDisco - borda, uTamanhoDisco + borda, s);
-  vec4 n = nuvensEm(d);
+  vec4 n = nuvensEm(d, 0.0);
   c = c * (1.0 - n.a) + n.rgb;
   // A cor do céu também espera o vento.
   float l = dot(c, vec3(0.3, 0.55, 0.15));

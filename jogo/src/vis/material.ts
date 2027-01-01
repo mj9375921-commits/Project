@@ -101,7 +101,7 @@ void main() {
   vec3 R = reflect(-V, n);
   float fres = pow(1.0 - max(dot(n, V), 0.0), 4.0);
   if (metal > 0.01) {
-    vec3 ceu = R.y > 0.0 ? ceuCompleto(R) : mix(uCeuBaixo, uCorChao * 2.4, smoothstep(0.0, -0.35, R.y));
+    vec3 ceu = R.y > 0.0 ? ceuCompleto(R, 5.0) : mix(uCeuBaixo, uCorChao * 2.4, smoothstep(0.0, -0.35, R.y));
     vec3 m = alb * ceu * 1.05 + ceu * fres * 0.4;
     m += uCorSol * pow(max(dot(R, uSol), 0.0), 90.0) * 5.0 * sombra;
     cor = mix(cor, m, metal);

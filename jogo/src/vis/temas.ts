@@ -36,15 +36,28 @@ export interface Tema {
   tomLuz: Color;
   brilho: number;
   raios: number;
-  poeira: { cor: Color; quantidade: number; tamanho: number; sobe: number };
+  /** `pisca` 0 é pó, 1 é vaga-lume. */
+  poeira: {
+    cor: Color;
+    quantidade: number;
+    tamanho: number;
+    sobe: number;
+    pisca: number;
+  };
+  /** Cores do emaranhado: fio principal e fios de trás. */
+  no: [string, string];
+  /** Cor do pó que Tiê levanta. */
+  po: Color;
+  /** 0 marca funda como na areia, 1 marca clara como espuma. */
+  rastroClaro: number;
 }
 
 export const TEMAS = {
   lencois: {
     ceu: "lencois",
     sol: [-122, 34],
-    corSol: cor("#ffeccf", 1.42),
-    corAmb: cor("#8db4ee", 0.56),
+    corSol: cor("#ffe9c8", 1.3),
+    corAmb: cor("#8db4ee", 0.6),
     corChao: cor("#e8cba6", 0.26),
     ceuAlto: cor("#2f6fc4", 0.95),
     ceuMeio: cor("#7fb9e6", 1.0),
@@ -57,16 +70,19 @@ export const TEMAS = {
     estrelas: 0,
     nevoa: [0.00135, 70, 0, 0.94],
     terreno: "areia",
-    chao: [cor("#f5ebdc"), cor("#ead6b8"), cor("#d2b48a")],
+    chao: [cor("#ecdfc9"), cor("#dcc39d"), cor("#b9946a")],
     agua: { raso: cor("#4fd6c4"), fundo: cor("#0f6f8c"), turva: 0.55 },
     morta: cor("#f4f1f6", 0.98),
-    exposicao: 0.9,
+    exposicao: 0.86,
     contraste: 1.06,
     saturacao: 1.12,
     tomSombra: cor("#eef0ff"),
     tomLuz: cor("#fffaf0"),
     brilho: 0.45,
     raios: 0.25,
-    poeira: { cor: cor("#fff0d0", 1.3), quantidade: 260, tamanho: 0.05, sobe: 0.15 },
+    poeira: { cor: cor("#fff0d0", 1.3), quantidade: 260, tamanho: 0.03, sobe: 0.15, pisca: 0 },
+    no: ["#c9242f", "#3b2530"],
+    po: cor("#f3e4cb"),
+    rastroClaro: 0,
   },
 } satisfies Record<string, Tema>;

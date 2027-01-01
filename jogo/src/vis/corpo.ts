@@ -206,8 +206,8 @@ const pecas = (fina: boolean): Peca[] => {
     },
     {
       campo: cabelo,
-      min: [-0.24, 0.95, -0.24],
-      max: [0.24, 1.36, 0.18],
+      min: [-0.25, 0.94, -0.3],
+      max: [0.25, 1.37, 0.19],
       passo: 0.013 * k,
       cor: (p, nn) => {
         const f = Math.hypot(p.x / 0.2, (p.y - 1.135) / 0.185, (p.z + 0.034) / 0.19);
