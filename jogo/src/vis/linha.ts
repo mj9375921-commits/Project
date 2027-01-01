@@ -38,6 +38,8 @@ export class Fio {
   constructor(
     readonly maximo: number,
     o: OpcoesLinha,
+    /** Pontos de cada fio, quando a malha guarda vários separados. */
+    private readonly pedaco = maximo,
   ) {
     const n = maximo * 2;
     this.pos = new Float32Array(n * 3);
@@ -48,7 +50,7 @@ export class Fio {
     for (let i = 0; i < maximo; i++) {
       lado[i * 2] = -1;
       lado[i * 2 + 1] = 1;
-      if (i < maximo - 1) {
+      if ((i + 1) % pedaco) {
         const a = i * 2;
         ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
       }
@@ -140,8 +142,10 @@ void main() {
     let s = 0;
     for (let i = 0; i < n; i++) {
       const p = pontos[i];
-      t.copy(pontos[Math.min(n - 1, i + 1)]).sub(pontos[Math.max(0, i - 1)]);
-      if (i > 0) s += p.distanceTo(pontos[i - 1]);
+      const comeca = i % this.pedaco === 0;
+      const acaba = (i + 1) % this.pedaco === 0 || i === n - 1;
+      t.copy(pontos[acaba ? i : i + 1]).sub(pontos[comeca ? i : i - 1]);
+      if (!comeca) s += p.distanceTo(pontos[i - 1]);
       const l = t.length() || 1;
       for (let k = 0; k < 2; k++) {
         const o = (i * 2 + k) * 3;
@@ -155,7 +159,7 @@ void main() {
       }
     }
     const g = this.malha.geometry;
-    g.setDrawRange(0, Math.max(0, n - 1) * 6);
+    g.setDrawRange(0, (n - Math.ceil(n / this.pedaco)) * 6);
     g.getAttribute("position").needsUpdate = true;
     g.getAttribute("aDir").needsUpdate = true;
     g.getAttribute("aS").needsUpdate = true;

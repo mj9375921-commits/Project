@@ -15,7 +15,7 @@ import {
   mergeVertices,
 } from "three/addons/utils/BufferGeometryUtils.js";
 import { ruido } from "../sim/matematica";
-import type { Mat } from "./escultura";
+import { grao, type Mat } from "./escultura";
 
 /** Pintado de branco puro: recebe a cor de cada instância. */
 export const TINTA = "#ffffff";
@@ -52,7 +52,7 @@ export const juntar = (gs: BufferGeometry[]): BufferGeometry =>
 export const torno = (perfil: [number, number][], lados: number): BufferGeometry =>
   new LatheGeometry(
     perfil.map(([r, y]) => new Vector2(r, y)),
-    lados,
+    Math.ceil(lados / grao),
   );
 
 export const tubo = (
@@ -62,7 +62,7 @@ export const tubo = (
   lados = 8,
   fechado = false,
 ): BufferGeometry =>
-  new TubeGeometry(new CatmullRomCurve3(pontos, fechado), passos, raio, lados, fechado);
+  new TubeGeometry(new CatmullRomCurve3(pontos, fechado), Math.ceil(passos / grao), raio, Math.max(4, Math.ceil(lados / grao)), fechado);
 
 const c = new Color();
 /** Cor com manchas suaves, para nada parecer plástico. */

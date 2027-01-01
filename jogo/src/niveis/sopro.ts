@@ -76,9 +76,9 @@ const criarAltura = (): FuncaoAltura => {
 /** Por onde se voa: x, altura, z. A linha do avô passa aqui. */
 const VOO: [x: number, y: number, z: number][] = [
   [0, 64, 1000],
-  [0, 92, 992],
-  [-4, 108, 968],
-  [-22, 99, 920],
+  [0, 86, 980],
+  [-5, 105, 952],
+  [-24, 100, 908],
   [-62, 76, 850],
   [-96, 50, 770],
   [-74, 30, 668],
@@ -132,11 +132,11 @@ const montar = (m: Mundo): void => {
   const c = m.caminho;
   const em = (x: number, y: number, z: number) => c.maisPerto(x, y, z, 1);
 
-  m.termicas.push({ base: new Vector3(0, 52, 996), altura: 54, raio: 9, forca: 19, dormindo: false, acordada: 1 });
-  const rio = (i: number, k: number, forca: number): void => {
-    m.correntes.push({ curva: new Curva(vetores(VOO.slice(i, k + 1)), 2), raio: 7, forca, dormindo: false, acordada: 1 });
+  m.termicas.push({ base: new Vector3(0, 52, 990), altura: 52, raio: 14, forca: 19, dormindo: false, acordada: 1 });
+  const rio = (i: number, k: number, forca: number, raio = 7): void => {
+    m.correntes.push({ curva: new Curva(vetores(VOO.slice(i, k + 1)), 2), raio, forca, dormindo: false, acordada: 1 });
   };
-  rio(2, 6, 25);
+  rio(0, 6, 25, 9);
   rio(8, 12, 24);
   rio(18, 24, 26);
   m.termicas.push({ base: m.noChao(-132, -6), altura: 74, raio: 11, forca: 13, dormindo: false, acordada: 1 });
@@ -287,6 +287,7 @@ const etapas = (m: Mundo): Etapa[] => {
       id: "aurora",
       inicio: INICIO.clone(),
       yaw: Math.PI,
+      feita: () => m.reviver(INICIO, 4000, 4000),
       *roteiro(): Roteiro {
         voar(2);
         m.reviver(INICIO, 4000, 70);
@@ -296,16 +297,16 @@ const etapas = (m: Mundo): Etapa[] => {
         m.escuroAlvo = 0;
         m.musica("voo");
         m.filmar(
-          new Vector3(6, 67, 1018),
-          new Vector3(3.5, 101, 1008),
-          new Vector3(0, 74, 990),
-          new Vector3(-3, 105, 964),
-          6,
+          new Vector3(4, 61, 1012),
+          new Vector3(2, 92, 972),
+          new Vector3(0, 66, 992),
+          new Vector3(-5, 101, 948),
+          3.4,
           54,
         );
         yield 1.5;
         m.emitir({ tipo: "titulo" });
-        yield 4;
+        yield 1.9;
         m.cortarCena();
         yield passou(890);
         m.fala("sop_voa");
@@ -341,7 +342,6 @@ const etapas = (m: Mundo): Etapa[] => {
         m.musica("despedida");
         j.travado = true;
         j.guia = TOPO.clone();
-        const ceu = vo.parada.clone();
         m.filmar(
           TOPO.clone().add(new Vector3(6, 1.3, 15)),
           TOPO.clone().add(new Vector3(3.4, 0.9, 9.4)),
@@ -362,33 +362,47 @@ const etapas = (m: Mundo): Etapa[] => {
         m.emitir({ tipo: "puxao" });
         m.fala("sop_puxoes");
         yield segurar(4.4);
+        // De frente, de perto: é com ela que ele fala.
+        m.filmar(
+          TOPO.clone().add(new Vector3(1.45, 1.3, -3.1)),
+          TOPO.clone().add(new Vector3(0.95, 1.22, -2.3)),
+          TOPO.clone().add(new Vector3(-0.06, 1.14, 0)),
+          TOPO.clone().add(new Vector3(-0.05, 1.18, 0)),
+          10,
+          36,
+        );
+        yield 0.9;
         m.emitir({ tipo: "voz" });
         m.fala("sop_voz");
         m.sinais.segura = 0;
-        yield 1.2;
+        yield 1.6;
         // O jogo espera o tempo que for.
         let t = 0;
         yield () => {
-          if (++t === 60 * 22) m.fala("sop_sempressa");
+          if (++t === 60 * 2.6) m.sinais.olhos = 1;
+          if (t === 60 * 22) m.fala("sop_sempressa");
           return !m.segurando;
         };
         m.sinais.solta = 1;
-        vo.rumo = ceu.clone().add(new Vector3(-20, 260, -900));
+        m.sinais.olhos = 0;
+        // Vai para dentro do sol.
+        vo.rumo = TOPO.clone().add(new Vector3(-16, 205, -980));
         m.emitir({ tipo: "som", nome: "solta" });
         m.musica("final");
         m.filmar(
           TOPO.clone().add(new Vector3(3.4, 0.9, 9.4)),
           TOPO.clone().add(new Vector3(2, 0.7, 11.5)),
           TOPO.clone().add(new Vector3(0.6, 5.4, -12)),
-          TOPO.clone().add(new Vector3(-0.5, 9, -14)),
-          12,
+          TOPO.clone().add(new Vector3(-0.5, 5, -14)),
+          13,
           50,
         );
-        yield 2.4;
+        yield 3.2;
         m.sinais.mao = 0;
-        yield 2;
+        yield 2.6;
         vo.rir();
-        yield 7.5;
+        m.emitir({ tipo: "resposta", pos: vo.pos.clone(), notas: 2 });
+        yield 7.4;
         m.sinais.claro = 1;
         m.escuroAlvo = 1;
         yield 2.4;

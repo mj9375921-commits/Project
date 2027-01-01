@@ -57,13 +57,25 @@ const ARESTAS = [
   [0, 4], [1, 5], [2, 6], [3, 7],
 ];
 
+/** Tamanho dos triângulos das peças, em relação ao normal. */
+export let grao = 1;
+
+/** Faz a peça com triângulos `k` vezes maiores, para ver de longe. */
+export const maisLeve = <T>(k: number, peca: () => T): T => {
+  grao = k;
+  const g = peca();
+  grao = 1;
+  return g;
+};
+
 /** Transforma um volume em malha lisa (surface nets). */
 export const esculpir = (
   campo: Campo,
   min: Vector3,
   max: Vector3,
-  passo: number,
+  lado: number,
 ): BufferGeometry => {
+  const passo = lado * grao;
   const nx = Math.ceil((max.x - min.x) / passo) + 2;
   const ny = Math.ceil((max.y - min.y) / passo) + 2;
   const nz = Math.ceil((max.z - min.z) / passo) + 2;

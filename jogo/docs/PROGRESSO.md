@@ -30,7 +30,10 @@ npm run build    # sai em jogo/dist
 | Capítulo 1, Lençóis | pronto |
 | Capítulo 2, Maré | pronto |
 | Capítulo 3, Retalhos | pronto |
-| Capítulos 4 a 6 e epílogo | a fazer |
+| Capítulo 4, Mata | pronto |
+| Capítulo 5, O Nó | pronto |
+| Capítulo 6, Sopro | pronto |
+| Epílogo | a fazer |
 | Publicação | a fazer |
 
 Cada capítulo tem um arquivo em `src/niveis` (lugar e roteiro) e um tema em

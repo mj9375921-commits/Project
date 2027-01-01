@@ -1,6 +1,7 @@
 import { Color, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Quaternion, Vector3, type PerspectiveCamera } from "three";
 import { limitar, sorteio, suave } from "../sim/matematica";
 import type { Mundo } from "../sim/mundo";
+import { maisLeve } from "./escultura";
 import { formaDe } from "./formas";
 import { Fio } from "./linha";
 import { materialSolido } from "./material";
@@ -39,7 +40,8 @@ export class SoproVisual {
   private readonly veus: Veus;
   private yaw = Math.PI;
   private arfa = 0;
-  private solta = 0;
+  /** Distância entre dois pontos da linha esticada. */
+  private trecho = 0;
 
   constructor(
     m: Mundo,
@@ -58,11 +60,11 @@ export class SoproVisual {
     g.setAttribute("aTinta", tinta);
     this.lacos = new InstancedMesh(g, materialSolido({ instancias: true, dupla: true }), LACOS);
     this.lacos.frustumCulled = false;
-    this.linha = new Fio(LINHA, { cor: "#d31f2c", largura: 0.03, minimo: 1.7, emite: 0.55, pulsa: true });
+    this.linha = new Fio(LINHA, { cor: "#d31f2c", largura: 0.014, minimo: 2.1, emite: 0.55, pulsa: true });
     for (const p of this.elos) p.copy(m.vo!.pos);
 
     const r = sorteio(70);
-    const casco = formaDe("jangada")!.clone();
+    const casco = maisLeve(2, () => formaDe("jangada")!);
     const cores = new InstancedBufferAttribute(new Float32Array(BARCOS * 4), 4);
     ["#fdfbf5", "#f4d9a6", "#e7b7a0", "#cfe0ea"].forEach((cor, i, l) => {
       c.set(cor);
@@ -105,10 +107,10 @@ export class SoproVisual {
     const t = m.tempo;
     const g = this.pipa.grupo;
     const vel = Math.hypot(vo.vel.x, vo.vel.z);
-    // Parada, encara Tiê; em movimento, mostra as costas para quem segue.
-    if (vo.parada && !vo.rumo) this.yaw = giro(this.yaw, 0, 2 * dt);
+    // Parada ou indo embora, encara Tiê; no voo, mostra as costas para quem segue.
+    if (vo.parada) this.yaw = giro(this.yaw, 0, 2 * dt);
     else if (vel > 2) this.yaw = giro(this.yaw, Math.atan2(vo.vel.x, vo.vel.z) + Math.PI, 3 * dt);
-    this.arfa += (-0.35 - 0.55 * limitar(vel / 26, 0, 1) - this.arfa) * Math.min(1, 3 * dt);
+    this.arfa += (-0.35 - 0.55 * limitar(vo.parada ? 0 : vel / 26, 0, 1) - this.arfa) * Math.min(1, 3 * dt);
     g.position.copy(vo.pos);
     const risada = vo.ri > 0 ? Math.sin(vo.ri * 40) * 0.32 * vo.ri : 0;
     g.rotation.set(
@@ -144,33 +146,33 @@ export class SoproVisual {
     this.lacos.instanceMatrix.needsUpdate = true;
   }
 
-  /** Da mão de Tiê até a pipa. Depois de solta, a ponta sobe atrás dele. */
+  /** Da mão de Tiê até a pipa. Depois de solta, a pipa puxa a linha para o céu. */
   private moverLinha(dt: number, m: Mundo): void {
-    const vo = m.vo!;
     const t = m.tempo;
-    if (m.sinais.solta) this.solta += dt;
-    this.tie.mao(a);
-    if (this.solta > 0) {
-      const k = suave(0, 5, this.solta);
-      b.copy(vo.pos);
-      b.y -= 26;
-      b.z += 16;
-      // Um instante parada no ar antes de ir.
-      a.y += 0.5 * suave(0, 1.2, this.solta);
-      a.lerp(b, k * k);
-    }
-    const longe = a.distanceTo(vo.pos);
-    const barriga = (m.sinais.mao ? 0.03 : 0.08) * longe;
-    for (let i = 0; i < LINHA; i++) {
-      const k = i / (LINHA - 1);
-      const arco = Math.sin(k * Math.PI);
-      const p = this.pontos[i].lerpVectors(a, vo.pos, k);
-      p.y -= arco * barriga;
-      p.x += arco * Math.sin(t * 1.4 + k * 5) * 0.022 * longe;
-      p.y = Math.max(p.y + arco * Math.sin(t * 2.1 + k * 7) * 0.012 * longe, m.chao(p.x, p.z) + 0.15);
+    const fim = this.pontos[LINHA - 1].copy(m.vo!.pos);
+    if (m.sinais.solta) {
+      for (let i = LINHA - 2; i >= 0; i--) {
+        const p = this.pontos[i];
+        p.y -= 0.7 * dt;
+        p.x += Math.sin(t * 1.7 + i * 0.3) * 0.9 * dt;
+        b.subVectors(p, this.pontos[i + 1]);
+        const d = b.length();
+        if (d > this.trecho) p.copy(this.pontos[i + 1]).addScaledVector(b, this.trecho / d);
+      }
+    } else {
+      this.tie.mao(a);
+      const longe = a.distanceTo(fim);
+      const barriga = (m.sinais.mao ? 0.03 : 0.08) * longe;
+      for (let i = 0; i < LINHA - 1; i++) {
+        const k = i / (LINHA - 1);
+        const arco = Math.sin(k * Math.PI);
+        const p = this.pontos[i].lerpVectors(a, fim, k);
+        p.x += arco * Math.sin(t * 1.4 + k * 5) * 0.022 * longe;
+        p.y = Math.max(p.y + arco * (Math.sin(t * 2.1 + k * 7) * 0.012 * longe - barriga), m.chao(p.x, p.z) + 0.15);
+      }
+      this.trecho = (longe * 1.02) / (LINHA - 1);
     }
     this.linha.definir(this.pontos);
-    this.linha.malha.visible = (m.sinais.pipa ?? 1) > 0;
   }
 
   private moverBarcos(dt: number, m: Mundo): void {

@@ -37,7 +37,7 @@ import { FarolVisual } from "./farol";
 import { Fio } from "./linha";
 import { MaquinaVisual } from "./maquina";
 import { ACENDE, MataVisual, criarDossel } from "./mata";
-import { PipasCaidas, criarObjetos } from "./objetos";
+import { PipasCaidas, Objetos } from "./objetos";
 import { NoveloVisual } from "./novelo";
 import { criarCristas } from "./ondas";
 import { Efeitos } from "./particulas";
@@ -133,12 +133,14 @@ export class Cena {
     const retalhos = new Retalhos(m);
     const pipas = new PipasPerdidas(m);
     const caidas = new PipasCaidas(m);
+    const objetos = new Objetos(m, { mata: ACENDE, cinza: "emite *= vidaEm(vPos).x;" }[tema.terreno as string]);
+    this.daVista.push(caidas, objetos);
     const correntes = new CorrentesVisuais(m);
     this.raias = new Raias(m, this.efeitos.estouros);
     const farol = new FarolVisual(m);
     const lanternas = new LanternasVisuais(m);
     const cortantes = new CortantesVisuais(m);
-    this.partes.push(fitas, retalhos, pipas, caidas, correntes, this.raias, farol, lanternas, cortantes);
+    this.partes.push(fitas, retalhos, pipas, correntes, this.raias, farol, lanternas, cortantes);
     this.nos = m.nos.map((n) => new NoVisual(n, tema.no[0], tema.no[1]));
     const solidos = [
       this.tie.grupo,
@@ -146,7 +148,7 @@ export class Cena {
       pipas.grupo,
       caidas.grupo,
       this.raias.grupo,
-      criarObjetos(m, { mata: ACENDE, cinza: "emite *= vidaEm(vPos).x;" }[tema.terreno as string]),
+      objetos.grupo,
       ...this.nos.map((n) => n.grupo),
     ];
     this.mundo3d.add(this.efeitos.grupo, fitas.malha, retalhos.grupo, correntes.grupo, farol.grupo, ...solidos);

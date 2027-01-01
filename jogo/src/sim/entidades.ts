@@ -317,7 +317,7 @@ export class PipaDoVo {
     if (this.rumo) {
       a.copy(this.rumo).sub(this.pos);
       const d = a.length() || 1;
-      this.vel.lerp(a.multiplyScalar(26 / d), 1 - Math.exp(-0.5 * dt));
+      this.vel.lerp(a.multiplyScalar(17 / d), 1 - Math.exp(-0.4 * dt));
       this.pos.addScaledVector(this.vel, dt);
       this.pos.x += Math.cos(t * 1.1) * 3 * dt;
       return;

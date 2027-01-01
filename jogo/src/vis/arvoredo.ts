@@ -19,6 +19,7 @@ import { MEDIDAS } from "../sim/objetos";
 import { BORDADO, texturaBordado } from "./bordado";
 import { pintar } from "./escultura";
 import { materialSolido } from "./material";
+import { texturaAlgodao } from "./nuvem";
 import { juntar, mover, tubo } from "./pecas";
 
 const A = MEDIDAS.arvore;
@@ -112,7 +113,7 @@ export class Arvoredo {
   constructor(
     m: Mundo,
     /** As árvores têm bordado que acende com o assobio. */
-    acende: boolean,
+    private readonly acende: boolean,
   ) {
     const lista = m.objetos.filter((o) => o.tipo === "arvore");
     this.matrizes = lista.map((o) => new Matrix4().compose(o.pos, o.rot, o.esc));
@@ -122,8 +123,8 @@ export class Arvoredo {
     );
     const material = materialSolido({
       instancias: true,
-      uniforms: { uBordado: { value: texturaBordado() } },
-      declara: BORDADO,
+      uniforms: { uBordado: { value: texturaBordado() }, ...(!acende && { uAlgodao: { value: texturaAlgodao() } }) },
+      declara: BORDADO + (acende ? "" : "uniform mediump sampler3D uAlgodao;"),
       base: /* glsl */ `
   float aceso = ${acende ? "acesoEm(vPos)" : "0.0"};
   vec3 acende = vec3(0.0);
@@ -139,6 +140,18 @@ export class Arvoredo {
     // Copa em cima da câmera desmancha, para não tapar Tiê.
     if (dist < 4.0 + 16.0 * fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453)) discard;
     // Copa de lã, com flores que abrem quando a luz chega.
+${
+      acende
+        ? ""
+        : `
+    // De dia se vê cada tufo de folhas.
+    vec4 tufo = texture(uAlgodao, vPos / 24.0);
+    vec4 folha = texture(uAlgodao, vPos.zxy / 7.0);
+    n = normalize(n - (tufo.rgb - 0.5) * 1.5 - (folha.gbr - 0.5) * 1.3);
+    alb *= vec3(3.3, 2.5, 1.0) * mix(0.4, 1.25, tufo.a) * mix(0.55, 1.2, folha.a);
+    // Contorno de folhas, não de polígono.
+    if (dot(normalize(vNor), V) < 0.5 * folha.a - 0.06) discard;`
+    }
     vec4 la = texture(uRuido, vLocal.xz * 0.11 + vLocal.y * vec2(0.09, 0.06) + vSorte * 3.0);
     alb *= 0.55 + 0.9 * la.g;
     n = normalize(n + (vec3(la.a, la.g, la.r) - 0.5) * 0.7);
@@ -148,7 +161,7 @@ export class Arvoredo {
     vec2 f = fract(q) - 0.5 - (vec2(fract(h * 17.0), fract(h * 31.0)) - 0.5) * 0.6;
     float flor = smoothstep(0.2, 0.06, length(f)) * step(0.62, h) * smoothstep(0.0, 0.5, n.y);
     vec3 corFlor = mix(vec3(1.0, 0.36, 0.6), vec3(1.0, 0.74, 0.3), step(0.8, h));
-    alb = mix(alb, corFlor * 0.4, flor);
+    alb = mix(alb, corFlor * ${acende ? "0.4" : "0.9"}, flor);
     acende = corFlor * flor * aceso * 0.9;
   }
   emite = 0.0;`,
@@ -171,7 +184,9 @@ export class Arvoredo {
     for (let i = 0; i < this.esferas.length; i++) {
       const e = this.esferas[i];
       const d = Math.hypot(e.center.x - camera.position.x, e.center.z - camera.position.z);
-      const n = e.radius > A.altura ? GIGANTE : NIVEIS.findIndex((k) => d < k.ate);
+      const perto = NIVEIS.findIndex((k) => d * A.altura * 0.64 < k.ate * e.radius);
+      // Vista de cima e de dia, a copa precisa do contorno mais redondo.
+      const n = e.radius > A.altura || (!this.acende && perto === 0) ? GIGANTE : perto;
       // As de perto ficam mesmo fora da tela: a sombra delas aparece.
       if (n < 0 || (n === 2 && !this.corte.intersectsSphere(e))) continue;
       const malha = this.malhas[n];

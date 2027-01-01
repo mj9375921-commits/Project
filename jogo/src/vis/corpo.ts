@@ -42,6 +42,9 @@ const OSSOS = [
   ["coxaD", 0, -0.06, 0.55, 0],
   ["canelaD", 13, -0.06, 0.31, 0],
   ["peD", 14, -0.06, 0.065, 0],
+  // Achatam para piscar.
+  ["olhos", 3, 0, 1.058, 0.1],
+  ["brilho", 3, 0, 1.077, 0.1],
 ] as const;
 
 export type Osso = (typeof OSSOS)[number][0];
@@ -329,7 +332,7 @@ const rosto4 = (): Peca[] => {
         0.036,
         "#160c08",
         [1, 0, 0, 0],
-        "cabeca",
+        "olhos",
       ),
       simples(
         elipse([x + 0.007, 1.077, 0.1155], [0.0066, 0.0078, 0.0045]),
@@ -337,7 +340,7 @@ const rosto4 = (): Peca[] => {
         0.011,
         "#ffffff",
         [0, 0, 0.12, 0],
-        "cabeca",
+        "brilho",
       ),
       simples(
         membro(
@@ -376,7 +379,7 @@ const pesar = (g: BufferGeometry, ossos: Peca["ossos"]): void => {
       ? []
       : ossos.map((o) => {
           const i = INDICE[o];
-          const filho = OSSOS.findIndex((f) => f[1] === i && f[0] !== "bracoE" && f[0] !== "bracoD");
+          const filho = OSSOS.findIndex((f) => f[1] === i && f[0] !== "bracoE" && f[0] !== "bracoD" && f[0] !== "olhos" && f[0] !== "brilho");
           const de = bind(i);
           const ate =
             filho >= 0

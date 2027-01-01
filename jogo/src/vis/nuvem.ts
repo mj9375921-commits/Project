@@ -6,9 +6,8 @@ import {
   InstancedMesh,
   LinearFilter,
   LinearMipmapLinearFilter,
-  Matrix4,
+  Mesh,
   PlaneGeometry,
-  Quaternion,
   RepeatWrapping,
   Vector3,
   type BufferAttribute,
@@ -84,23 +83,27 @@ uniform mediump sampler3D uAlgodao;
 vec3 corNuvem(vec3 p, vec3 liso, vec3 V, float dist, vec3 tom, float sol, float aberto) {
   vec3 q = p + uTempo * vec3(0.25, 0.0, 0.7);
   float medio = 1.0 - smoothstep(120.0, 520.0, dist);
-  float perto = 1.0 - smoothstep(20.0, 90.0, dist);
+  float perto = 1.0 - smoothstep(25.0, 110.0, dist);
   vec4 a = texture(uAlgodao, q / 128.0);
   vec4 b = texture(uAlgodao, q.zxy / 47.0);
-  vec4 c = texture(uAlgodao, q.yzx / 15.0);
-  vec3 incl = (a.rgb - 0.5) * 1.5 + (b.gbr - 0.5) * 1.5 * medio + (c.brg - 0.5) * 1.0 * perto;
+  vec4 c = vec4(0.5), d = vec4(0.5);
+  if (perto > 0.0) {
+    c = texture(uAlgodao, q.yzx / 15.0);
+    d = texture(uAlgodao, q / 4.9);
+  }
+  vec3 incl = (a.rgb - 0.5) * 1.5 + (b.gbr - 0.5) * 1.5 * medio + ((c.brg - 0.5) * 1.1 + (d.rgb - 0.5) * 0.8) * perto;
   vec3 n = normalize(liso - incl);
   float vinco = mix(0.66, 1.08, smoothstep(0.1, 0.85, a.a)) * mix(1.0, mix(0.72, 1.1, smoothstep(0.1, 0.9, b.a)), medio);
-  vinco *= mix(1.0, mix(0.84, 1.08, c.a), perto);
-  float dif = smoothstep(-0.55, 0.95, dot(n, uSol)) * sol;
+  vinco *= mix(1.0, mix(0.8, 1.1, c.a) * mix(0.86, 1.1, d.a), perto);
+  float dif = clamp((dot(n, uSol) + 0.42) / 1.42, 0.0, 1.0) * sol * mix(0.55, 1.0, vinco);
   vec3 cor = tom * (uCorSol * dif + mix(uCorChao, uCorAmb, n.y * 0.5 + 0.5) * mix(0.5, 1.0, aberto) * vinco);
   // Contra o sol, o que é fino acende por dentro.
   float contra = pow(max(dot(-V, uSol), 0.0), 2.5);
-  float fina = pow(1.0 - max(dot(n, V), 0.0), 2.0);
-  cor += uCorSol * tom * contra * (0.08 + 0.8 * fina) * (0.3 + 0.7 * sol) * aberto * vinco;
+  float fina = pow(1.0 - max(dot(normalize(mix(liso, n, 0.3)), V), 0.0), 2.2);
+  cor += uCorSol * tom * contra * (0.1 + 0.6 * fina) * (0.3 + 0.7 * sol) * aberto * vinco;
   // Silhueta de algodão, sem corte seco contra o céu.
-  float beira = pow(1.0 - max(dot(liso, V), 0.0), 4.0);
-  return mix(cor, ceuCor(-V), beira * 0.55 * smoothstep(12.0, 90.0, dist));
+  float beira = pow(1.0 - max(dot(liso, V), 0.0), 3.0) * mix(0.6, 1.0, b.a);
+  return mix(cor, ceuCor(-V), beira * 0.7 * smoothstep(12.0, 90.0, dist));
 }
 `;
 
@@ -137,9 +140,9 @@ const arco = (): BufferGeometry => {
     bolas.push(bola(Math.cos(g) * 25, Math.sin(g) * 22, (r() - 0.5) * 4, grossa));
     for (let k = 0; k < 6; k++) {
       const a = r() * 6.28;
-      const fora = grossa * (0.75 + 0.35 * r());
+      const fora = grossa * (0.7 + 0.25 * r());
       const d = 25 + Math.cos(a) * fora;
-      bolas.push(bola(Math.cos(g) * d, Math.sin(g) * (d - 3), Math.sin(a) * fora + (r() - 0.5) * 3, 1.5 + 2.3 * r()));
+      bolas.push(bola(Math.cos(g) * d, Math.sin(g) * (d - 3), Math.sin(a) * fora, 1.9 + 2.3 * r()));
     }
   }
   return algodao(bolas, 1.15);
@@ -162,16 +165,16 @@ const torre = (semente: number): BufferGeometry => {
       bolas.push(bola(Math.cos(a) * d + Math.cos(g) * w, k * 60 + sobe * raio * 0.92, Math.sin(a) * d + Math.sin(g) * w, raio * (0.3 + 0.22 * r())));
     }
   }
-  return algodao(bolas, 1.9);
+  return algodao(bolas, 2.7);
 };
 
 const ARCOS: [x: number, y: number, z: number, esc: number][] = [
-  [-62, 76, 850, 1],
-  [-90, 40, 715, 0.8],
-  [50, 58, 262, 0.95],
-  [-108, 50, 90, 1.1],
-  [74, 40, -478, 0.9],
-  [-84, 78, -704, 1],
+  [-62, 76, 850, 2.1],
+  [-90, 40, 715, 1.8],
+  [50, 58, 262, 2],
+  [-108, 50, 90, 2.3],
+  [74, 40, -478, 1.9],
+  [-84, 78, -704, 2.1],
 ];
 
 const criarMaterialNuvem = (): ReturnType<typeof criarMaterial> =>
@@ -182,10 +185,9 @@ const criarMaterialNuvem = (): ReturnType<typeof criarMaterial> =>
 varying vec3 vPos, vNor;
 varying float vAlto;
 void main() {
-  mat4 mm = modelMatrix * instanceMatrix;
-  vec4 w = mm * vec4(position, 1.0);
+  vec4 w = modelMatrix * vec4(position, 1.0);
   vPos = w.xyz;
-  vNor = mat3(mm) * normal;
+  vNor = mat3(modelMatrix) * normal;
   vAlto = clamp(position.y / 30.0, 0.0, 1.0);
   gl_Position = projectionMatrix * viewMatrix * w;
 }`,
@@ -201,10 +203,7 @@ void main() {
   float grao = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
   V /= dist;
   vec3 liso = normalize(vNor) * (gl_FrontFacing ? 1.0 : -1.0);
-  // A beirada é de fiapo: some aos poucos, não corta. Por trás dela há mais nuvem.
-  float fiapo = texture(uAlgodao, vPos.zxy / 11.0).a * 0.5;
-  float cheia = gl_FrontFacing ? smoothstep(0.02, 0.3 + fiapo, dot(liso, V)) : smoothstep(0.1, 0.5, dot(liso, V));
-  if (grao > smoothstep(5.0, 26.0, dist) * cheia) discard;
+  if (grao > smoothstep(3.0, 11.0, dist)) discard;
   vec3 cor = corNuvem(vPos, liso, V, dist, uTom, 1.0, 0.72 + 0.28 * vAlto);
   gl_FragColor = vec4(nevoa(viver(cor, vPos), vPos), 1.0);
 }`,
@@ -214,30 +213,24 @@ void main() {
 export const criarNuvensDePe = (m: Mundo): Group => {
   const grupo = new Group();
   const material = criarMaterialNuvem();
-  const mm = new Matrix4();
-  const giro = new Quaternion();
-  const cima = new Vector3(0, 1, 0);
   const t = new Vector3();
-  const por = (g: BufferGeometry, lugares: { pos: Vector3; yaw: number; esc: number }[]): void => {
-    const malha = new InstancedMesh(g, material, lugares.length);
-    lugares.forEach((l, i) => {
-      malha.setMatrixAt(i, mm.compose(l.pos, giro.setFromAxisAngle(cima, l.yaw), new Vector3(l.esc, l.esc, l.esc)));
-    });
-    malha.computeBoundingSphere();
+  const por = (g: BufferGeometry, pos: Vector3, yaw: number, esc: number): void => {
+    const malha = new Mesh(g, material);
+    malha.position.copy(pos);
+    malha.rotation.y = yaw;
+    malha.scale.setScalar(esc);
     grupo.add(malha);
   };
-  por(
-    arco(),
-    ARCOS.map(([x, y, z, esc]) => {
-      const s = m.caminho.maisPerto(x, y, z, 1);
-      const pos = m.caminho.ponto(s, new Vector3());
-      m.caminho.tangente(s, t);
-      pos.y -= 9 * esc;
-      return { pos, yaw: Math.atan2(t.x, t.z), esc };
-    }),
-  );
+  const arcada = arco();
+  for (const [x, y, z, esc] of ARCOS) {
+    const s = m.caminho.maisPerto(x, y, z, 1);
+    const pos = m.caminho.ponto(s, new Vector3());
+    m.caminho.tangente(s, t);
+    pos.y -= 9 * esc;
+    por(arcada, pos, Math.atan2(t.x, t.z), esc);
+  }
+  const torres = [torre(7), torre(23)];
   const r = sorteio(515);
-  const torres: { pos: Vector3; yaw: number; esc: number }[] = [];
   for (let i = 0; i < 26; i++) {
     const s = ((i + r()) / 26) * m.caminho.total;
     const p = m.caminho.ponto(s, new Vector3());
@@ -246,14 +239,8 @@ export const criarNuvensDePe = (m: Mundo): Group => {
     const lado = (i % 2 ? 1 : -1) * (86 + 58 * esc + 120 * r());
     // Nada de torre na frente do sol, no fim.
     if (p.z < -560 && Math.abs(lado) < 190) continue;
-    torres.push({
-      pos: m.noChao(p.x - t.z * lado, p.z + t.x * lado, -14),
-      yaw: r() * 6.28,
-      esc,
-    });
+    por(torres[(i >> 1) % 2], m.noChao(p.x - t.z * lado, p.z + t.x * lado, -14), r() * 6.28, esc);
   }
-  por(torre(7), torres.filter((_, i) => i % 2 === 0));
-  por(torre(23), torres.filter((_, i) => i % 2 === 1));
   return grupo;
 };
 

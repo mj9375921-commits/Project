@@ -94,6 +94,10 @@ export class TieVisual {
   temPipa = true;
   /** Mão esticada para cima, segurando a linha na despedida. */
   private segura = 0;
+  /** Segundos até a próxima piscada; negativo durante ela. */
+  private pisca = 2;
+  /** Olhos fechados de propósito. */
+  private fechados = 0;
 
   constructor(pipa: string, fina: boolean) {
     this.malha = criarCorpo(fina);
@@ -153,6 +157,7 @@ export class TieVisual {
     this.relogio += dt;
     this.assobio = Math.max(0, this.assobio - dt);
     this.segura = aproximar(this.segura, m.sinais.mao ?? 0, dt / 0.6);
+    this.fechados = aproximar(this.fechados, m.sinais.olhos ?? 0, dt / 1.1);
     this.definirAlvo(j, m);
     const rapido = j.estado === "chao" ? 18 : 11;
     this.pose.seguir(this.alvo, rapido, dt);
@@ -160,11 +165,20 @@ export class TieVisual {
     this.corpo.position.copy(pos);
     this.inclinar(dt, j, yaw);
     this.marionete.aplicar(this.pose);
+    this.piscar(dt);
     this.corpo.updateMatrixWorld(true);
 
     this.moverPipa(dt, j);
     this.moverPanos(dt, j, m, pos);
     this.moverLacos(dt, j);
+  }
+
+  private piscar(dt: number): void {
+    this.pisca -= dt;
+    if (this.pisca < -0.17) this.pisca = 1.8 + 3.6 * Math.random();
+    const k = Math.max(this.fechados, this.pisca < 0 ? Math.sin((-this.pisca / 0.17) * Math.PI) : 0);
+    this.marionete.osso("olhos").scale.y = 1 - 0.9 * k;
+    this.marionete.osso("brilho").scale.y = Math.max(0, 1 - 2 * k);
   }
 
   /** Corpo inteiro: ângulo da ladeira, do mergulho e da curva. */
@@ -276,7 +290,7 @@ export class TieVisual {
       a.cotovelo.set(0.7, -0.6, 0.2);
     }
     if (this.segura > 0) {
-      a.maoD.lerp(v.set(-0.07, 1.36, 0.14), this.segura);
+      a.maoD.lerp(v.set(-0.27, 1.2, 0.13), this.segura);
       a.giroCabeca.x -= 0.45 * this.segura;
     }
   }
