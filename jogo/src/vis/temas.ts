@@ -52,7 +52,7 @@ export interface Tema {
   rastroClaro: number;
 }
 
-export const TEMAS = {
+export const TEMAS: Record<string, Tema> = {
   lencois: {
     ceu: "lencois",
     sol: [-122, 34],
@@ -85,4 +85,4 @@ export const TEMAS = {
     po: cor("#f3e4cb"),
     rastroClaro: 0,
   },
-} satisfies Record<string, Tema>;
+};

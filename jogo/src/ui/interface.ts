@@ -444,5 +444,5 @@ ${this.pilha.includes("pausa") ? "" : '<h3>Progresso</h3><button type="button" c
 const CREDITOS = `
 <h3>Jogo</h3><p>História, mundo, música e código feitos por Claude, da Anthropic, para quem pediu o melhor jogo possível.</p>
 <h3>Voz do Vô Bento</h3><p>Uma frase, feita com ElevenLabs.</p>
-<h3>Instrumentos</h3><p>Violão, flauta, violoncelo, harpa, contrabaixo e harmônio do projeto tonejs-instruments, de Nicholaus P. Brosowsky, licença CC BY 3.0. As notas foram cortadas e convertidas.</p>
+<h3>Instrumentos</h3><p>Violão, flauta, violoncelo, harpa, contrabaixo, harmônio, violino e clarinete vêm do projeto tonejs-instruments (github.com/Makefully-Studios/tonejs-instruments), licença CC BY 3.0. As notas foram cortadas e convertidas.</p>
 <h3>Ferramentas</h3><p>three.js, licença MIT. Letras Alegreya e Alegreya Sans, da Huerta Tipográfica, licença SIL OFL 1.1.</p>`;

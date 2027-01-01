@@ -28,7 +28,9 @@ export type Dica =
   | "mergulhar"
   | "assobiar"
   | "no"
+  | "montar"
   | "raia"
+  | "pontas"
   | "puxar"
   | "segurar";
 
@@ -121,6 +123,8 @@ export interface Nivel {
     altura: number;
   };
   altura(): FuncaoAltura;
+  /** Onde o chão é de outro tipo (areia no mar, rua no morro), de 0 a 1. */
+  mascara?: { piso: Piso; em(x: number, z: number): number };
   montar(m: Mundo): void;
   etapas(m: Mundo): Etapa[];
 }
@@ -183,7 +187,6 @@ export class Mundo {
   escuroAlvo = 0;
   tomada: Tomada | null = null;
   readonly atritoEscorrega: number;
-  readonly pisoTerreno: Piso;
   /** Desenho muda conforme o roteiro (luzes da cidade, mata acesa...). */
   readonly sinais: Record<string, number> = {};
   etapaAtual = 0;
@@ -211,7 +214,6 @@ export class Mundo {
     );
     this.caminho = new Curva(nivel.caminho, 3);
     this.atritoEscorrega = nivel.atrito;
-    this.pisoTerreno = nivel.piso;
   }
 
   get montarias(): readonly Montaria[] {
@@ -323,6 +325,11 @@ export class Mundo {
     this.tomada = null;
     this.jogador.travado = false;
     this.jogador.guia = null;
+  }
+
+  pisoEm(x: number, z: number): Piso {
+    const k = this.nivel.mascara;
+    return k && k.em(x, z) > 0.5 ? k.piso : this.nivel.piso;
   }
 
   /** Altura do chão com objetos, para posicionar coisas. */
@@ -471,10 +478,12 @@ export class Mundo {
   private coletar(dt: number): void {
     const p = v.copy(this.jogador.pos);
     p.y += 0.9;
+    // Em cima da arraia as coisas passam depressa: o braço fica mais comprido.
+    const longe = this.jogador.estado === "montado" ? 3 : 1;
     this.relogioFita += dt;
     if (this.relogioFita > 1.6) this.seguida = 0;
     for (let i = 0; i < this.fitas.length; i++) {
-      if (this.fitaPega[i] || this.fitas[i].distanceToSquared(p) > 7.3) {
+      if (this.fitaPega[i] || this.fitas[i].distanceToSquared(p) > 7.3 * longe) {
         continue;
       }
       this.fitaPega[i] = true;
@@ -491,11 +500,11 @@ export class Mundo {
       });
     }
     for (const r of this.retalhos) {
-      if (r.pego || !r.visivel || r.pos.distanceToSquared(p) > 6.8) continue;
+      if (r.pego || !r.visivel || r.pos.distanceToSquared(p) > 6.8 * longe) continue;
       this.pegarRetalho(r);
     }
     for (const q of this.pipas) {
-      if (q.pega || q.pos.distanceToSquared(p) > 6.8) continue;
+      if (q.pega || q.pos.distanceToSquared(p) > 6.8 * longe) continue;
       q.pega = true;
       this.emitir({ tipo: "pipaPerdida", id: q.id, pos: q.pos.clone() });
     }

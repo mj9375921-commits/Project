@@ -3,11 +3,11 @@ import notas from "./notas.json";
 export type Instrumento = keyof typeof notas;
 export const INSTRUMENTOS = Object.keys(notas) as Instrumento[];
 
-/** Lê os instrumentos antes do primeiro toque na tela. */
-export const carregarInstrumento = async (i: Instrumento): Promise<AudioBuffer> => {
-  const r = await fetch(`${import.meta.env.BASE_URL}som/${i}.mp3`);
-  const dados = await r.arrayBuffer();
-  return new OfflineAudioContext(1, 1, 44100).decodeAudioData(dados);
+/** Lê um arquivo de public/som. Funciona antes do primeiro toque na tela. */
+export const carregarArquivo = async (nome: string): Promise<AudioBuffer> => {
+  const r = await fetch(`${import.meta.env.BASE_URL}som/${nome}.mp3`);
+  if (!r.ok) throw new Error(`Falta o som ${nome}`);
+  return new OfflineAudioContext(1, 1, 44100).decodeAudioData(await r.arrayBuffer());
 };
 
 export const hz = (midi: number): number => 440 * 2 ** ((midi - 69) / 12);
@@ -16,18 +16,32 @@ interface OpcoesNota {
   forca?: number;
   ataque?: number;
   solta?: number;
+}
+
+interface OpcoesSom {
+  forca: number;
+  de: number;
+  ate?: number;
+  ataque?: number;
   lado?: number;
   eco?: number;
 }
 
+/** Canal com volume próprio e um caminho separado para a sala. */
+interface Canal {
+  seco: GainNode;
+  eco: GainNode;
+}
+
 /** Mesa de som: canais, sala (eco) e os geradores básicos. */
 export class Motor {
-  readonly musica: GainNode;
-  readonly efeitos: GainNode;
-  readonly sala: GainNode;
+  readonly musica: Canal;
+  readonly efeitos: Canal;
   readonly branco: AudioBuffer;
   readonly rosa: AudioBuffer;
   readonly amostras = new Map<Instrumento, AudioBuffer>();
+  /** Atraso que o decodificador deste navegador põe no MP3, em segundos. */
+  private readonly atraso = new Map<Instrumento, number>();
   private readonly saida: GainNode;
 
   constructor(readonly ctx: BaseAudioContext) {
@@ -40,20 +54,40 @@ export class Motor {
     limite.release.value = 0.18;
     this.saida = c.createGain();
     this.saida.connect(limite).connect(c.destination);
-    this.musica = c.createGain();
-    this.efeitos = c.createGain();
-    this.musica.connect(this.saida);
-    this.efeitos.connect(this.saida);
 
     this.branco = this.criarRuido(false);
     this.rosa = this.criarRuido(true);
     // Sala feita na hora: ruído que some devagar, mais escuro no fim.
     const sala = c.createConvolver();
     sala.buffer = this.criarSala(2.8);
-    this.sala = c.createGain();
-    const volta = c.createGain();
-    volta.gain.value = 0.9;
-    this.sala.connect(sala).connect(volta).connect(this.saida);
+    sala.connect(this.saida);
+    const canal = (): Canal => {
+      const seco = c.createGain();
+      const eco = c.createGain();
+      seco.connect(this.saida);
+      eco.connect(sala);
+      return { seco, eco };
+    };
+    this.musica = canal();
+    this.efeitos = canal();
+  }
+
+  volumes(musica: number, efeitos: number): void {
+    for (const [canal, v] of [
+      [this.musica, musica],
+      [this.efeitos, efeitos],
+    ] as const) {
+      canal.seco.gain.setTargetAtTime(v, this.agora, 0.05);
+      canal.eco.gain.setTargetAtTime(v, this.agora, 0.05);
+    }
+  }
+
+  guardar(i: Instrumento, b: AudioBuffer): void {
+    const d = b.getChannelData(0);
+    let k = 0;
+    while (k < b.sampleRate * 0.2 && Math.abs(d[k]) < 0.02) k++;
+    this.atraso.set(i, k / b.sampleRate - notas[i].ini);
+    this.amostras.set(i, b);
   }
 
   get agora(): number {
@@ -129,7 +163,7 @@ export class Motor {
     const passo = 2 ** ((midi - mapa.notas[k] - mapa.desvio[k]) / 12);
     f.playbackRate.value = passo;
     const g = c.createGain();
-    const { forca = 0.7, ataque = 0.004, solta = 0.25, lado = 0, eco = 0.25 } = o;
+    const { forca = 0.7, ataque = 0.004, solta = 0.25 } = o;
     const cabe = (mapa.vaga - 0.16) / passo;
     const fim = Math.min(dur + solta, cabe);
     const segura = Math.max(ataque, fim - solta);
@@ -137,36 +171,16 @@ export class Motor {
     g.gain.linearRampToValueAtTime(forca, quando + ataque);
     g.gain.setValueAtTime(forca, quando + segura);
     g.gain.linearRampToValueAtTime(0, quando + fim);
-    let fonte: AudioNode = f.connect(g);
-    if (lado !== 0) {
-      const p = c.createStereoPanner();
-      p.pan.value = lado;
-      fonte = fonte.connect(p);
-    }
-    fonte.connect(destino);
-    if (eco > 0) {
-      const e = c.createGain();
-      e.gain.value = eco;
-      fonte.connect(e).connect(this.sala);
-    }
-    f.start(quando, k * mapa.vaga + 0.046, fim * passo + 0.05);
+    f.connect(g).connect(destino);
+    const ini = k * mapa.vaga + 0.046 + (this.atraso.get(i) ?? 0);
+    f.start(quando, ini, fim * passo + 0.05);
   }
 
   /** Rajada de ruído com filtro que anda. */
   sopro(
     quando: number,
     dur: number,
-    o: {
-      forca: number;
-      de: number;
-      ate?: number;
-      q?: number;
-      tipo?: BiquadFilterType;
-      ataque?: number;
-      lado?: number;
-      eco?: number;
-      destino?: AudioNode;
-    },
+    o: OpcoesSom & { q?: number; tipo?: BiquadFilterType },
   ): void {
     const c = this.ctx;
     const f = c.createBufferSource();
@@ -176,57 +190,47 @@ export class Motor {
     q.Q.value = o.q ?? 1;
     q.frequency.setValueAtTime(o.de, quando);
     q.frequency.exponentialRampToValueAtTime(o.ate ?? o.de, quando + dur);
-    const g = c.createGain();
-    const a = o.ataque ?? 0.004;
-    g.gain.setValueAtTime(0, quando);
-    g.gain.linearRampToValueAtTime(o.forca, quando + a);
-    g.gain.exponentialRampToValueAtTime(0.0004, quando + dur);
-    this.ligar(f.connect(q).connect(g), o.lado, o.eco, o.destino);
+    // Filtro estreito deixa passar pouco ruído: compensa para `forca` valer igual.
+    const faixa = q.type === "lowpass" ? o.de : o.de / (o.q ?? 1);
+    const forca = o.forca * Math.min(3, Math.sqrt(11000 / faixa));
+    f.connect(q).connect(this.envelope(quando, dur, { ...o, forca }));
     f.start(quando, Math.random() * 2);
     f.stop(quando + dur + 0.02);
   }
 
   /** Tom simples com altura que anda. */
-  tom(
-    quando: number,
-    dur: number,
-    o: {
-      forca: number;
-      de: number;
-      ate?: number;
-      tipo?: OscillatorType;
-      ataque?: number;
-      lado?: number;
-      eco?: number;
-      destino?: AudioNode;
-    },
-  ): void {
-    const c = this.ctx;
-    const f = c.createOscillator();
-    f.type = o.tipo ?? "sine";
+  tom(quando: number, dur: number, o: OpcoesSom & { onda?: OscillatorType }): void {
+    const f = this.ctx.createOscillator();
+    f.type = o.onda ?? "sine";
     f.frequency.setValueAtTime(o.de, quando);
     f.frequency.exponentialRampToValueAtTime(o.ate ?? o.de, quando + dur);
-    const g = c.createGain();
-    g.gain.setValueAtTime(0, quando);
-    g.gain.linearRampToValueAtTime(o.forca, quando + (o.ataque ?? 0.003));
-    g.gain.exponentialRampToValueAtTime(0.0004, quando + dur);
-    this.ligar(f.connect(g), o.lado, o.eco, o.destino);
+    f.connect(this.envelope(quando, dur, o));
     f.start(quando);
     f.stop(quando + dur + 0.02);
   }
 
-  private ligar(no: AudioNode, lado = 0, eco = 0, destino: AudioNode = this.efeitos): void {
+  private envelope(quando: number, dur: number, o: OpcoesSom): GainNode {
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0, quando);
+    g.gain.linearRampToValueAtTime(o.forca, quando + (o.ataque ?? 0.004));
+    g.gain.exponentialRampToValueAtTime(0.0004, quando + dur);
+    this.ligar(g, this.efeitos, o.lado, o.eco);
+    return g;
+  }
+
+  /** Liga um som ao canal, com lugar no estéreo e um tanto de sala. */
+  ligar(no: AudioNode, canal: Canal, lado = 0, eco = 0): void {
     let n = no;
     if (lado !== 0) {
       const p = this.ctx.createStereoPanner();
       p.pan.value = Math.max(-1, Math.min(1, lado));
       n = n.connect(p);
     }
-    n.connect(destino);
+    n.connect(canal.seco);
     if (eco > 0) {
       const e = this.ctx.createGain();
       e.gain.value = eco;
-      n.connect(e).connect(this.sala);
+      n.connect(e).connect(canal.eco);
     }
   }
 
@@ -234,11 +238,10 @@ export class Motor {
   assobio(
     quando: number,
     melodia: [midi: number, dur: number][],
-    o: { forca?: number; lado?: number; eco?: number; grave?: boolean; destino?: AudioNode } = {},
-  ): number {
+    o: { forca?: number; lado?: number; eco?: number; grave?: boolean } = {},
+  ): void {
     const c = this.ctx;
     const { forca = 0.16, lado = 0, eco = 0.6, grave = false } = o;
-    const total = melodia.reduce((s, n) => s + n[1], 0);
     const f = c.createOscillator();
     const ar = c.createBufferSource();
     ar.buffer = this.branco;
@@ -274,11 +277,10 @@ export class Motor {
       t += d;
     });
     g.gain.setTargetAtTime(0, t - 0.04, 0.07);
-    this.ligar(g, lado, eco, o.destino);
+    this.ligar(g, this.efeitos, lado, eco);
     for (const n of [f, ar, vib]) {
       n.start(quando);
       n.stop(t + 0.6);
     }
-    return total;
   }
 }

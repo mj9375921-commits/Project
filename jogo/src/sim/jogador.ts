@@ -302,6 +302,7 @@ export class Jogador {
       return;
     }
 
+    if (this.esperaMonta <= 0 && this.tentarMontar(m)) return;
     if (this.estado === "escorregando") this.escorregar(dt, e, forca, m);
     else this.correr(dt, e, forca, m);
   }
@@ -461,7 +462,7 @@ export class Jogador {
   private registrarChao(f: Forma | null, molhado: boolean, m: Mundo): void {
     this.normalChao.copy(n);
     this.molhado = molhado;
-    this.piso = f ? f.piso : m.pisoTerreno;
+    this.piso = f ? f.piso : m.pisoEm(this.pos.x, this.pos.z);
     if (f && f.quica > 0) this.quicar(f.quica, m);
   }
 
@@ -687,7 +688,7 @@ export class Jogador {
     if (this.estado === "planando") m.emitir({ tipo: "fecharPipa" });
     this.normalChao.copy(n);
     this.molhado = molhado;
-    this.piso = f ? f.piso : m.pisoTerreno;
+    this.piso = f ? f.piso : m.pisoEm(this.pos.x, this.pos.z);
     if (f && f.quica > 0) {
       this.quicar(f.quica, m);
       return;
@@ -854,7 +855,8 @@ export class Jogador {
       p1.copy(this.pos).sub(r.pos);
       if (p1.lengthSq() > (r.raio + 4) ** 2) continue;
       const dh = Math.hypot(p1.x, p1.z);
-      if (dh > r.raio || p1.y < -1.6 || p1.y > 2.6 || this.vel.y > 6) continue;
+      const baixo = this.noChao ? -3 : -1.6;
+      if (dh > r.raio || p1.y < baixo || p1.y > 2.6 || this.vel.y > 6) continue;
       if (this.estado === "planando") m.emitir({ tipo: "fecharPipa" });
       this.montaria = r;
       this.estado = "montado";

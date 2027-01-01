@@ -1,6 +1,6 @@
 import { NoToneMapping, Vector3, WebGLRenderer } from "three";
 import { Som } from "../audio/som";
-import { criarNivel } from "../niveis/indice";
+import { NIVEIS } from "../niveis/indice";
 import { difAngulo, suave } from "../sim/matematica";
 import { Mundo, type Evento } from "../sim/mundo";
 import { Robo } from "../sim/robo";
@@ -10,6 +10,7 @@ import { CAPITULOS } from "../ui/textos";
 import { criarToque } from "../ui/toque";
 import { Cena, type Qualidade } from "../vis/cena";
 import { PONTO } from "../vis/linha";
+import { TEMAS } from "../vis/temas";
 import { CameraJogo } from "./camera";
 import { Comandos } from "./entrada";
 import { carregar, recomecar, salvar } from "./salvo";
@@ -207,7 +208,7 @@ export class Jogo {
     this.ui.carregando(0);
     await proximoQuadro();
     this.cena?.liberar();
-    const { nivel, tema } = criarNivel(numero);
+    const nivel = NIVEIS[numero - 1]();
     const m = new Mundo(nivel);
     let relogio = performance.now();
     for (const k of m.terreno.gerar()) {
@@ -221,7 +222,7 @@ export class Jogo {
     const bonus = this.salvo.coletados.filter((id) => id.includes("oculto")).length;
     m.montar(etapa, coletados, bonus);
     this.mundo = m;
-    this.cena = new Cena(this.r, m, tema, this.qualidade(), this.salvo.pipa);
+    this.cena = new Cena(this.r, m, TEMAS[nivel.id], this.qualidade(), this.salvo.pipa);
     await this.cena.preparar((k) => this.ui.carregando(0.3 + k * 0.6));
     this.camera = new CameraJogo(this.cena.camera);
     this.capituloAtual = numero;
@@ -289,7 +290,7 @@ export class Jogo {
       this.adaptar(real);
     } else if (this.modo === "fim") this.quadroTitulo(dt);
     else return;
-    this.som.quadro(dt, this.mundo);
+    this.som.quadro(this.mundo, this.cena.camera, this.modo === "jogo");
   }
 
   private jogar(dt: number): void {
@@ -314,7 +315,7 @@ export class Jogo {
     m.eventos = [];
     for (const ev of eventos) {
       this.ui.evento(ev);
-      this.som.evento(ev, m);
+      this.som.evento(ev);
       this.cena.efeitos.evento(ev);
       this.camera.evento(ev);
       this.evento(ev);

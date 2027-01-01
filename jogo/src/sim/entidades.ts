@@ -1,5 +1,5 @@
 import { Vector3 } from "three";
-import { Curva, amortecer, difAngulo, limitar, suave } from "./matematica";
+import { Curva, amortecer, difAngulo, limitar } from "./matematica";
 import type { Mundo } from "./mundo";
 
 const a = new Vector3();
@@ -86,6 +86,8 @@ export class No {
     pontas: Vector3[],
     /** Distância do nó em que a ponta se solta. */
     readonly alcance: number,
+    /** De quão longe Tiê alcança uma ponta. */
+    readonly pega = 3,
   ) {
     this.pontas = pontas.map((p) => ({
       casa: p.clone(),
@@ -126,7 +128,7 @@ export class No {
       p.pos.lerp(p.casa, 1 - Math.exp(-3 * dt));
       a.copy(j.pos);
       a.y += 0.9;
-      if (a.distanceToSquared(p.casa) < 9) {
+      if (a.distanceToSquared(p.casa) < this.pega ** 2) {
         this.puxando = i;
         m.emitir({ tipo: "noPega", pos: p.casa.clone() });
         return;
@@ -194,6 +196,8 @@ export class Raia implements Montaria {
   deixaDescer = false;
   chegou = false;
   velocidade = 0;
+  /** Só enfeita: acorda e sai voando, sem esperar ninguém. */
+  cenario = false;
 
   private readonly desvio = new Vector3();
   private readonly querDesvio = new Vector3();
@@ -223,7 +227,15 @@ export class Raia implements Montaria {
   }
 
   acordar(): void {
-    if (this.estado === "dormindo") this.estado = "vindo";
+    if (this.estado === "dormindo") this.estado = this.cenario ? "livre" : "vindo";
+  }
+
+  /** Troca o caminho sem dar salto: a rota nova começa onde a arraia está. */
+  seguir(pontos: Vector3[]): void {
+    a.set(Math.sin(this.yaw), 0, Math.cos(this.yaw));
+    this.rota = new Curva([this.pos.clone(), this.pos.clone().addScaledVector(a, 24), ...pontos]);
+    this.s = 0;
+    this.chegou = false;
   }
 
   /** A arraia escuta o corpo de Tiê: inclinar muda o caminho. */
@@ -312,7 +324,7 @@ export class Raia implements Montaria {
 
   private base(out: Vector3, sobe: number): Vector3 {
     this.rota.ponto(this.s, out);
-    out.y += sobe * suave(0, 1, 1);
+    out.y += sobe;
     return out;
   }
 }

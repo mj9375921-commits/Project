@@ -81,7 +81,9 @@ for nome, (pasta, notas, dur, kbps) in ESCOLHA.items():
         desvio.append(round(medida[1][2], 2) if abs(medida[1][2]) < 0.15 else 0)
         m = " ".join(f"{o:+d}:{v:.2f}({c:+.2f})" for o, v, c in medida)
         print(f"{nome:10s} {n:4s} {len(x) / TAXA:.2f}s  {m}")
-    mapa[nome] = {"vaga": round(vaga, 3), "notas": [midi(n) for n in notas], "desvio": desvio}
+    mapa[nome] = {"vaga": round(vaga, 3), "notas": [midi(n) for n in notas], "desvio": desvio,
+                  # Onde a primeira nota comeca: cada navegador atrasa o MP3 de um jeito.
+                  "ini": round(int(np.argmax(np.abs(fita) > 0.02)) / TAXA, 4)}
     subprocess.run(
         ["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(TAXA), "-ac", "1", "-i", "-",
          "-b:a", f"{kbps}k", f"{destino}/{nome}.mp3"],

@@ -48,10 +48,20 @@ export const DICAS: Record<Dica, Record<Meio, string>> = {
     toque: "Pegue uma ponta vermelha e corra para longe do nó",
     controle: "Pegue uma ponta vermelha e corra para longe do nó",
   },
+  montar: {
+    teclado: "Suba na arraia",
+    toque: "Suba na arraia",
+    controle: "Suba na arraia",
+  },
   raia: {
-    teclado: "Incline com {A}{D}. {Espaço} salta da arraia.",
-    toque: "Incline com a alavanca. {pular} salta da arraia.",
-    controle: "Incline com a alavanca. {A} salta da arraia.",
+    teclado: "{A}{D} inclina a arraia, {W}{S} desce e sobe",
+    toque: "Arraste do lado esquerdo para inclinar a arraia",
+    controle: "Alavanca esquerda para inclinar a arraia",
+  },
+  pontas: {
+    teclado: "Incline a arraia até as pontas vermelhas",
+    toque: "Incline a arraia até as pontas vermelhas",
+    controle: "Incline a arraia até as pontas vermelhas",
   },
   puxar: {
     teclado: "Segure {Espaço} para puxar",

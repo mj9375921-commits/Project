@@ -51,7 +51,7 @@ export class Robo {
     if (r) this.alvo.copy(r.pos);
 
     const no = m.nos.find((q) => q.ativo && !q.desfeito);
-    if (no && no.pos.distanceTo(p) < no.alcance * 1.7) {
+    if (no && j.estado !== "montado" && no.pega <= 3 && no.pos.distanceTo(p) < no.alcance * 1.7) {
       if (no.puxando >= 0) {
         this.alvo
           .copy(p)
@@ -66,6 +66,15 @@ export class Robo {
           .sort((a, b) => a.casa.distanceTo(p) - b.casa.distanceTo(p))[0];
         if (ponta) this.alvo.copy(ponta.casa);
       }
+    }
+
+    if (j.estado === "montado") {
+      // Inclina para a ponta mais perto; sem ponta, deixa a arraia levar.
+      if (no && no.puxando < 0) {
+        const perto = no.pontas.find((q) => !q.solta && q.casa.distanceTo(p) < 45);
+        if (!perto) return e;
+        this.alvo.copy(perto.casa);
+      } else return e;
     }
 
     const dx = this.alvo.x - p.x;

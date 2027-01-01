@@ -24,13 +24,16 @@ npm run build    # sai em jogo/dist
 | Parte | Estado |
 |---|---|
 | Documentos (GDD, DESIGN) | prontos |
-| Física, câmera, comandos | física pronta |
-| Capítulo 1 | física e roteiro prontos, robô termina em 174 s |
-| Capítulos 2 a 6 e epílogo | a fazer |
-| Desenho 3D (`src/vis`) | a fazer |
-| Som (`src/audio`) | a fazer |
-| Interface (`src/ui`) | a fazer |
+| Física, câmera, comandos | prontos |
+| Som (`src/audio`) | trilha de todos os capítulos e efeitos prontos |
+| Interface (`src/ui`) | pronta, falta rever em telas de celular |
+| Capítulo 1, Lençóis | pronto |
+| Capítulo 2, Maré | física e roteiro prontos, falta desenhar |
+| Capítulos 3 a 6 e epílogo | a fazer |
 | Publicação | a fazer |
+
+Cada capítulo tem um arquivo em `src/niveis` (lugar e roteiro) e um tema em
+`src/vis/temas.ts` (céu, luz e cores). `src/niveis/indice.ts` dá a ordem.
 
 ## Decisões que não estão no código
 

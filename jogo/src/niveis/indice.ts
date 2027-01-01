@@ -1,10 +1,6 @@
 import type { Nivel } from "../sim/mundo";
-import { TEMAS, type Tema } from "../vis/temas";
 import { criarLencois } from "./lencois";
+import { criarMare } from "./mare";
 
-export const criarNivel = (numero: number): { nivel: Nivel; tema: Tema } => {
-  switch (numero) {
-    default:
-      return { nivel: criarLencois(), tema: TEMAS.lencois };
-  }
-};
+/** Capítulos na ordem da história. O sétimo é o epílogo. */
+export const NIVEIS: (() => Nivel)[] = [criarLencois, criarMare];
