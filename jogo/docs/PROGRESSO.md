@@ -28,8 +28,9 @@ npm run build    # sai em jogo/dist
 | Som (`src/audio`) | trilha de todos os capítulos e efeitos prontos |
 | Interface (`src/ui`) | pronta, falta rever em telas de celular |
 | Capítulo 1, Lençóis | pronto |
-| Capítulo 2, Maré | física e roteiro prontos, falta desenhar |
-| Capítulos 3 a 6 e epílogo | a fazer |
+| Capítulo 2, Maré | pronto |
+| Capítulo 3, Retalhos | física e roteiro prontos, falta desenhar |
+| Capítulos 4 a 6 e epílogo | a fazer |
 | Publicação | a fazer |
 
 Cada capítulo tem um arquivo em `src/niveis` (lugar e roteiro) e um tema em

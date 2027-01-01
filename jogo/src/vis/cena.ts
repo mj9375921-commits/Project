@@ -244,9 +244,14 @@ export class Cena {
       this.iluminar(suave(0, 1, this.mudanca));
     }
     U.uTie.value.copy(tie);
-    m.vidas.forEach((v, i) => {
-      U.uVidas.value[i].set(v.pos.x, v.pos.y, v.pos.z, v.raio);
-      U.uVidaAnel.value.setComponent(i, 1 - Math.min(1, v.raio / v.alvo) ** 3);
+    U.uVidas.value.forEach((u, i) => {
+      const v = m.vidas[i];
+      if (!v) {
+        u.w = -1;
+        return;
+      }
+      u.set(v.pos.x, v.pos.y, v.pos.z, v.raio);
+      U.uVidaAnel.value[i] = 1 - Math.min(1, v.raio / v.alvo) ** 3;
     });
     for (let i = 0; i < 3; i++) {
       const p = m.pulsos[i];

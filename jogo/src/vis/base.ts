@@ -15,6 +15,7 @@ import {
   type ShaderMaterialParameters,
 } from "three";
 import { sorteio } from "../sim/matematica";
+import { VIDAS } from "../sim/mundo";
 
 /**
  * Uniformes que o mundo inteiro divide. Os materiais guardam a referência, não
@@ -40,8 +41,8 @@ export const U = {
   /** x densidade, y altura onde rareia, z base, w máximo. */
   uNevoa: { value: new Vector4(0.0016, 60, 0, 1) },
   /** Esferas de vida: centro e raio. */
-  uVidas: { value: [0, 1, 2, 3].map(() => new Vector4(0, 0, 0, -1)) },
-  uVidaAnel: { value: new Vector4() },
+  uVidas: { value: Array.from({ length: VIDAS }, () => new Vector4(0, 0, 0, -1)) },
+  uVidaAnel: { value: new Float32Array(VIDAS) },
   uVidaBase: { value: 1 },
   uCorMorta: { value: new Color(1, 1, 1) },
   /** Ondas do assobio: centro e raio. Raio negativo desliga. */
@@ -73,8 +74,8 @@ uniform vec3 uCeuAlto, uCeuMeio, uCeuBaixo, uCorHalo, uNuvemLuz, uNuvemSombra;
 uniform sampler2D uNuvens, uRuido;
 uniform float uCeuGiro;
 uniform vec4 uNevoa;
-uniform vec4 uVidas[4];
-uniform vec4 uVidaAnel;
+uniform vec4 uVidas[${VIDAS}];
+uniform float uVidaAnel[${VIDAS}];
 uniform float uVidaBase;
 uniform vec3 uCorMorta;
 uniform vec4 uPulsos[3];
@@ -86,7 +87,7 @@ uniform vec3 uTie;
 vec2 vidaEm(vec3 p) {
   float v = uVidaBase;
   float anel = 0.0;
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < ${VIDAS}; i++) {
     float r = uVidas[i].w;
     if (r <= 0.0) continue;
     float d = distance(p, uVidas[i].xyz);

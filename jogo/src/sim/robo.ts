@@ -77,6 +77,13 @@ export class Robo {
       } else return e;
     }
 
+    // Dentro da corrente, deixa o vento levar.
+    const ponta = no?.pontas.some((q) => !q.solta && q.casa.distanceTo(p) < 12);
+    if (j.naCorrente > 0.3 && !(no && (no.puxando >= 0 || ponta))) {
+      e.pular = true;
+      return e;
+    }
+
     const dx = this.alvo.x - p.x;
     const dz = this.alvo.z - p.z;
     const d = Math.hypot(dx, dz);

@@ -63,6 +63,16 @@ export const DICAS: Record<Dica, Record<Meio, string>> = {
     toque: "Incline a arraia até as pontas vermelhas",
     controle: "Incline a arraia até as pontas vermelhas",
   },
+  afastar: {
+    teclado: "O assobio {E} espanta pipa com cerol",
+    toque: "O assobio {assobiar} espanta pipa com cerol",
+    controle: "O assobio {Y} espanta pipa com cerol",
+  },
+  enrolar: {
+    teclado: "Dê voltas na máquina: a pipa vem atrás e se enrola",
+    toque: "Dê voltas na máquina: a pipa vem atrás e se enrola",
+    controle: "Dê voltas na máquina: a pipa vem atrás e se enrola",
+  },
   puxar: {
     teclado: "Segure {Espaço} para puxar",
     toque: "Segure {pular} para puxar",

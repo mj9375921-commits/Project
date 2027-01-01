@@ -20,10 +20,12 @@ export type TipoObjeto =
   | "jangada"
   | "palafita"
   | "farol"
+  | "sobrado"
   | "toldo"
   | "tambor"
   | "poste"
-  | "igreja"
+  | "bandeirinhas"
+  | "maquina"
   | "arvore"
   | "raiz"
   | "cogumelo"
@@ -85,7 +87,18 @@ export const MEDIDAS = {
   arvore: { raio: 3.6, altura: 46 },
   cogumelo: { chapeu: 2.6, altura: 2.4 },
   tambor: { raio: 1.5, altura: 1.5 },
-};
+  poste: { altura: 7.6 },
+  /** Máquina de costura: mesa, coluna, braço e cabeça, com o carretel em cima. */
+  maquina: {
+    mesa: [17, 1.6, 7.5],
+    coluna: { x: 10.5, meia: [4, 8, 3.6] },
+    braco: { y: 17.4, meia: [14.5, 2.9, 3.3] },
+    cabeca: { x: -12.5, y: 13.2, meia: [2.9, 6.6, 3.5] },
+    roda: { x: 16.2, y: 17.2, raio: 5.4 },
+    agulha: { x: -12.5, y: 3.4 },
+    carretel: { x: 3, y: 20.3, raio: 5, altura: 11 },
+  },
+} as const;
 
 export const colisoresDe = (o: Objeto): Forma[] => {
   const e = o.esc;
@@ -232,14 +245,29 @@ export const colisoresDe = (o: Objeto): Forma[] => {
       ];
     }
     case "poste":
-      return [capsula(em(o, 0, -0.5, 0), em(o, 0, 7.6, 0), 0.16)];
-    case "igreja":
+      return [capsula(em(o, 0, -0.5, 0), em(o, 0, MEDIDAS.poste.altura, 0), 0.16)];
+    case "sobrado":
+      // A escala é o tamanho da casa em metros.
       return [
-        caixa(em(o, 0, 4.5, 0), meia(o, 5, 4.5, 8), o.rot, { piso: "pedra" }),
-        caixa(em(o, 0, 10.5, 10), meia(o, 2.6, 10.5, 2.6), o.rot, {
-          piso: "pedra",
-        }),
+        caixa(em(o, 0, 0.5, 0), meia(o, 0.5, 0.5, 0.5), o.rot, { piso: "pedra" }),
       ];
+    case "maquina": {
+      const m = MEDIDAS.maquina;
+      const ferro = { piso: "pedra" } as const;
+      const bloco = (x: number, y: number, q: readonly [number, number, number]) =>
+        caixa(em(o, x, y, 0), meia(o, ...q), o.rot, ferro);
+      const k = m.carretel;
+      return [
+        bloco(0, m.mesa[1], m.mesa),
+        bloco(m.coluna.x, 3.2 + m.coluna.meia[1], m.coluna.meia),
+        bloco(0, m.braco.y, m.braco.meia),
+        bloco(m.cabeca.x, m.cabeca.y, m.cabeca.meia),
+        bloco(m.roda.x, m.roda.y, [0.9, m.roda.raio * 0.8, m.roda.raio * 0.8]),
+        cilindro(em(o, k.x, k.y, 0), k.raio * e.x, 1.2 * e.y, ferro),
+        cilindro(em(o, k.x, k.y, 0), k.raio * 0.72 * e.x, k.altura * e.y, ferro),
+        cilindro(em(o, k.x, k.y + k.altura - 1.2, 0), k.raio * e.x, 1.2 * e.y, ferro),
+      ];
+    }
     case "arvore": {
       const m = MEDIDAS.arvore;
       return [
@@ -301,6 +329,7 @@ export const colisoresDe = (o: Objeto): Forma[] => {
       ];
     case "pipaCaida":
     case "varal":
+    case "bandeirinhas":
     case "nuvemArco":
     case "portao":
       return [];

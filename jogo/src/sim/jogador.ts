@@ -303,6 +303,13 @@ export class Jogador {
     }
 
     if (this.esperaMonta <= 0 && this.tentarMontar(m)) return;
+    // Vento que sobe tira Tiê do chão.
+    const voa = this.planarLiberado && !this.semVento && !this.travado;
+    if (voa && m.ventoEm(this.pos, v1) > 0.35 && v1.y > 1.5) {
+      this.vel.y = 6;
+      this.irParaAr();
+      return;
+    }
     if (this.estado === "escorregando") this.escorregar(dt, e, forca, m);
     else this.correr(dt, e, forca, m);
   }

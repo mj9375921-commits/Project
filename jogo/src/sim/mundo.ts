@@ -4,6 +4,7 @@ import { Colisores, type Piso } from "./colisao";
 import type {
   Corrente,
   Cortante,
+  Lanterna,
   Montaria,
   No,
   PipaPerdida,
@@ -31,6 +32,8 @@ export type Dica =
   | "montar"
   | "raia"
   | "pontas"
+  | "afastar"
+  | "enrolar"
   | "puxar"
   | "segurar";
 
@@ -51,6 +54,7 @@ export type Evento =
   | { tipo: "monta"; pos: Vector3 }
   | { tipo: "corte"; pos: Vector3 }
   | { tipo: "cortanteViu"; pos: Vector3 }
+  | { tipo: "lanterna"; pos: Vector3; quantas: number }
   | { tipo: "puxao" }
   | { tipo: "assobio"; pos: Vector3 }
   | { tipo: "resposta"; pos: Vector3; notas: number }
@@ -156,6 +160,9 @@ export interface Pulso {
   t: number;
 }
 
+/** Quantas ondas de vida cabem ao mesmo tempo no desenho. */
+export const VIDAS = 6;
+
 const v = new Vector3();
 const w = new Vector3();
 
@@ -172,6 +179,7 @@ export class Mundo {
   readonly nos: No[] = [];
   readonly raias: Raia[] = [];
   readonly cortantes: Cortante[] = [];
+  readonly lanternas: Lanterna[] = [];
   readonly retalhos: Retalho[] = [];
   readonly pipas: PipaPerdida[] = [];
   readonly fitas: Vector3[] = [];
@@ -201,6 +209,8 @@ export class Mundo {
   cerca: { centro: Vector3; raio: number } | null = null;
 
   private etapas: Etapa[] = [];
+  /** O que já estava vivo quando o jogo salvo começa. */
+  private vidasDoComeco: Vida[] = [];
   private roteiro: Roteiro | null = null;
   private espera: number | (() => boolean) = 0;
   private seguida = 0;
@@ -242,6 +252,8 @@ export class Mundo {
     this.etapas = this.nivel.etapas(this);
     const inicio = limitar(etapa, 0, this.etapas.length - 1);
     for (let i = 0; i < inicio; i++) this.etapas[i].feita?.(this);
+    for (const vi of this.vidas) vi.raio = vi.alvo;
+    this.vidasDoComeco = [...this.vidas];
     j.fitas = j.fitasMax;
     this.comecarEtapa(inicio, true);
   }
@@ -263,7 +275,7 @@ export class Mundo {
   reiniciarEtapa(): void {
     this.vento = this.ventoAlvo = 0;
     this.eventos = [];
-    this.vidas.length = 0;
+    this.vidas.splice(0, this.vidas.length, ...this.vidasDoComeco);
     this.comecarEtapa(this.etapaAtual, true);
   }
 
@@ -302,7 +314,7 @@ export class Mundo {
   }
 
   reviver(pos: Vector3, raio: number, vel = 26): void {
-    if (this.vidas.length >= 4) this.vidas.splice(0, 1);
+    if (this.vidas.length >= VIDAS) this.vidas.splice(0, 1);
     this.vidas.push({ pos: pos.clone(), raio: 0, alvo: raio, vel });
     this.emitir({ tipo: "vida", pos: pos.clone(), raio });
   }
@@ -358,7 +370,7 @@ export class Mundo {
     this.emitir({ tipo: "assobio", pos: pos.clone() });
     const alcance = 60;
     for (const c of this.correntes) {
-      if (!c.dormindo) continue;
+      if (!c.dormindo || c.trancada) continue;
       const s = c.curva.maisPerto(pos.x, pos.y, pos.z);
       if (c.curva.ponto(s, v).distanceTo(pos) < alcance) {
         c.dormindo = false;
@@ -480,6 +492,16 @@ export class Mundo {
     }
   }
 
+  /** Acende a lanterna: as janelas em volta voltam, e a música ganha corpo. */
+  acender(l: Lanterna): void {
+    if (l.acesa) return;
+    l.acesa = true;
+    const quantas = (this.sinais.camadas ?? 0) + 1;
+    this.sinais.camadas = quantas;
+    this.reviver(l.casa, l.raio, 30);
+    this.emitir({ tipo: "lanterna", pos: l.casa.clone(), quantas });
+  }
+
   private coletar(dt: number): void {
     const p = v.copy(this.jogador.pos);
     p.y += 0.9;
@@ -507,6 +529,10 @@ export class Mundo {
     for (const r of this.retalhos) {
       if (r.pego || !r.visivel || r.pos.distanceToSquared(p) > 6.8 * longe) continue;
       this.pegarRetalho(r);
+    }
+    for (const l of this.lanternas) {
+      if (!l.acesa && l.casa.distanceToSquared(p) < 14) this.acender(l);
+      else if (l.acesa) l.voo = amortecer(l.voo, 1, 0.55, dt);
     }
     for (const q of this.pipas) {
       if (q.pega || q.pos.distanceToSquared(p) > 6.8 * longe) continue;

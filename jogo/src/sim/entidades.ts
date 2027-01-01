@@ -48,6 +48,8 @@ export interface Corrente {
   dormindo: boolean;
   /** 0 parada, 1 soprando. */
   acordada: number;
+  /** O assobio não acorda: espera o roteiro. */
+  trancada?: boolean;
 }
 
 export interface Termica {
@@ -57,6 +59,18 @@ export interface Termica {
   forca: number;
   dormindo: boolean;
   acordada: number;
+}
+
+// ---------------------------------------------------------------- lanternas
+
+/** Pipa com uma lanterna pendurada. Acende quando Tiê encosta, e sobe. */
+export interface Lanterna {
+  casa: Vector3;
+  acesa: boolean;
+  /** Até onde a luz dela chega. */
+  raio: number;
+  /** 0 no chão, 1 no alto da linha. */
+  voo: number;
 }
 
 // --------------------------------------------------------------------- nós
@@ -339,19 +353,29 @@ export class Cortante {
   readonly vel = new Vector3();
   estado: EstadoCortante = "patrulha";
   yaw = 0;
+  /** Caminho em volta da torre: atrás de Tiê, a pipa enrola a própria linha. */
+  rota: Curva | null = null;
+  /** Distância que já enrolou. */
+  s = 0;
   private relogio = 0;
   private readonly fase = Math.random() * Math.PI * 2;
 
   constructor(
     readonly casa: Vector3,
     readonly ronda: number,
-    readonly alcance: number,
+    public alcance: number,
     readonly rapidez: number,
     /** Tamanho em relação à pipa comum. */
     readonly escala = 1,
   ) {
     this.pos = casa.clone();
     this.pos.x += ronda;
+  }
+
+  /** A linha acabou: fica presa em `lugar`. */
+  prender(lugar: Vector3): void {
+    this.casa.copy(lugar);
+    this.estado = "presa";
   }
 
   atordoar(tempo: number): void {
@@ -361,7 +385,10 @@ export class Cortante {
   }
 
   passo(dt: number, m: Mundo): void {
-    if (this.estado === "presa") return;
+    if (this.estado === "presa") {
+      this.pos.lerp(this.casa, 1 - Math.exp(-5 * dt));
+      return;
+    }
     this.relogio -= dt;
     const j = m.jogador;
     a.copy(j.pos);
@@ -400,9 +427,16 @@ export class Cortante {
         break;
       }
       case "caca": {
-        b.copy(a).addScaledVector(j.vel, 0.28).sub(this.pos);
-        b.normalize().multiplyScalar(this.rapidez);
-        this.vel.lerp(b, 1 - Math.exp(-1.9 * dt));
+        if (this.rota) {
+          const tie = this.rota.maisPerto(a.x, a.y, a.z, 2);
+          if (tie > this.s) this.s = Math.min(tie, this.s + this.rapidez * dt);
+          this.rota.ponto(this.s, b).sub(this.pos).multiplyScalar(3);
+          this.vel.lerp(b.clampLength(0, this.rapidez * 1.6), 1 - Math.exp(-6 * dt));
+        } else {
+          b.copy(a).addScaledVector(j.vel, 0.28).sub(this.pos);
+          b.normalize().multiplyScalar(this.rapidez);
+          this.vel.lerp(b, 1 - Math.exp(-1.9 * dt));
+        }
         if (d < 1.6 * this.escala + 0.4 && j.cortar(m, this.pos)) {
           this.estado = "foge";
           this.relogio = 3.2;
