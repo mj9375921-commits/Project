@@ -33,7 +33,7 @@ export const criarObjetos = (m: Mundo): Group => {
   }
   const material = materialSolido({ instancias: true });
   const materialDuplo = materialSolido({ instancias: true, dupla: true });
-  const DUPLOS: TipoObjeto[] = ["palmeira", "varal"];
+  const DUPLOS: TipoObjeto[] = ["palmeira", "varal", "jangada", "palafita"];
   for (const lista of montes.values()) {
     const tipo = lista[0].tipo;
     if (!formas.has(tipo)) formas.set(tipo, formaDe(tipo));

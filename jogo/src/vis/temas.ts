@@ -6,11 +6,8 @@ export type TipoTerreno = "areia" | "mar" | "morro" | "mata" | "cinza" | "nuvem"
 const cor = (hex: string, forca = 1): Color =>
   new Color(hex).multiplyScalar(forca);
 
-export interface Tema {
-  /** Arquivo do panorama de nuvens. */
-  ceu: string;
-  /** Azimute e altura do sol, em graus. Azimute 0 olha para +z. */
-  sol: [azimute: number, altura: number];
+/** Cores da luz e do céu. */
+export interface Luz {
   corSol: Color;
   corAmb: Color;
   corChao: Color;
@@ -21,6 +18,13 @@ export interface Tema {
   nuvemLuz: Color;
   nuvemSombra: Color;
   disco: Color;
+}
+
+export interface Tema extends Luz {
+  /** Arquivo do panorama de nuvens. */
+  ceu: string;
+  /** Azimute e altura do sol, em graus. Azimute 0 olha para +z. */
+  sol: [azimute: number, altura: number];
   tamanhoDisco: number;
   estrelas: number;
   nevoa: [densidade: number, altura: number, base: number, maximo: number];
@@ -28,6 +32,12 @@ export interface Tema {
   /** Cores do chão: clara, escura e detalhe. */
   chao: [Color, Color, Color];
   agua: { raso: Color; fundo: Color; turva: number } | null;
+  /** Mar sólido: cor da crista acesa e do fundo. */
+  mar?: { raso: Color; fundo: Color };
+  /** Luz de depois que `sinais.depois` liga, como a noite que cai no farol. */
+  depois?: Luz & { estrelas: number };
+  /** Quanto de cor e movimento existe antes de o vento voltar. */
+  vida: number;
   morta: Color;
   exposicao: number;
   contraste: number;
@@ -72,6 +82,7 @@ export const TEMAS: Record<string, Tema> = {
     terreno: "areia",
     chao: [cor("#ecdfc9"), cor("#dcc39d"), cor("#b9946a")],
     agua: { raso: cor("#4fd6c4"), fundo: cor("#0f6f8c"), turva: 0.55 },
+    vida: 0.45,
     morta: cor("#f4f1f6", 0.98),
     exposicao: 0.86,
     contraste: 1.06,
@@ -84,5 +95,52 @@ export const TEMAS: Record<string, Tema> = {
     no: ["#c9242f", "#3b2530"],
     po: cor("#f3e4cb"),
     rastroClaro: 0,
+  },
+  mare: {
+    ceu: "mare",
+    sol: [157, 7],
+    corSol: cor("#ffa76b", 1.5),
+    corAmb: cor("#9a93d8", 0.62),
+    corChao: cor("#5b7f9a", 0.3),
+    ceuAlto: cor("#4b5db0", 0.8),
+    ceuMeio: cor("#b98ac0", 0.86),
+    ceuBaixo: cor("#ffc39a", 1.02),
+    halo: cor("#ff9a58", 0.95),
+    nuvemLuz: cor("#ffcaa2", 1.25),
+    nuvemSombra: cor("#a583b8", 0.92),
+    disco: cor("#ffd9a0", 20),
+    tamanhoDisco: 0.9989,
+    estrelas: 0,
+    nevoa: [0.00155, 60, 0, 0.94],
+    terreno: "mar",
+    chao: [cor("#e9cfb0"), cor("#d3a985"), cor("#a87b62")],
+    agua: null,
+    mar: { raso: cor("#35cdb4", 0.9), fundo: cor("#12507a", 0.9) },
+    depois: {
+      corSol: cor("#8fa4ff", 0.34),
+      corAmb: cor("#4a5fc0", 0.42),
+      corChao: cor("#25406a", 0.2),
+      ceuAlto: cor("#0d1740", 0.55),
+      ceuMeio: cor("#2c3a86", 0.5),
+      ceuBaixo: cor("#8a5f9c", 0.6),
+      halo: cor("#d9698a", 0.5),
+      nuvemLuz: cor("#a679b4", 0.6),
+      nuvemSombra: cor("#3a3f7c", 0.5),
+      disco: cor("#ff9a70", 0.6),
+      estrelas: 0.8,
+    },
+    vida: 0.6,
+    morta: cor("#e9e4f4", 0.95),
+    exposicao: 0.92,
+    contraste: 1.06,
+    saturacao: 1.12,
+    tomSombra: cor("#eceaff"),
+    tomLuz: cor("#fff6ec"),
+    brilho: 0.6,
+    raios: 0.4,
+    poeira: { cor: cor("#ffd9b0", 1.2), quantidade: 200, tamanho: 0.028, sobe: 0.1, pisca: 0 },
+    no: ["#c9242f", "#2f2a44"],
+    po: cor("#eef8ff"),
+    rastroClaro: 1,
   },
 };

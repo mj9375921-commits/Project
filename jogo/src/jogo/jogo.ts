@@ -21,9 +21,9 @@ const EPILOGO = 7;
 type Nivel3 = "alta" | "media" | "baixa";
 
 const QUALIDADES: Record<Nivel3, Qualidade & { dpr: number }> = {
-  alta: { amostras: 4, sombra: 2048, raioSombra: 70, detalhe: 1, particulas: 1, dpr: 2 },
-  media: { amostras: 4, sombra: 1536, raioSombra: 55, detalhe: 0.75, particulas: 0.7, dpr: 1.6 },
-  baixa: { amostras: 0, sombra: 1024, raioSombra: 42, detalhe: 0.5, particulas: 0.4, dpr: 1 },
+  alta: { amostras: 4, sombra: 2048, raioSombra: 70, detalhe: 1, particulas: 1, espelho: true, dpr: 2 },
+  media: { amostras: 4, sombra: 1536, raioSombra: 55, detalhe: 0.75, particulas: 0.7, espelho: true, dpr: 1.6 },
+  baixa: { amostras: 0, sombra: 1024, raioSombra: 42, detalhe: 0.5, particulas: 0.4, espelho: false, dpr: 1 },
 };
 
 const proximoQuadro = () => new Promise<void>((f) => requestAnimationFrame(() => f()));
@@ -129,6 +129,7 @@ export class Jogo {
     j.colocar(this.mundo.noChao(v.pos[0], v.pos[1]), v.yaw);
     j.estado = "chao";
     this.mundo.vento = this.mundo.ventoAlvo = 1;
+    this.mundo.vidas.push({ pos: j.pos.clone(), raio: 3000, alvo: 3000, vel: 0 });
     this.posAntes.copy(j.pos);
     this.yawAntes = j.yaw;
     this.giroTitulo = 0;
@@ -228,7 +229,7 @@ export class Jogo {
     this.capituloAtual = numero;
     this.ajustar(false);
     this.redimensionar();
-    await this.cena.aquecer(this.r);
+    await this.cena.aquecer();
     this.ui.carregando(1);
     this.robo = this.robo ? new Robo(m) : null;
   }
@@ -268,7 +269,7 @@ export class Jogo {
     const h = Math.max(2, Math.round(innerHeight * d));
     this.r.setPixelRatio(1);
     this.r.setSize(w, h, false);
-    this.cena.pos.tamanho(w, h);
+    this.cena.tamanho(w, h);
     this.cena.camera.aspect = w / h;
     this.cena.camera.updateProjectionMatrix();
     if (this.modo === "pausa") this.desenhar(0);
@@ -407,7 +408,7 @@ export class Jogo {
     PONTO.value = (2 * Math.tan((c.camera.fov * Math.PI) / 360)) / this.tela.height;
     c.pos.escuro = suave(0, 1, m.escuro);
     c.pos.velocidade = this.salvo.ajustes.menosMovimento ? 0 : 0.8 * suave(19, 38, j.vel.length());
-    c.quadro(dt, this.pos, yaw);
+    c.quadro(dt, this.pos, yaw, (1 - k) * PASSO);
     this.r.info.reset();
     c.desenhar();
   }
@@ -439,7 +440,7 @@ export class Jogo {
     PONTO.value = (2 * Math.tan((46 * Math.PI) / 360)) / this.tela.height;
     c.pos.escuro = suave(0, 1, m.escuro);
     c.pos.velocidade = 0;
-    c.quadro(dt, alvo, j.yaw);
+    c.quadro(dt, alvo, j.yaw, 0);
     this.r.info.reset();
     c.desenhar();
   }

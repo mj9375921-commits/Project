@@ -10,7 +10,7 @@ import {
   TextureLoader,
   type Texture,
 } from "three";
-import { criarMaterial } from "./base";
+import { U, criarMaterial } from "./base";
 import type { Tema } from "./temas";
 
 /** Um triângulo que cobre a tela inteira. */
@@ -36,11 +36,11 @@ export const carregarNuvens = async (nome: string): Promise<Texture> => {
 
 export const criarCeu = (tema: Tema): Mesh => {
   const m = criarMaterial({
-    defines: tema.estrelas > 0 ? { ESTRELAS: 1 } : {},
+    defines: tema.estrelas > 0 || tema.depois ? { ESTRELAS: 1 } : {},
     uniforms: {
-      uDisco: { value: tema.disco },
+      uDisco: U.uDisco,
       uTamanhoDisco: { value: tema.tamanhoDisco },
-      uEstrelas: { value: tema.estrelas },
+      uEstrelas: U.uEstrelas,
     },
     vertexShader: /* glsl */ `
 varying vec3 vDir;

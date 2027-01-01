@@ -5,13 +5,9 @@ uniform float uAgua;
 varying vec3 vPos, vNor;
 varying vec4 vLuz;
 
-#ifdef TIPO_AREIA
-void main() {
-  vec3 V = cameraPosition - vPos;
-  float dist = length(V);
-  V /= dist;
-  vec3 n = normalize(vNor);
-  vec3 liso = n;
+/** Areia seca, molhada e debaixo d'água. \`umida\` de 0 a 1 soma à conta da água. */
+vec3 corAreia(vec3 V, float dist, vec3 liso, float umida) {
+  vec3 n = liso;
   vec2 q = vPos.xz;
   vec2 vida = vidaEm(vPos);
 
@@ -37,7 +33,7 @@ void main() {
 
   float ndl = dot(n, uSol);
   float sombra = vLuz.r;
-  float molhada = 1.0 - smoothstep(uAgua + 0.15, uAgua + 1.1, vPos.y + (m2.g - 0.5) * 0.7);
+  float molhada = max(umida, 1.0 - smoothstep(uAgua + 0.15, uAgua + 1.1, vPos.y + (m2.g - 0.5) * 0.7));
   if (dist < uSombraRaio * 1.6) sombra *= sombraEm(vPos, liso);
 
   vec3 alb = mix(uClara, uEscura, smoothstep(0.25, 0.8, m1.g) * 0.6 + (m2.r - 0.5) * 0.5 + (m3.g - 0.5) * 0.3 * perto);
@@ -90,9 +86,102 @@ void main() {
     cor += uCorSol * alb * rede * 0.55 * sombra * smoothstep(0.02, 0.8, funda) * exp(-funda * 0.35);
   }
 
-  cor += alb * luzesPontuais(vPos, n);
+  return cor + alb * luzesPontuais(vPos, n);
+}
+
+#ifdef TIPO_MAR
+uniform vec3 uRaso, uFundo;
+uniform sampler2D uRenda;
+
+/** Onda parada no ar: vidro grosso, espuma de renda, sol passando na crista. */
+vec3 corMar(vec3 V, float dist, vec3 liso) {
+  vec2 q = vPos.xz;
+  float viva = uVento * vidaEm(vPos).x;
+  float crista = vLuz.b;
+  float empina = 1.0 - liso.y;
+  float calmo = smoothstep(0.02, 0.0, empina);
+
+  // Estrias que sobem a parede da onda, como fios esticados.
+  float torto = texture(uRuido, q * 0.006).r * 1.4;
+  vec4 e1 = texture(uRuido, vec2(q.x * 0.071 + torto, q.y * 0.006 + vPos.y * 0.008));
+  vec4 e2 = texture(uRuido, vec2(q.x * 0.23 + torto * 2.0, q.y * 0.017 - vPos.y * 0.02));
+  float t = uTempo;
+  float longe = 1.0 - smoothstep(25.0, 210.0, dist);
+  vec2 parado = (texture(uRuido, q * 0.05).rg - 0.5) * 0.05 + (texture(uRuido, q * 0.17).ga - 0.5) * 0.08 * longe;
+  vec2 anda = (texture(uRuido, q * 0.045 + t * vec2(0.012, 0.02)).rg - 0.5) * 0.07
+    + (texture(uRuido, q * 0.16 - t * vec2(0.03, 0.018)).ga - 0.5) * 0.11 * longe;
+  vec2 onda = mix(parado * mix(1.0, 0.16, calmo), anda, viva);
+  onda.x += ((e1.g - 0.5) * 0.34 + (e2.a - 0.5) * 0.22 * longe) * smoothstep(0.0, 0.22, empina);
+  float pulso = pulsoEm(vPos);
+  vec2 deTie = q - uTie.xz;
+  float r = length(deTie) + 0.001;
+  onda += deTie / r * (pulso * 0.1 + sin(r * 9.0 - t * 9.0) * exp(-r * 0.75) * 0.07 * step(abs(uTie.y - vPos.y), 1.2) * calmo);
+  vec3 n = normalize(liso + vec3(onda.x, 0.0, onda.y));
+
+  vec3 R = reflect(-V, n);
+  float baixo = smoothstep(0.1, -0.35, R.y);
+  R.y = abs(R.y);
+  vec3 refl = ceuCompleto(normalize(R + vec3(0.0, 0.015, 0.0)), 1.0);
+  float f = 0.02 + 0.98 * pow(1.0 - max(dot(n, V), 0.0), 5.0);
+  // Parede de onda reflete outra onda, não o céu.
+  refl = mix(refl, uFundo * uCorAmb * 1.4, baixo * 0.8);
+  refl = espelhoEm(vPos, n, refl);
+
+  float sombra = vLuz.r;
+  if (dist < uSombraRaio * 1.6) sombra *= sombraEm(vPos, liso);
+  float contra = pow(max(dot(-V, uSol), 0.0), 2.5);
+  float ndl = max(dot(n, uSol), 0.0);
+  vec3 corpo = uFundo * (uCorSol * (0.1 + 0.6 * ndl) * mix(0.4, 1.0, sombra) + uCorAmb * 0.75 * vLuz.g);
+  // Onde a onda afina a luz atravessa e ela acende por dentro.
+  float fina = smoothstep(0.0, 0.85, crista + (e1.r - 0.5) * 0.3);
+  vec3 vidro = uRaso * dot(uCorSol, vec3(0.3, 0.5, 0.2));
+  corpo += vidro * fina * (0.34 + 1.5 * contra) * (0.55 + 0.9 * e2.g);
+  corpo += uRaso * uCorAmb * (0.2 + 0.4 * fina) * vLuz.g;
+
+  vec3 cor = mix(corpo, refl, min(f, 0.92));
+  float esp = max(dot(R, uSol), 0.0);
+  cor += uCorSol * (pow(esp, 480.0) * 11.0 + pow(esp, 70.0) * 0.35) * sombra;
+  float fa = texture(uRuido, q * 0.9 + V.xz * 0.12).b * texture(uRuido, q * 1.31 - V.xy * 0.09).b;
+  cor += uCorSol * smoothstep(0.66, 0.9, fa) * pow(esp, 9.0) * sombra * (1.0 - smoothstep(20.0, 120.0, dist)) * 2.4;
+
+  // Renda: densa na crista, esgarçando parede abaixo.
+  float cobre = smoothstep(0.3, 0.85, crista + (e1.g - 0.5) * 0.7 + (e2.r - 0.5) * 0.25);
+  float vai = viva * t;
+  vec2 rq = q + vec2(torto * 1.5, 0.0);
+  float renda = texture(uRenda, rq * 0.155 + vec2(0.0, vai * 0.02)).r;
+  renda = mix(renda, texture(uRenda, rq * 0.052).r, smoothstep(30.0, 110.0, dist) * 0.6);
+  float corte = mix(0.86, 0.1, cobre);
+  float esp1 = smoothstep(corte, corte + 0.22 + 0.3 * smoothstep(40.0, 200.0, dist), renda) * smoothstep(0.02, 0.16, cobre);
+  esp1 = max(esp1, smoothstep(0.86, 1.0, cobre) * 0.75);
+  // De longe os furos da renda somem: sobra o branco médio.
+  esp1 = mix(esp1, cobre * 0.62, smoothstep(45.0, 150.0, dist));
+  float dif = clamp(dot(liso, uSol) * 0.6 + 0.4, 0.0, 1.0);
+  vec3 corEspuma = vec3(0.96, 0.95, 0.98) * (uCorSol * dif * mix(0.35, 1.0, sombra) * 0.85 + uCorAmb * 0.95 * vLuz.g);
+  corEspuma += uCorSol * contra * 0.3;
+  cor = mix(cor, corEspuma, esp1 * 0.92);
+
+  return cor + uRaso * luzesPontuais(vPos, n) * 0.5;
+}
+#endif
+
+void main() {
+  vec3 V = cameraPosition - vPos;
+  float dist = length(V);
+  V /= dist;
+  vec3 liso = normalize(vNor);
+#ifdef TIPO_AREIA
+  vec3 cor = corAreia(V, dist, liso, 0.0);
+#endif
+#ifdef TIPO_MAR
+  float k = vLuz.a + (texture(uRuido, vPos.xz * 0.07).g - 0.5) * 0.45 * step(0.01, vLuz.a) * step(vLuz.a, 0.99);
+  float seca = smoothstep(0.42, 0.58, k);
+  vec3 cor = vec3(0.0);
+  if (seca < 1.0) cor = corMar(V, dist, liso);
+  if (seca > 0.0) cor = mix(cor, corAreia(V, dist, liso, 1.0 - smoothstep(0.6, 0.95, k)), seca);
+  // Linha de renda onde o mar encosta na areia.
+  cor = mix(cor, uCorSol * 0.55 + uCorAmb * 0.8, smoothstep(0.07, 0.0, abs(k - 0.5)) * 0.8);
+#endif
   cor = viver(cor, vPos);
   gl_FragColor = vec4(nevoa(cor, vPos), 1.0);
 }
-#endif
 `;

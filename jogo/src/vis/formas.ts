@@ -1,92 +1,37 @@
 import {
   BoxGeometry,
   BufferGeometry,
-  CatmullRomCurve3,
   Color,
   CylinderGeometry,
-  Euler,
-  LatheGeometry,
   Matrix4,
-  Quaternion,
   SphereGeometry,
   TorusGeometry,
-  TubeGeometry,
-  Vector2,
   Vector3,
   BufferAttribute,
 } from "three";
-import {
-  mergeGeometries,
-  mergeVertices,
-} from "three/addons/utils/BufferGeometryUtils.js";
 import { limitar, ruido, sorteio, suave } from "../sim/matematica";
 import { MEDIDAS, type TipoObjeto } from "../sim/objetos";
 import {
-  FOSCO,
   elipse,
   esculpir,
   pintar,
   tirar,
   unir,
-  type Mat,
 } from "./escultura";
+import { farol, jangada, palafita, pedra } from "./formas_mar";
+import {
+  MADEIRA,
+  METAL,
+  PANO,
+  TINTA,
+  juntar,
+  manchada,
+  mover,
+  torno,
+  tubo,
+  type V3,
+} from "./pecas";
 import { geometriaPipa } from "./pipa";
-
-/** Pintado de branco puro: recebe a cor de cada instância. */
-export const TINTA = "#ffffff";
-const METAL: Mat = [0.6, 0.92, 0, 0];
-const PANO: Mat = [0, 0, 0, 0.8];
-const MADEIRA: Mat = [0.12, 0, 0, 0];
-
-type V3 = [number, number, number];
-
-export const mover = (
-  g: BufferGeometry,
-  p: V3,
-  giro: V3 = [0, 0, 0],
-  esc: V3 | number = 1,
-): BufferGeometry => {
-  const e = typeof esc === "number" ? new Vector3(esc, esc, esc) : new Vector3(...esc);
-  return g.applyMatrix4(
-    new Matrix4().compose(
-      new Vector3(...p),
-      new Quaternion().setFromEuler(new Euler(...giro)),
-      e,
-    ),
-  );
-};
-
-export const juntar = (gs: BufferGeometry[]): BufferGeometry =>
-  mergeGeometries(
-    gs.map((g) => {
-      g.deleteAttribute("uv");
-      return g.index ? g : mergeVertices(g);
-    }),
-  );
-
-export const torno = (perfil: [number, number][], lados: number): BufferGeometry =>
-  new LatheGeometry(
-    perfil.map(([r, y]) => new Vector2(r, y)),
-    lados,
-  );
-
-export const tubo = (
-  pontos: Vector3[],
-  raio: number,
-  passos: number,
-  lados = 8,
-  fechado = false,
-): BufferGeometry =>
-  new TubeGeometry(new CatmullRomCurve3(pontos, fechado), passos, raio, lados, fechado);
-
-const c = new Color();
-/** Cor com manchas suaves, para nada parecer plástico. */
-export const manchada =
-  (hex: string, forca = 0.12, escala = 1.3) =>
-  (p: Vector3): Color => {
-    const r = ruido(p.x * escala + p.y * 0.7, p.z * escala + p.y * escala, 3);
-    return c.set(hex).multiplyScalar(1 + r * forca);
-  };
 
 const agulha = (): BufferGeometry => {
   const m = MEDIDAS.agulha;
@@ -112,6 +57,8 @@ const agulha = (): BufferGeometry => {
     pintar(torno(perfil, 14), "#d5d9e0", METAL),
   ]);
 };
+
+const c = new Color();
 
 /** Furo comprido, na direção z. */
 const sulco =
@@ -596,9 +543,12 @@ const FORMAS: Partial<Record<TipoObjeto, () => BufferGeometry>> = {
   mesa,
   palmeira,
   tambor,
+  jangada,
+  palafita,
+  farol,
+  pedra,
 };
 
 export const formaDe = (tipo: TipoObjeto): BufferGeometry | null =>
   FORMAS[tipo]?.() ?? null;
 
-export { FOSCO, METAL, PANO, MADEIRA };

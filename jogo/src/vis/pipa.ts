@@ -18,10 +18,10 @@ import { materialSolido } from "./material";
 
 export const PIPA = { alto: 0.62, baixo: -0.74, meia: 0.55, cruz: 0.24 };
 
-type Tela = CanvasRenderingContext2D;
+export type Tela = CanvasRenderingContext2D;
 
 /** Estampas de tecido: as mesmas da colcha da Vó Luzia. */
-const estampa = (
+export const estampa = (
   c: Tela,
   tipo: number,
   x: number,
@@ -78,7 +78,7 @@ const estampa = (
   }
 };
 
-const pesponto = (c: Tela, pontos: [number, number][], cor: string): void => {
+export const pesponto = (c: Tela, pontos: [number, number][], cor: string): void => {
   c.strokeStyle = cor;
   c.lineWidth = 3.5;
   c.setLineDash([11, 8]);

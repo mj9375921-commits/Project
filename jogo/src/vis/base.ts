@@ -8,6 +8,7 @@ import {
   RGBAFormat,
   ShaderMaterial,
   Texture,
+  Vector2,
   Vector3,
   Vector4,
   type IUniform,
@@ -31,6 +32,8 @@ export const U = {
   uCorHalo: { value: new Color() },
   uNuvemLuz: { value: new Color() },
   uNuvemSombra: { value: new Color() },
+  uDisco: { value: new Color() },
+  uEstrelas: { value: 0 },
   uNuvens: { value: null as Texture | null },
   /** Azimute do sol no mundo, somado ao giro lento das nuvens. */
   uCeuGiro: { value: 0 },
@@ -51,6 +54,10 @@ export const U = {
   uSombraMapa: { value: null as Texture | null },
   uSombraMatriz: { value: new Matrix4() },
   uSombraRaio: { value: 60 },
+  /** Reflexo dos objetos na água parada: altura do espelho e força. */
+  uEspelho: { value: null as Texture | null },
+  uEspelhoMatriz: { value: new Matrix4() },
+  uEspelhoAltura: { value: new Vector2(0, 0) },
   /** Luzes pontuais: posição e alcance. */
   uLuzPos: { value: [0, 1, 2, 3].map(() => new Vector4(0, 0, 0, 0)) },
   uLuzCor: { value: [0, 1, 2, 3].map(() => new Color(0, 0, 0)) },
@@ -98,6 +105,9 @@ uniform mat4 uSombraMatriz;
 uniform float uSombraRaio;
 uniform vec4 uLuzPos[4];
 uniform vec3 uLuzCor[4];
+uniform sampler2D uEspelho;
+uniform mat4 uEspelhoMatriz;
+uniform vec2 uEspelhoAltura;
 
 vec3 ceuCor(vec3 d) {
   float h = max(d.y, 0.0);
@@ -126,6 +136,16 @@ vec4 nuvensEm(vec3 d, float borra) {
 vec3 ceuCompleto(vec3 d, float borra) {
   vec4 n = nuvensEm(d, borra);
   return ceuCor(d) * (1.0 - n.a) + n.rgb;
+}
+
+/** Troca o céu pelo que está de pé na água, só onde ela é plana. */
+vec3 espelhoEm(vec3 p, vec3 n, vec3 ceu) {
+  float k = uEspelhoAltura.y * (1.0 - smoothstep(0.25, 1.1, abs(p.y - uEspelhoAltura.x)));
+  if (k < 0.01) return ceu;
+  vec4 e = uEspelhoMatriz * vec4(p.x, uEspelhoAltura.x, p.z, 1.0);
+  vec2 uv = e.xy / e.w + n.xz * vec2(0.5, 0.9) * 0.35;
+  vec4 c = texture(uEspelho, uv);
+  return mix(ceu, c.rgb / max(c.a, 0.001), c.a * k);
 }
 
 vec3 nevoa(vec3 cor, vec3 p) {

@@ -15,6 +15,7 @@ import {
 import { limitar, suave } from "../sim/matematica";
 import { diagonalPrincipal, type Terreno } from "../sim/terreno";
 import { criarMaterial } from "./base";
+import { texturaRenda } from "./renda";
 import type { Tema } from "./temas";
 import { FRAGMENTO_TERRENO } from "./terreno.glsl";
 
@@ -29,8 +30,13 @@ interface Bloco {
   nivel: number;
 }
 
-/** Luz que não muda durante o capítulo: sombra das dunas e cantos escuros. */
-function* assarLuz(t: Terreno, sol: Vector3): Generator<number, Uint8Array> {
+type Mascara = ((x: number, z: number) => number) | undefined;
+
+/**
+ * O que não muda durante o capítulo: sombra do relevo, cantos escuros, cristas
+ * e o tipo de chão.
+ */
+function* assarLuz(t: Terreno, sol: Vector3, mascara: Mascara): Generator<number, Uint8Array> {
   const { nx, nz, celula, alturas } = t;
   const luz = new Uint8Array(nx * nz * 4);
   const hz = Math.hypot(sol.x, sol.z) || 1e-4;
@@ -68,6 +74,7 @@ function* assarLuz(t: Terreno, sol: Vector3): Generator<number, Uint8Array> {
   const perto = borrar(3);
   yield 0.1;
   const longe = borrar(11);
+  const media = borrar(30);
   yield 0.2;
 
   for (let j = 0; j < nz; j++) {
@@ -104,6 +111,12 @@ function* assarLuz(t: Terreno, sol: Vector3): Generator<number, Uint8Array> {
         limitar((alturas[k] - longe[k]) * 0.012, 0, 0.1);
       luz[k * 4] = suave(0, 1, v) * 255;
       luz[k * 4 + 1] = limitar(ao, 0, 1.1) * 230;
+      // Crista: pontuda e acima do que há em volta.
+      luz[k * 4 + 2] =
+        limitar((alturas[k] - longe[k]) * 0.13 + (alturas[k] - media[k]) * 0.045, 0, 1) * 255;
+      if (mascara) {
+        luz[k * 4 + 3] = mascara(i * celula - t.meiaX, j * celula - t.meiaZ) * 255;
+      }
     }
     if (j % 24 === 23) yield 0.2 + (0.8 * j) / nz;
   }
@@ -133,6 +146,7 @@ export class TerrenoVisual {
   constructor(
     private readonly t: Terreno,
     tema: Tema,
+    private readonly mascara: Mascara,
   ) {
     this.material = criarMaterial({
       defines: { [`TIPO_${tema.terreno.toUpperCase()}`]: 1 },
@@ -141,6 +155,11 @@ export class TerrenoVisual {
         uEscura: { value: tema.chao[1] },
         uDetalhe: { value: tema.chao[2] },
         uAgua: { value: t.agua ?? -9999 },
+        ...(tema.mar && {
+          uRaso: { value: tema.mar.raso },
+          uFundo: { value: tema.mar.fundo },
+          uRenda: { value: texturaRenda() },
+        }),
       },
       vertexShader: VERTICE,
       fragmentShader: FRAGMENTO_TERRENO,
@@ -149,7 +168,7 @@ export class TerrenoVisual {
 
   *construir(sol: Vector3): Generator<number> {
     const t = this.t;
-    const assar = assarLuz(t, sol);
+    const assar = assarLuz(t, sol, this.mascara);
     let r = assar.next();
     while (!r.done) {
       yield r.value * 0.6;
@@ -308,6 +327,7 @@ export class TerrenoVisual {
         pos[k * 3] = x;
         pos[k * 3 + 2] = z;
         lz[k * 4 + 1] = 230;
+        if (this.mascara) lz[k * 4 + 3] = this.mascara(x, z) * 255;
         if (dentro(x, z, 2 * cel)) continue;
         const e = 6;
         const y = t.funcao(x, z);

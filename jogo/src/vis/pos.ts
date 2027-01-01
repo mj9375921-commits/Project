@@ -201,7 +201,7 @@ void main() {
   c = filme(c);
   c = mix(c * 12.92, 1.055 * pow(max(c, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
   float g = fract(sin(dot(gl_FragCoord.xy + uTempoGrao, vec2(12.9898, 78.233))) * 43758.5453);
-  c += (g - 0.5) * (0.018 + 0.012 * (1.0 - l));
+  c += (g - 0.5) * (0.018 + 0.012 * (1.0 - min(l, 1.0)));
   gl_FragColor = vec4(c * (1.0 - uEscuro), 1.0);
 }`,
       {

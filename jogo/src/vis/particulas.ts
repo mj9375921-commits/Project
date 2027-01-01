@@ -42,7 +42,7 @@ export class Estouros {
   private agora = 0;
   private readonly r = sorteio(99);
 
-  constructor() {
+  constructor(nivelAgua: number) {
     const g = new InstancedBufferGeometry();
     quadrado(g);
     g.instanceCount = MAX;
@@ -62,14 +62,16 @@ export class Estouros {
         blending: CustomBlending,
         blendSrc: OneFactor,
         blendDst: OneMinusSrcAlphaFactor,
+        uniforms: { uNivel: { value: nivelAgua } },
         vertexShader: /* glsl */ `
 attribute vec4 aPos;   // posição, tamanho
 attribute vec4 aVel;   // velocidade, gravidade
 attribute vec4 aCor;   // cor, brilho próprio
 attribute vec4 aMais;  // nascimento, vida, tipo, sorte
+uniform float uNivel;
 varying vec2 vQ;
 varying vec4 vCor;
-varying float vT, vTipo, vSorte;
+varying float vT, vTipo, vSorte, vAcima;
 varying vec3 vPos;
 void main() {
   float idade = uTempo - aMais.x;
@@ -110,12 +112,14 @@ void main() {
   }
   c.xy += q * tam;
   vPos = p;
+  // Altura deste canto sobre a água, para a nuvem não ser cortada por ela.
+  vAcima = (p.y - uNivel + (viewMatrix[1][0] * q.x + viewMatrix[1][1] * q.y) * tam) / tam;
   gl_Position = projectionMatrix * c;
 }`,
         fragmentShader: /* glsl */ `
 varying vec2 vQ;
 varying vec4 vCor;
-varying float vT, vTipo, vSorte;
+varying float vT, vTipo, vSorte, vAcima;
 varying vec3 vPos;
 void main() {
   float d = length(vQ);
@@ -125,7 +129,7 @@ void main() {
   if (vTipo < 0.5) {
     float m = texture2D(uRuido, vQ * 0.16 + vSorte * 7.0).g;
     a = smoothstep(1.0, 0.1, d + (m - 0.5) * 0.9) * (1.0 - vT) * (1.0 - vT) * smoothstep(0.0, 0.06, vT);
-    a *= 0.5 * smoothstep(0.4, 2.2, distance(cameraPosition, vPos));
+    a *= 0.5 * smoothstep(0.4, 2.2, distance(cameraPosition, vPos)) * smoothstep(0.0, 0.6, vAcima);
   } else if (vTipo < 1.5) {
     a = smoothstep(1.0, 0.35, d) * (1.0 - vT * vT);
   } else if (vTipo < 2.5) {
@@ -420,7 +424,7 @@ const ponto = new Vector3();
 /** Liga os acontecimentos da simulação às partículas. */
 export class Efeitos {
   readonly grupo = new Group();
-  readonly estouros = new Estouros();
+  readonly estouros: Estouros;
   private readonly poeira: Poeira;
   private readonly rastro: Rastro;
   private readonly r = sorteio(7);
@@ -438,6 +442,7 @@ export class Efeitos {
     tema: Tema,
     private readonly fracao: number,
   ) {
+    this.estouros = new Estouros(m.nivel.espelho?.altura ?? m.nivel.agua ?? -1e6);
     this.chao = tema.po;
     this.poeira = new Poeira(tema, fracao);
     this.rastro = new Rastro(tema.po, tema.rastroClaro);

@@ -125,6 +125,10 @@ export interface Nivel {
   altura(): FuncaoAltura;
   /** Onde o chão é de outro tipo (areia no mar, rua no morro), de 0 a 1. */
   mascara?: { piso: Piso; em(x: number, z: number): number };
+  /** Água parada que reflete os objetos: altura e círculos [x, z, raio]. */
+  espelho?: { altura: number; areas: [number, number, number][] };
+  /** Linhas das ondas que pararam quebrando, com a força de cada ponto. */
+  cristas?(m: Mundo): { sentido: number; pontos: { p: Vector3; forca: number }[] }[];
   montar(m: Mundo): void;
   etapas(m: Mundo): Etapa[];
 }
@@ -259,6 +263,7 @@ export class Mundo {
   reiniciarEtapa(): void {
     this.vento = this.ventoAlvo = 0;
     this.eventos = [];
+    this.vidas.length = 0;
     this.comecarEtapa(this.etapaAtual, true);
   }
 

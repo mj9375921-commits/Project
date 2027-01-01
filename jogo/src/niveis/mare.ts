@@ -20,8 +20,8 @@ const CALMA = { x: 4, z: 96 };
 
 /** Voo na primeira arraia, por dentro das ondas paradas. */
 const VOO: PontoCaminho[] = [
-  [6, 66, 1.4],
-  [0, 30, 3],
+  [6, 66, 0.35],
+  [0, 30, 2.6],
   [-28, -18, 6],
   [-46, -72, 11],
   [-14, -124, 18],
@@ -34,12 +34,22 @@ const VOO: PontoCaminho[] = [
 ];
 
 /** Onda parada: crista afiada, vale largo, frente mais íngreme que as costas. */
+const COMPRIMENTO = 104;
+const CRISTA = 0.62;
+/** Onde começa a contagem das ondas do lado de lá da calma. */
+const FUNDO = 420;
 const onda = (u: number): number => {
   const f = u - Math.floor(u);
-  // `f` cresce no rumo de -z. A crista fica em 0,6.
-  const t = f < 0.6 ? (f / 0.6) * 0.5 : 0.5 + ((f - 0.6) / 0.4) * 0.5;
-  return (0.5 - 0.5 * Math.cos(t * Math.PI * 2)) ** 1.55;
+  // `f` cresce no rumo de -z.
+  const t = f < CRISTA ? (f / CRISTA) * 0.5 : 0.5 + ((f - CRISTA) / (1 - CRISTA)) * 0.5;
+  const redonda = (0.5 - 0.5 * Math.cos(t * Math.PI * 2)) ** 1.6;
+  const bico = (1 - Math.abs(2 * t - 1)) ** 2.1;
+  return 0.62 * redonda + 0.38 * bico;
 };
+
+/** As linhas de crista serpenteiam. */
+const torto = (x: number, z: number): number =>
+  17 * ruido(x * 0.0085, z * 0.004, 31) + 6 * ruido(x * 0.024, 1.7, 32);
 
 const criarAltura = (): FuncaoAltura => {
   const garganta = new Leito(
@@ -57,13 +67,19 @@ const criarAltura = (): FuncaoAltura => {
     1,
   );
   return (x, z) => {
-    const torto = 17 * ruido(x * 0.0085, z * 0.004, 31) + 6 * ruido(x * 0.024, 1.7, 32);
-    const u = -(z + torto - 462) / 104;
+    // Até a calma as ondas quebram para longe; depois dela, para cima de Tiê.
+    const vira = suave(45, -25, z);
+    const w = z + torto(x, z);
+    const u = (462 - w) / COMPRIMENTO;
+    const perfil = mistura(onda(u), onda((w + FUNDO) / COMPRIMENTO), vira);
     // O mar desce em degraus da praia até a calma e incha de novo depois dela.
     const base = 30 * suave(175, 450, z);
     const bravo = suave(20, -70, z) * suave(-368, -300, z);
     const forte = mistura(15, 34, bravo) * (0.78 + 0.5 * ruido(x * 0.011, Math.floor(u) * 2.3, 33));
-    let h = base + forte * onda(u) + 0.55 * fbm(x * 0.05, z * 0.05, 2, 34);
+    // Longe daqui o mar parou liso: o horizonte é uma linha só.
+    const fora = Math.hypot(Math.max(0, Math.abs(x) - 330), Math.max(0, Math.abs(z) - 600));
+    const some = 1 - suave(40, 520, fora);
+    let h = (base + forte * perfil) * some + 0.55 * fbm(x * 0.05, z * 0.05, 2, 34);
     h = descida.esculpir(x, z, h);
     h = garganta.esculpir(x, z, h);
     // Calma: espelho liso onde as arraias dormem.
@@ -76,6 +92,30 @@ const criarAltura = (): FuncaoAltura => {
     h = mistura(recife, h, suave(17, 30, df + 4 * ruido(x * 0.06, z * 0.06, 36)));
     return h;
   };
+};
+
+const cristas: Nivel["cristas"] = (m) => {
+  const linhas = [];
+  for (let k = 0; k < 8; k++) {
+    // As quatro primeiras quebram para -z, as outras para +z.
+    const sentido = k < 4 ? -1 : 1;
+    const centro = k < 4 ? 462 - COMPRIMENTO * (k + CRISTA) : COMPRIMENTO * (k - 4 + CRISTA) - FUNDO;
+    const pontos = [];
+    for (let x = -300; x <= 300; x += 2.5) {
+      let z = centro;
+      for (let i = 0; i < 4; i++) z = centro - torto(x, z);
+      const y = m.terreno.altura(x, z);
+      const p = m.caminho.ponto(m.caminho.maisPerto(x, 0, z, 0), new Vector3());
+      const fundo = m.terreno.altura(x, z + sentido * COMPRIMENTO * 0.3);
+      pontos.push({
+        p: new Vector3(x, y, z),
+        // Abre onde passa a linha vermelha.
+        forca: suave(5, 15, y - fundo) * suave(11, 30, Math.hypot(p.x - x, p.z - z)),
+      });
+    }
+    linhas.push({ sentido, pontos });
+  }
+  return linhas;
 };
 
 /** Areia na praia da chegada e no recife do farol. */
@@ -150,7 +190,15 @@ export const criarMare = (): Nivel => {
       altura: 1,
     },
     altura: () => altura,
+    cristas,
     mascara: { piso: "areia", em: areia },
+    espelho: {
+      altura: 0,
+      areas: [
+        [CALMA.x, CALMA.z, 95],
+        [FAROL.x, FAROL.z, 160],
+      ],
+    },
     montar,
     etapas,
   };

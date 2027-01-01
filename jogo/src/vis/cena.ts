@@ -16,6 +16,7 @@ import {
   type Mesh,
   type WebGLRenderer,
 } from "three";
+import { aproximar, mistura, suave } from "../sim/matematica";
 import type { Mundo } from "../sim/mundo";
 import { criarAgua } from "./agua";
 import { U, criarRuido } from "./base";
@@ -27,11 +28,15 @@ import {
   PipasPerdidas,
   Retalhos,
 } from "./entidades";
+import { Espelho, REFLETE } from "./espelho";
+import { FarolVisual } from "./farol";
 import { Fio } from "./linha";
 import { PipasCaidas, criarObjetos } from "./objetos";
+import { criarCristas } from "./ondas";
 import { Efeitos } from "./particulas";
 import { Pos } from "./pos";
-import type { Tema } from "./temas";
+import { Raias } from "./raias";
+import type { Luz, Tema } from "./temas";
 import { TerrenoVisual } from "./terreno";
 import { TieVisual } from "./tie";
 
@@ -44,11 +49,27 @@ export interface Qualidade {
   detalhe: number;
   /** Fração das partículas. */
   particulas: number;
+  /** Água parada espelha os objetos. */
+  espelho: boolean;
 }
 
 interface Parte {
-  quadro(dt: number, m: Mundo, camera: Vector3): void;
+  /** `atraso` é quanto o desenho está atrás da simulação, em segundos. */
+  quadro(dt: number, m: Mundo, camera: Vector3, atraso: number): void;
 }
+
+const LUZES: [keyof Luz, { value: Color }][] = [
+  ["corSol", U.uCorSol],
+  ["corAmb", U.uCorAmb],
+  ["corChao", U.uCorChao],
+  ["ceuAlto", U.uCeuAlto],
+  ["ceuMeio", U.uCeuMeio],
+  ["ceuBaixo", U.uCeuBaixo],
+  ["halo", U.uCorHalo],
+  ["nuvemLuz", U.uNuvemLuz],
+  ["nuvemSombra", U.uNuvemSombra],
+  ["disco", U.uDisco],
+];
 
 /** Junta tudo que se vê em um capítulo. */
 export class Cena {
@@ -64,11 +85,14 @@ export class Cena {
   private readonly linha: Fio;
   private readonly partes: Parte[] = [];
   private readonly nos: NoVisual[] = [];
+  private readonly raias: Raias;
+  private readonly espelho: Espelho | null;
+  private mudanca = 0;
   private readonly antes = new Vector3();
   private readonly camVel = new Vector3();
 
   constructor(
-    r: WebGLRenderer,
+    private readonly r: WebGLRenderer,
     readonly m: Mundo,
     readonly tema: Tema,
     private readonly q: Qualidade,
@@ -84,7 +108,7 @@ export class Cena {
       Math.sin(alt),
       Math.cos(az) * Math.cos(alt),
     );
-    this.terreno = new TerrenoVisual(m.terreno, tema);
+    this.terreno = new TerrenoVisual(m.terreno, tema, m.nivel.mascara?.em);
     this.aplicarTema(az);
     this.criarSombra();
     this.tie = new TieVisual(pipa, q.detalhe >= 1);
@@ -95,20 +119,25 @@ export class Cena {
     const pipas = new PipasPerdidas(m);
     const caidas = new PipasCaidas(m);
     const correntes = new CorrentesVisuais(m);
-    this.partes.push(fitas, retalhos, pipas, caidas, correntes);
+    this.raias = new Raias(m, this.efeitos.estouros);
+    const farol = new FarolVisual(m);
+    this.partes.push(fitas, retalhos, pipas, caidas, correntes, this.raias, farol);
     this.nos = m.nos.map((n) => new NoVisual(n, tema.no[0], tema.no[1]));
-    this.mundo3d.add(
+    const solidos = [
       this.tie.grupo,
-      this.efeitos.grupo,
       this.linha.malha,
-      fitas.malha,
-      retalhos.grupo,
       pipas.grupo,
       caidas.grupo,
-      correntes.grupo,
+      this.raias.grupo,
       criarObjetos(m),
       ...this.nos.map((n) => n.grupo),
-    );
+    ];
+    this.mundo3d.add(this.efeitos.grupo, fitas.malha, retalhos.grupo, correntes.grupo, farol.grupo, ...solidos);
+    const cristas = criarCristas(m);
+    if (cristas) this.mundo3d.add(cristas);
+    const e = m.nivel.espelho;
+    this.espelho = e && q.espelho ? new Espelho(e) : null;
+    for (const s of solidos) s.traverse((o) => o.layers.enable(REFLETE));
   }
 
   /** A linha do avô, do quarto até o fim do capítulo. */
@@ -134,22 +163,21 @@ export class Cena {
 
   private aplicarTema(azimute: number): void {
     const t = this.tema;
+    for (const l of U.uLuzPos.value) l.w = 0;
     U.uSol.value.copy(this.sol);
     U.uCeuGiro.value = azimute;
-    const pares: [{ value: Color }, Color][] = [
-      [U.uCorSol, t.corSol],
-      [U.uCorAmb, t.corAmb],
-      [U.uCorChao, t.corChao],
-      [U.uCeuAlto, t.ceuAlto],
-      [U.uCeuMeio, t.ceuMeio],
-      [U.uCeuBaixo, t.ceuBaixo],
-      [U.uCorHalo, t.halo],
-      [U.uNuvemLuz, t.nuvemLuz],
-      [U.uNuvemSombra, t.nuvemSombra],
-      [U.uCorMorta, t.morta],
-    ];
-    for (const [u, c] of pares) u.value.copy(c);
+    U.uCorMorta.value.copy(t.morta);
+    U.uVidaBase.value = t.vida;
     U.uNevoa.value.set(...t.nevoa);
+    this.iluminar(0);
+  }
+
+  /** Mistura a luz do começo com a de depois. `k` vai de 0 a 1. */
+  private iluminar(k: number): void {
+    const a = this.tema;
+    const b = a.depois ?? a;
+    for (const [nome, u] of LUZES) u.value.lerpColors(a[nome], b[nome], k);
+    U.uEstrelas.value = mistura(a.estrelas, b.estrelas, k);
   }
 
   private criarSombra(): void {
@@ -190,12 +218,12 @@ export class Cena {
   }
 
   /** Compila os shaders antes do primeiro quadro, para não travar depois. */
-  async aquecer(r: WebGLRenderer): Promise<void> {
-    await r.compileAsync(this.mundo3d, this.camera);
+  async aquecer(): Promise<void> {
+    await this.r.compileAsync(this.mundo3d, this.camera);
   }
 
   /** Atualiza o que se move. `tie` e `yaw` já vêm interpolados. */
-  quadro(dt: number, tie: Vector3, yaw: number): void {
+  quadro(dt: number, tie: Vector3, yaw: number, atraso: number): void {
     const m = this.m;
     const camera = this.camera.position;
     if (dt > 0) {
@@ -206,10 +234,15 @@ export class Cena {
     this.tie.temPipa = (m.sinais.pipa ?? 1) > 0;
     this.tie.quadro(dt, tie, yaw, m);
     this.linha.malha.visible = (m.sinais.linha ?? 1) > 0;
-    for (const p of this.partes) p.quadro(dt, m, camera);
+    for (const p of this.partes) p.quadro(dt, m, camera, atraso);
     for (const n of this.nos) n.quadro(m.tempo);
     this.efeitos.quadro(dt, tie, this.camVel);
     U.uVento.value = m.vento;
+    const depois = m.sinais.depois ?? 0;
+    if (this.mudanca !== depois) {
+      this.mudanca = aproximar(this.mudanca, depois, dt / 6);
+      this.iluminar(suave(0, 1, this.mudanca));
+    }
     U.uTie.value.copy(tie);
     m.vidas.forEach((v, i) => {
       U.uVidas.value[i].set(v.pos.x, v.pos.y, v.pos.z, v.raio);
@@ -236,12 +269,20 @@ export class Cena {
     this.terreno.atualizar(this.camera.position, this.q.detalhe);
   }
 
+  tamanho(w: number, h: number): void {
+    this.pos.tamanho(w, h);
+    this.espelho?.tamanho(w, h);
+  }
+
   desenhar(): void {
+    this.espelho?.quadro(this.r, this.mundo3d, this.camera);
     this.pos.render(this.mundo3d, this.camera, this.tema, this.sol, this.m.tempo);
   }
 
   liberar(): void {
     this.terreno.liberar();
+    this.espelho?.liberar();
+    this.raias.liberar();
     this.luz.shadow.map?.dispose();
     this.pos.liberar();
     this.mundo3d.traverse((o) => {
