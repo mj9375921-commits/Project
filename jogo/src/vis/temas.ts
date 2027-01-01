@@ -39,6 +39,8 @@ export interface Tema extends Luz {
   /** Quanto de cor e movimento existe antes de o vento voltar. */
   vida: number;
   morta: Color;
+  /** Cor que sobra sem vento, e 1 se Tiê nunca perde a dela. */
+  resto?: [cor: number, tie: number];
   exposicao: number;
   contraste: number;
   saturacao: number;
@@ -234,6 +236,54 @@ export const TEMAS: Record<string, Tema> = {
     poeira: { cor: cor("#ffd774", 2.2), quantidade: 300, tamanho: 0.034, sobe: 0.06, pisca: 1 },
     no: ["#c9242f", "#1b1a22"],
     po: cor("#5d7a5c"),
+    rastroClaro: 0,
+  },
+  no: {
+    ceu: "sopro",
+    sol: [180, 15],
+    corSol: cor("#fff0d8", 1.1),
+    corAmb: cor("#c4bfb8", 0.72),
+    corChao: cor("#8c8782", 0.5),
+    ceuAlto: cor("#8a898c", 0.72),
+    ceuMeio: cor("#b8b3ad", 0.8),
+    ceuBaixo: cor("#d6cfc4", 0.9),
+    halo: cor("#fff1d6", 0.55),
+    nuvemLuz: cor("#cfc9c0", 0.5),
+    nuvemSombra: cor("#b4afaa", 0.72),
+    disco: cor("#fff8ea", 3),
+    tamanhoDisco: 0.9988,
+    estrelas: 0,
+    nevoa: [0.0034, 70, 0, 0.93],
+    terreno: "cinza",
+    chao: [cor("#c9c1b4"), cor("#8f8880"), cor("#17151b")],
+    agua: null,
+    depois: {
+      corSol: cor("#ffd6a0", 1.9),
+      corAmb: cor("#a9b6e0", 0.8),
+      corChao: cor("#c08a70", 0.5),
+      ceuAlto: cor("#3f6cb8", 0.8),
+      ceuMeio: cor("#c9b6cc", 0.9),
+      ceuBaixo: cor("#ffcb9a", 1),
+      halo: cor("#ffd08a", 0.9),
+      nuvemLuz: cor("#ffe2c0", 0.95),
+      nuvemSombra: cor("#8f8fc0", 0.8),
+      disco: cor("#fff4dc", 12),
+      estrelas: 0,
+      nevoa: 0.0017,
+    },
+    vida: 0,
+    morta: cor("#f4efe6", 0.96),
+    resto: [0.05, 1],
+    exposicao: 1,
+    contraste: 1.06,
+    saturacao: 1.1,
+    tomSombra: cor("#eef0ff"),
+    tomLuz: cor("#fff8ec"),
+    brilho: 0.7,
+    raios: 0.7,
+    poeira: { cor: cor("#d8d2c8", 0.5), quantidade: 420, tamanho: 0.05, sobe: -0.34, pisca: 0 },
+    no: ["#d31f2c", "#5a0f18"],
+    po: cor("#b8b1a6"),
     rastroClaro: 0,
   },
 };

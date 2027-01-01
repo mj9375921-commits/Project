@@ -22,6 +22,7 @@ import { ACESO, type Mundo } from "../sim/mundo";
 import { criarAgua } from "./agua";
 import { Arvoredo } from "./arvoredo";
 import { U, criarRuido } from "./base";
+import { criarBastidores } from "./bastidores";
 import { Casario } from "./casario";
 import { carregarNuvens, criarCeu } from "./ceu";
 import {
@@ -37,6 +38,7 @@ import { Fio } from "./linha";
 import { MaquinaVisual } from "./maquina";
 import { ACENDE, MataVisual, criarDossel } from "./mata";
 import { PipasCaidas, criarObjetos } from "./objetos";
+import { NoveloVisual } from "./novelo";
 import { criarCristas } from "./ondas";
 import { Efeitos } from "./particulas";
 import { Pos } from "./pos";
@@ -164,6 +166,11 @@ export class Cena {
       this.daVista.push(mata);
       this.mundo3d.add(mata.grupo, criarDossel(m));
     }
+    if (tema.terreno === "cinza") {
+      const novelo = new NoveloVisual(m, this.sol, Math.min(1, q.detalhe), [this.tie.grupo, this.nos[0].grupo]);
+      this.daVista.push(novelo);
+      this.mundo3d.add(novelo.grupo, criarBastidores(m, q.detalhe));
+    }
     const cristas = criarCristas(m);
     if (cristas) this.mundo3d.add(cristas);
     const e = m.nivel.espelho;
@@ -199,6 +206,7 @@ export class Cena {
     U.uCeuGiro.value = azimute;
     U.uCorMorta.value.copy(t.morta);
     U.uVidaBase.value = t.vida;
+    U.uResto.value.set(...(t.resto ?? [0.45, 0]));
     U.uNevoa.value.set(...t.nevoa);
     this.iluminar(0);
   }

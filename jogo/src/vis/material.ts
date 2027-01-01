@@ -2,6 +2,8 @@ import { DoubleSide, FrontSide, type IUniform, type ShaderMaterial } from "three
 import { criarMaterial } from "./base";
 
 interface Opcoes {
+  /** Parte de Tiê: em lugar sem cor nenhuma, a dela continua. */
+  tie?: boolean;
   /** Cor por instância multiplica as partes pintadas de branco puro. */
   instancias?: boolean;
   dupla?: boolean;
@@ -113,7 +115,7 @@ void main() {
   // Contorno de luz: destaca a silhueta contra o fundo.
   float contra = 0.35 + 0.65 * pow(max(dot(-V, uSol) * 0.5 + 0.5, 0.0), 2.0);
   cor += (uCeuMeio * 0.22 + uCorSol * 0.42 * contra * sombra) * fres * (alb + 0.12) * (1.0 - metal);
-  cor = viver(cor, vPos);
+  ${o.tie ? "cor = mix(viver(cor, vPos), cor, uResto.y * (1.0 - smoothstep(2.6, 4.2, distance(vPos, uTie))));" : "cor = viver(cor, vPos);"}
   cor += alb * emite * 4.0;
   ${o.brilho ?? ""}
   gl_FragColor = vec4(nevoa(cor, vPos), alfa);

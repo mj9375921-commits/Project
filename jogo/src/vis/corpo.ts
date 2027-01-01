@@ -437,7 +437,7 @@ export const criarCorpo = (fina: boolean): SkinnedMesh => {
     }
     ossos[i].position.copy(p);
   });
-  const malha = new SkinnedMesh(g, materialSolido());
+  const malha = new SkinnedMesh(g, materialSolido({ tie: true }));
   malha.add(ossos[0]);
   malha.updateMatrixWorld(true);
   malha.bind(new Skeleton(ossos));

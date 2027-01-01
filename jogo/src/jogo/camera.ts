@@ -94,8 +94,12 @@ export class CameraJogo {
     alvo.copy(tie).setY(tie.y + alto);
     if (!this.reduzida) alvo.addScaledVector(j.vel, 0.05);
     if (puxada) {
-      const k = 0.16;
-      alvo.lerp(meio.copy(puxada.pos), k);
+      alvo.lerp(meio.copy(puxada.pos), 0.16);
+      if (puxada.preso) {
+        // Por cima do ombro, para ver quem segura a outra ponta.
+        alvo.x -= Math.cos(this.yaw) * 1.5;
+        alvo.z += Math.sin(this.yaw) * 1.5;
+      }
     }
     const salto = alvo.distanceToSquared(this.foco) > 900;
     const kh = salto ? 1 : 1 - Math.exp(-14 * dt);
@@ -109,7 +113,7 @@ export class CameraJogo {
     else if (j.estado === "planando") longe = 7.4;
     else if (j.estado === "montado") longe = 13 + (j.montaria?.raio ?? 2) * 0.7;
     else if (j.estado === "puxao") longe = 10;
-    if (puxada) longe = 9;
+    if (puxada) longe = puxada.preso ? 5.6 : 9;
     longe += 2.4 * suave(8, 34, vel);
     if (retrato) longe *= 1.18;
 

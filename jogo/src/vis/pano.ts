@@ -105,6 +105,7 @@ export class Capa {
     this.malha = new Mesh(
       g,
       materialSolido({
+        tie: true,
         dupla: true,
         declaraVertice: "attribute vec2 aUv; varying vec2 vUv;",
         vertice: "vUv = aUv;",

@@ -94,7 +94,7 @@ void main() {
   vec3 V = cameraPosition - p;
   float d = length(V);
   vV = V / d;
-  vec3 lado = normalize(cross(aDir, vV) + vec3(1e-5));
+  vec3 lado = normalize(cross(mat3(modelMatrix) * aDir, vV) + vec3(1e-5));
   float w = max(uLargura, d * uPonto * uMinimo);
   vFina = uLargura / w;
   p += lado * aLado * w * 0.5;

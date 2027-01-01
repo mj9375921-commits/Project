@@ -110,6 +110,7 @@ export class TieVisual {
     this.lacos = new InstancedMesh(
       g,
       materialSolido({
+        tie: true,
         instancias: true,
         dupla: true,
         base: "emite = vSorte;",

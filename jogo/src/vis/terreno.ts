@@ -10,8 +10,10 @@ import {
   RedFormat,
   Sphere,
   Vector3,
+  Vector4,
   type ShaderMaterial,
 } from "three";
+import { NOVELO } from "../niveis/no";
 import { limitar, suave } from "../sim/matematica";
 import { diagonalPrincipal, type Terreno } from "../sim/terreno";
 import { criarMaterial } from "./base";
@@ -162,7 +164,8 @@ export class TerrenoVisual {
           uFundo: { value: tema.mar.fundo },
           uRenda: { value: texturaRenda() },
         }),
-        ...(tema.terreno === "morro" && { uEstampas: { value: texturaEstampas() } }),
+        ...((tema.terreno === "morro" || tema.terreno === "cinza") && { uEstampas: { value: texturaEstampas() } }),
+        ...(tema.terreno === "cinza" && { uNovelo: { value: new Vector4(...NOVELO.pos, NOVELO.raio) } }),
         ...(tema.terreno === "mata" && { uBordado: { value: texturaBordado() } }),
       },
       vertexShader: VERTICE,

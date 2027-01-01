@@ -3,6 +3,7 @@ import { BORDADO } from "./bordado";
 /** Chão de todos os capítulos. Cada TIPO_ liga só o que o lugar precisa. */
 export const FRAGMENTO_TERRENO = /* glsl */ `
 uniform vec3 uClara, uEscura, uDetalhe;
+uniform vec4 uNovelo;
 uniform float uAgua;
 varying vec3 vPos, vNor;
 varying vec4 vLuz;
@@ -168,7 +169,7 @@ vec3 corMar(vec3 V, float dist, vec3 liso) {
 }
 #endif
 
-#ifdef TIPO_MORRO
+#if defined(TIPO_MORRO) || defined(TIPO_CINZA)
 precision highp sampler2DArray;
 uniform sampler2DArray uEstampas;
 
@@ -231,6 +232,52 @@ vec3 corMorro(vec3 V, float dist, vec3 liso) {
   float raso = pow(1.0 - max(dot(n, V), 0.0), 4.0);
   cor += (uCorSol * 0.3 * sombra + uCeuMeio * 0.2) * raso * (alb + 0.06);
   return cor;
+}
+#endif
+
+#ifdef TIPO_CINZA
+/** Cinza fina, com fios que correm de toda parte para o novelo. */
+vec3 corCinza(vec3 V, float dist, vec3 liso) {
+  vec2 q = vPos.xz;
+  vec4 m1 = texture(uRuido, q * 0.0047);
+  vec4 m2 = texture(uRuido, q * 0.034);
+  vec4 m3 = texture(uRuido, q * 0.23);
+  float perto = 1.0 - smoothstep(8.0, 46.0, dist);
+  vec3 n = normalize(liso + vec3(m2.g - 0.5, 0.0, m2.r - 0.5) * 0.3 + vec3(m3.g - 0.5, 0.0, m3.a - 0.5) * 0.3 * perto);
+  vec3 alb = mix(uClara, uEscura, smoothstep(0.3, 0.75, m1.g + (m2.r - 0.5) * 0.4)) * (0.86 + 0.3 * m3.g);
+
+  vec2 c = q - uNovelo.xz;
+  float r = length(c);
+  float a = atan(c.x, c.y) + (texture(uRuido, q * 0.0016).r - 0.5) * 0.14;
+  float ponto = length(fwidth(q));
+  float fios = 0.0;
+  for (int i = 0; i < 2; i++) {
+    // Dobra o número de fios a cada vez que a distância dobra.
+    float voltas = 140.0 * exp2(floor(log2(max(r, 30.0) / 60.0)) + float(i));
+    float passo = 6.2831853 * r / voltas;
+    float x = a * voltas / 6.2831853;
+    float qual = fract(sin(mod(floor(x), voltas) * 12.9898 + float(i) * 7.0) * 43758.5453);
+    float torto = (texture(uRuido, vec2(qual * 7.0, r * 0.006)).g - 0.5) * 0.6;
+    float d = abs(fract(x) - 0.5 + torto) * passo;
+    float larg = 0.03 + 0.1 * qual * qual;
+    float cheia = i == 0 ? 1.0 : fract(log2(max(r, 30.0) / 60.0));
+    fios = max(fios, (1.0 - smoothstep(larg, larg + max(ponto, 0.02), d)) * min(1.0, larg * 2.0 / max(ponto, 0.01)) * cheia * step(0.3, qual));
+  }
+  alb = mix(alb, uDetalhe, fios * (1.0 - smoothstep(120.0, 420.0, dist) * 0.6));
+
+  // O novelo tapa o sol: uma sombra redonda e mole no chão.
+  vec3 ate = uNovelo.xyz - vPos;
+  float s = dot(ate, uSol);
+  float eclipse = s > 0.0 ? smoothstep(uNovelo.w * 0.72, uNovelo.w * 1.2, length(ate - uSol * s)) : 1.0;
+  eclipse = mix(eclipse, 1.0, uVento);
+  float sombra = vLuz.r * eclipse;
+  if (dist < uSombraRaio * 1.6) sombra *= sombraEm(vPos, liso);
+  float dif = smoothstep(-0.1, 0.9, dot(n, uSol));
+  vec3 amb = mix(uCorChao, uCorAmb, n.y * 0.5 + 0.5) * vLuz.g * mix(0.8, 1.0, eclipse);
+  vec3 cor = alb * (uCorSol * dif * 1.5 * sombra + amb + luzesPontuais(vPos, n));
+  float rasante = pow(1.0 - max(dot(liso, V), 0.0), 4.0);
+  cor += uCorSol * alb * rasante * pow(max(dot(-V, uSol) * 0.5 + 0.5, 0.0), 3.0) * 0.4 * (0.3 + 0.7 * sombra);
+  return mix(vec3(dot(cor, vec3(0.3, 0.55, 0.15))), cor, 0.16);
 }
 #endif
 
@@ -322,6 +369,14 @@ void main() {
 #endif
 #ifdef TIPO_AREIA
   vec3 cor = corAreia(V, dist, liso, 0.0);
+#endif
+#ifdef TIPO_CINZA
+  // A colcha estava debaixo da cinza, e aparece onde o vento volta.
+  float viva = vidaEm(vPos).x;
+  viva = smoothstep(0.3, 0.7, viva + (texture(uRuido, vPos.xz * 0.06).g - 0.5) * 0.7 * viva * (1.0 - viva) * 4.0);
+  vec3 cor = vec3(0.0);
+  if (viva < 1.0) cor = corCinza(V, dist, liso);
+  if (viva > 0.0) cor = mix(cor, corMorro(V, dist, liso), viva);
 #endif
 #ifdef TIPO_MORRO
   // Embaixo, a colcha acaba na areia da praia.

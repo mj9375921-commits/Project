@@ -45,6 +45,8 @@ export const U = {
   uVidaAnel: { value: new Float32Array(VIDAS) },
   uVidaBase: { value: 1 },
   uCorMorta: { value: new Color(1, 1, 1) },
+  /** x: cor que sobra onde não há vento. y: 1 se Tiê nunca perde a dela. */
+  uResto: { value: new Vector2(0.45, 0) },
   /** Ondas do assobio: centro e raio. Raio negativo desliga. */
   uPulsos: { value: [0, 1, 2].map(() => new Vector4(0, 0, 0, -1)) },
   uPulsoForca: { value: new Vector3() },
@@ -81,6 +83,7 @@ uniform vec4 uVidas[${VIDAS}];
 uniform float uVidaAnel[${VIDAS}];
 uniform float uVidaBase;
 uniform vec3 uCorMorta;
+uniform vec2 uResto;
 uniform vec4 uPulsos[3];
 uniform vec3 uPulsoForca, uCorPulso;
 uniform vec4 uAcende[3];
@@ -190,7 +193,7 @@ float pulsoEm(vec3 p) {
 vec3 viver(vec3 cor, vec3 p) {
   vec2 v = vidaEm(p);
   float l = dot(cor, vec3(0.3, 0.55, 0.15));
-  cor = mix(mix(vec3(l), cor, 0.45) * uCorMorta, cor, v.x);
+  cor = mix(mix(vec3(l), cor, uResto.x) * uCorMorta, cor, v.x);
   cor += uCorSol * v.y * vec3(1.0, 0.72, 0.42) * 0.9 * (0.25 + l);
   cor += uCorPulso * pulsoEm(p) * (0.18 + 0.5 * l);
   return cor;

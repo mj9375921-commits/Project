@@ -193,8 +193,8 @@ const montar = (m: Mundo, casca: Forma): void => {
   });
 
   // O último nó é pequeno: cabe entre duas mãos.
-  const mao = CORACAO.clone().add(new Vector3(0, 1.1, 6));
-  const no = new No(CORACAO.clone().add(new Vector3(0, 1.35, 0)), 0.8, [mao], 15, 99);
+  const mao = CORACAO.clone().add(new Vector3(0, 1, 6));
+  const no = new No(CORACAO.clone().add(new Vector3(0, 1, 0)), 0.3, [mao], 15, 99);
   no.ativo = false;
   no.aperta = true;
   no.preso = true;

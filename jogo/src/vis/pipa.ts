@@ -295,6 +295,7 @@ export class PipaVisual {
     this.pano = new Mesh(
       geometriaPipa(),
       materialSolido({
+        tie: true,
         dupla: true,
         uniforms: { uMapa: { value: texturaPipa(id) }, uTreme: this.treme },
         declaraVertice:
@@ -307,7 +308,7 @@ export class PipaVisual {
         base: "alb = texture2D(uMapa, vUv).rgb;",
       }),
     );
-    const varetas = new Mesh(geometriaVaretas(), materialSolido());
+    const varetas = new Mesh(geometriaVaretas(), materialSolido({ tie: true }));
     this.pano.castShadow = true;
     this.pano.frustumCulled = false;
     varetas.frustumCulled = false;
