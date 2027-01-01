@@ -69,6 +69,8 @@ export class Pos {
   /** 0 a 1: borrão de velocidade nas bordas. */
   velocidade = 0;
   escuro = 0;
+  /** A tela se apaga para o branco (1) ou para o preto (0). */
+  branco = 0;
   clarao = 0;
 
   constructor(
@@ -157,7 +159,7 @@ void main() {
       /* glsl */ `
 uniform sampler2D uCena, uBrilhoTex, uRaiosTex;
 uniform float uExposicao, uContraste, uSaturacao, uBrilho, uTempoGrao;
-uniform float uVelocidade, uEscuro, uClarao, uAspecto;
+uniform float uVelocidade, uEscuro, uBranco, uClarao, uAspecto;
 uniform vec3 uTomSombra, uTomLuz;
 
 // Curva de Uchimura: meio-tom fiel, ombro macio nas luzes.
@@ -202,7 +204,7 @@ void main() {
   c = mix(c * 12.92, 1.055 * pow(max(c, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
   float g = fract(sin(dot(gl_FragCoord.xy + uTempoGrao, vec2(12.9898, 78.233))) * 43758.5453);
   c += (g - 0.5) * (0.018 + 0.012 * (1.0 - min(l, 1.0)));
-  gl_FragColor = vec4(c * (1.0 - uEscuro), 1.0);
+  gl_FragColor = vec4(mix(c, vec3(1.0, 0.97, 0.92) * uBranco, uEscuro), 1.0);
 }`,
       {
         uCena: { value: null },
@@ -215,6 +217,7 @@ void main() {
         uTempoGrao: { value: 0 },
         uVelocidade: { value: 0 },
         uEscuro: { value: 0 },
+        uBranco: { value: 0 },
         uClarao: { value: 0 },
         uAspecto: { value: 1 },
         uTomSombra: { value: null },
@@ -302,6 +305,7 @@ void main() {
     u.uTempoGrao.value = (tempo * 60) % 97;
     u.uVelocidade.value = this.velocidade;
     u.uEscuro.value = this.escuro;
+    u.uBranco.value = this.branco;
     u.uClarao.value = this.clarao;
     u.uAspecto.value = this.largura / this.altura;
     u.uTomSombra.value = tema.tomSombra as Color;

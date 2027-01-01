@@ -95,7 +95,8 @@ void main() {
   float d = length(V);
   vV = V / d;
   vec3 lado = normalize(cross(mat3(modelMatrix) * aDir, vV) + vec3(1e-5));
-  float w = max(uLargura, d * uPonto * uMinimo);
+  // Bem perto da câmera o fio afina, para não tapar a tela.
+  float w = max(uLargura * smoothstep(0.3, 3.4, d), d * uPonto * uMinimo);
   vFina = uLargura / w;
   p += lado * aLado * w * 0.5;
   vPos = p;

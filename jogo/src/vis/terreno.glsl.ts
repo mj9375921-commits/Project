@@ -1,4 +1,5 @@
 import { BORDADO } from "./bordado";
+import { COR_NUVEM } from "./nuvem";
 
 /** Chão de todos os capítulos. Cada TIPO_ liga só o que o lugar precisa. */
 export const FRAGMENTO_TERRENO = /* glsl */ `
@@ -250,20 +251,30 @@ vec3 corCinza(vec3 V, float dist, vec3 liso) {
   float r = length(c);
   float a = atan(c.x, c.y) + (texture(uRuido, q * 0.0016).r - 0.5) * 0.14;
   float ponto = length(fwidth(q));
+  // O número de fios dobra a cada vez que a distância dobra.
+  float oitava = log2(max(r, 30.0) / 60.0);
+  float parte = fract(oitava);
+  vec2 lado = vec2(c.y, -c.x) / r;
   float fios = 0.0;
   for (int i = 0; i < 2; i++) {
-    // Dobra o número de fios a cada vez que a distância dobra.
-    float voltas = 140.0 * exp2(floor(log2(max(r, 30.0) / 60.0)) + float(i));
-    float passo = 6.2831853 * r / voltas;
+    float o = floor(oitava) + float(i);
+    float voltas = 140.0 * exp2(o);
     float x = a * voltas / 6.2831853;
-    float qual = fract(sin(mod(floor(x), voltas) * 12.9898 + float(i) * 7.0) * 43758.5453);
+    float qual = fract(sin(mod(floor(x), voltas) * 12.9898 + o * 7.0) * 43758.5453);
+    float larg = (0.02 + 0.08 * qual * qual) * (i == 0 ? 1.0 - parte : parte);
+    if (qual < 0.3 || larg < 0.002) continue;
     float torto = (texture(uRuido, vec2(qual * 7.0, r * 0.006)).g - 0.5) * 0.6;
-    float d = abs(fract(x) - 0.5 + torto) * passo;
-    float larg = 0.03 + 0.1 * qual * qual;
-    float cheia = i == 0 ? 1.0 : fract(log2(max(r, 30.0) / 60.0));
-    fios = max(fios, (1.0 - smoothstep(larg, larg + max(ponto, 0.02), d)) * min(1.0, larg * 2.0 / max(ponto, 0.01)) * cheia * step(0.3, qual));
+    float d = (fract(x) - 0.5 + torto) * 6.2831853 * r / voltas;
+    float cobre = (1.0 - smoothstep(larg, larg + max(ponto, 0.012), abs(d))) * min(1.0, larg * 2.0 / max(ponto, 0.01));
+    alb *= 1.0 - 0.4 * exp(-max(abs(d) - larg, 0.0) / 0.07) * perto;
+    if (cobre > fios) {
+      fios = cobre;
+      float k = clamp(d / larg, -1.0, 1.0);
+      float torce = 0.75 + 0.5 * abs(sin(r * 9.0 + k * 1.3)) * perto;
+      n = normalize(mix(n, vec3(lado.x * k, sqrt(1.0 - k * k) + 0.1, lado.y * k), cobre));
+      alb = mix(alb, uDetalhe * torce, cobre * (1.0 - smoothstep(120.0, 420.0, dist) * 0.6));
+    }
   }
-  alb = mix(alb, uDetalhe, fios * (1.0 - smoothstep(120.0, 420.0, dist) * 0.6));
 
   // O novelo tapa o sol: uma sombra redonda e mole no chão.
   vec3 ate = uNovelo.xyz - vPos;
@@ -359,6 +370,10 @@ vec3 corMata(vec3 V, float dist, vec3 liso, float cetim) {
 }
 #endif
 
+#ifdef TIPO_NUVEM
+${COR_NUVEM}
+#endif
+
 void main() {
   vec3 V = cameraPosition - vPos;
   float dist = length(V);
@@ -369,6 +384,11 @@ void main() {
 #endif
 #ifdef TIPO_AREIA
   vec3 cor = corAreia(V, dist, liso, 0.0);
+#endif
+#ifdef TIPO_NUVEM
+  float sol = vLuz.r;
+  if (dist < uSombraRaio * 1.6) sol *= mix(0.45, 1.0, sombraEm(vPos, liso));
+  vec3 cor = corNuvem(vPos, liso, V, dist, uClara, sol, vLuz.g);
 #endif
 #ifdef TIPO_CINZA
   // A colcha estava debaixo da cinza, e aparece onde o vento volta.

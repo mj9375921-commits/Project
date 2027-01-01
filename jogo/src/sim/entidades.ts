@@ -261,6 +261,92 @@ export interface Montaria {
 
 export type EstadoRaia = "dormindo" | "vindo" | "esperando" | "voando" | "livre";
 
+/** A pipa do avô: vai na frente, espera Tiê e ri quando ela assobia. */
+export class PipaDoVo {
+  readonly pos = new Vector3();
+  readonly vel = new Vector3();
+  /** Distância percorrida na rota. */
+  s = 0;
+  /** Cambalhota de riso: 1 no começo, 0 no fim. */
+  ri = 0;
+  /** Puxão na linha: a pipa mergulha um pouco e volta. */
+  puxa = 0;
+  /** Parada no ar, na hora da despedida. */
+  parada: Vector3 | null = null;
+  /** Para onde vai depois de solta. */
+  rumo: Vector3 | null = null;
+  private tempo = 0;
+  private responde = 0;
+  private readonly antes = new Vector3();
+
+  constructor(
+    readonly rota: Curva,
+    /** Quantos metros na frente de Tiê. */
+    private readonly folga: number,
+  ) {}
+
+  /** Coloca a pipa no lugar certo da rota para quem começa em `pos`. */
+  alcancar(pos: Vector3): void {
+    this.s = Math.min(this.rota.total, this.rota.maisPerto(pos.x, pos.y, pos.z, 0.3) + this.folga);
+    this.rota.ponto(this.s, this.pos);
+  }
+
+  ouvir(): void {
+    if (this.responde <= 0 && !this.parada && !this.rumo) this.responde = 0.8;
+  }
+
+  rir(): void {
+    this.ri = 1;
+  }
+
+  passo(dt: number, m: Mundo): void {
+    const j = m.jogador;
+    this.tempo += dt;
+    if (this.responde > 0) {
+      this.responde -= dt;
+      if (this.responde <= 0) {
+        this.rir();
+        m.emitir({ tipo: "resposta", pos: this.pos.clone(), notas: 2 });
+      }
+    }
+    this.ri = Math.max(0, this.ri - dt / 1.5);
+    this.puxa = Math.max(0, this.puxa - dt / 0.35);
+    this.antes.copy(this.pos);
+    const t = this.tempo;
+
+    if (this.rumo) {
+      a.copy(this.rumo).sub(this.pos);
+      const d = a.length() || 1;
+      this.vel.lerp(a.multiplyScalar(26 / d), 1 - Math.exp(-0.5 * dt));
+      this.pos.addScaledVector(this.vel, dt);
+      this.pos.x += Math.cos(t * 1.1) * 3 * dt;
+      return;
+    }
+
+    const meu = this.rota.maisPerto(j.pos.x, j.pos.y, j.pos.z, 0.3);
+    this.rota.tangente(meu, a);
+    const falta = meu + this.folga - this.s;
+    const vel = limitar(Math.max(0, j.vel.dot(a)) + falta * 0.9, 0, 48);
+    this.s = Math.min(this.rota.total, this.s + vel * dt);
+    if (this.parada) b.copy(this.parada);
+    else this.rota.ponto(this.s, b);
+    this.rota.tangente(this.s, a);
+    // Devagar, desenha um oito no ar.
+    const larga = this.parada ? 1.6 : 2 + 3 * (1 - limitar(vel / 20, 0, 1));
+    const lado = (this.parada ? 0 : 6.5) + Math.sin(t * 0.8) * larga;
+    b.x -= a.z * lado;
+    b.z += a.x * lado;
+    b.y += Math.sin(t * 1.6) * larga * 0.45 - Math.sin(this.puxa * Math.PI) * 2.6;
+    if (this.ri > 0) {
+      const g = (1 - this.ri) * Math.PI * 2;
+      b.y += (1 - Math.cos(g)) * 3.4;
+      b.addScaledVector(a, Math.sin(g) * 3.4);
+    }
+    this.pos.lerp(b, 1 - Math.exp(-5 * dt));
+    this.vel.copy(this.pos).sub(this.antes).divideScalar(Math.max(dt, 1e-4));
+  }
+}
+
 /** Arraia: metade bicho, metade pipa. */
 export class Raia implements Montaria {
   readonly pos = new Vector3();

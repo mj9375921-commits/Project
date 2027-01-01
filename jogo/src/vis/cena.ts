@@ -45,6 +45,7 @@ import { Pos } from "./pos";
 import { Raias } from "./raias";
 import type { Luz, Tema } from "./temas";
 import { TerrenoVisual } from "./terreno";
+import { SoproVisual } from "./sopro";
 import { TieVisual } from "./tie";
 import { CortantesVisuais, LanternasVisuais, criarFiosDeLuz } from "./vila";
 
@@ -145,7 +146,7 @@ export class Cena {
       pipas.grupo,
       caidas.grupo,
       this.raias.grupo,
-      criarObjetos(m, tema.terreno === "mata" ? ACENDE : ""),
+      criarObjetos(m, { mata: ACENDE, cinza: "emite *= vidaEm(vPos).x;" }[tema.terreno as string]),
       ...this.nos.map((n) => n.grupo),
     ];
     this.mundo3d.add(this.efeitos.grupo, fitas.malha, retalhos.grupo, correntes.grupo, farol.grupo, ...solidos);
@@ -170,6 +171,11 @@ export class Cena {
       const novelo = new NoveloVisual(m, this.sol, Math.min(1, q.detalhe), [this.tie.grupo, this.nos[0].grupo]);
       this.daVista.push(novelo);
       this.mundo3d.add(novelo.grupo, criarBastidores(m, q.detalhe));
+    }
+    if (tema.terreno === "nuvem") {
+      const sopro = new SoproVisual(m, this.tie, q.detalhe);
+      this.daVista.push(sopro);
+      this.mundo3d.add(sopro.grupo);
     }
     const cristas = criarCristas(m);
     if (cristas) this.mundo3d.add(cristas);
@@ -281,6 +287,7 @@ export class Cena {
     for (const n of this.nos) n.quadro(m.tempo);
     this.efeitos.quadro(dt, tie, this.camVel);
     U.uVento.value = m.vento;
+    this.pos.branco = m.sinais.claro ?? 0;
     const depois = m.sinais.depois ?? 0;
     if (this.mudanca !== depois) {
       this.mudanca = aproximar(this.mudanca, depois, dt / 6);

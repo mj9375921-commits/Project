@@ -351,7 +351,7 @@ varying float vS, vTom;`,
     this.malha.frustumCulled = false;
     this.grupo.add(this.malha);
     this.fios = no.pontas.map(
-      () => new Fio(26, { cor: "#ff3b46", largura: 0.13, emite: 0.55, minimo: 2 }),
+      () => new Fio(26, { cor: "#ff3b46", largura: no.preso ? 0.045 : 0.13, emite: 0.55, minimo: 2 }),
     );
     // Uma argola de linha marca onde segurar.
     this.argolas = no.pontas.map(() => {
@@ -376,7 +376,7 @@ varying float vS, vTom;`,
       this.argolas[i].visible = f.malha.visible && no.puxando !== i;
       if (!f.malha.visible) return;
       const puxada = no.puxando === i;
-      const folga = puxada ? (1 - no.estica) * 2.5 : 4.5;
+      const folga = puxada ? (1 - no.estica) * (no.preso ? 0.6 : 2.5) : 4.5;
       e.copy(k.pos).sub(no.pos).normalize();
       p.copy(no.pos).addScaledVector(e, no.raio * 0.62);
       for (let s = 0; s < 26; s++) {

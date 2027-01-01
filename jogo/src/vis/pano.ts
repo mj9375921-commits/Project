@@ -279,7 +279,7 @@ export class Corda {
       p.z += vz * h * 0.99 + ((ar.z - vz) * k + lz * onda) * h * h;
       const y = solo(p.x, p.z) + 0.05;
       if (p.y < y) {
-        p.y = y;
+        p.y = a.y = y;
         // Areia segura: a rabiola arrasta.
         a.x += (p.x - a.x) * 0.25;
         a.z += (p.z - a.z) * 0.25;

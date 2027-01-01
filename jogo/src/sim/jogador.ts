@@ -47,6 +47,9 @@ const DEGRAU = 0.55;
 const RAIO = 0.36;
 const CRUZEIRO = 14.5;
 const DESCIDA = 1.9;
+/** O mesmo, com o vento do mundo inteiro a favor. */
+const CRUZEIRO_SOPRO = 23;
+const DESCIDA_SOPRO = 0.5;
 const VEL_MAX = 42;
 
 const n = new Vector3();
@@ -81,6 +84,8 @@ export class Jogador {
   fitas = 0;
   /** O roteiro pode desligar a pipa (capítulo sem vento). */
   semVento = false;
+  /** Quanto o vento do mundo ajuda o voo, de 0 a 1. */
+  sopro = 0;
   /** Reduz a corrida em trechos pesados. */
   peso = 1;
 
@@ -209,9 +214,9 @@ export class Jogador {
 
     const seguro =
       this.noChao || this.naCorrente > 0.3 || this.estado === "trilho";
-    if (seguro || this.estado === "montado") {
+    if (seguro || this.estado === "montado" || this.sopro > 0) {
       this.recarga += dt;
-      const cada = this.noChao ? 0.1 : 0.22;
+      const cada = this.noChao ? 0.1 : seguro ? 0.22 : 0.8;
       if (this.recarga >= cada) {
         this.recarga = 0;
         if (this.fitas < this.cheia) this.fitas++;
@@ -656,18 +661,20 @@ export class Jogador {
     } else {
       this.inclina = amortecer(this.inclina, 0, 3, dt);
     }
-    const sobra = s - CRUZEIRO;
+    const cruzeiro = mistura(CRUZEIRO, CRUZEIRO_SOPRO, this.sopro);
+    const descida = mistura(DESCIDA, DESCIDA_SOPRO, this.sopro);
+    const sobra = s - cruzeiro;
     const alvo =
-      -DESCIDA + (sobra > 0 ? Math.min(sobra * 0.85, 15) : sobra * 0.1);
+      -descida + (sobra > 0 ? Math.min(sobra * 0.85, 15) : sobra * 0.1);
     v.y = amortecer(v.y, alvo, v.y < alvo ? 4.4 : 1.9, dt);
     // Subir gasta a velocidade que sobra: o mergulho volta como altura.
     const gasto =
       sobra > 0
-        ? ((Math.max(0, v.y + DESCIDA) * 9.4) / Math.max(s, 9)) * dt
+        ? ((Math.max(0, v.y + descida) * 9.4) / Math.max(s, 9)) * dt
         : 0;
     const sn = amortecer(
-      Math.max(s - gasto, Math.min(s, CRUZEIRO)),
-      CRUZEIRO,
+      Math.max(s - gasto, Math.min(s, cruzeiro)),
+      cruzeiro,
       sobra > 0 ? 0.1 : 1.1,
       dt,
     );

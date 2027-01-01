@@ -262,6 +262,7 @@ const aro = () => {
 export const criarBastidores = (m: Mundo, detalhe: number): Group => {
   const grupo = new Group();
   const lista = m.objetos.filter((o) => o.tipo === "bastidor");
+  const coracao = lista.length - 1;
   const g = aro();
   g.setAttribute("aTinta", new InstancedBufferAttribute(new Float32Array(lista.length * 4).fill(1), 4));
   const aros = new InstancedMesh(g, materialSolido({ instancias: true }), lista.length);
@@ -274,11 +275,14 @@ export const criarBastidores = (m: Mundo, detalhe: number): Group => {
       pintar(pano, "#ffffff", PANO),
       materialSolido({
         dupla: true,
+        // No coração, o bordado só tem cor em volta de Tiê.
+        tie: i === coracao,
         uniforms: { uPano: { value: bordar(i, detalhe > 0.8 ? 1024 : 512) } },
         declara: "uniform sampler2D uPano;",
         base: /* glsl */ `
   vec2 uv = vLocal.xz / ${(MEDIDAS.bastidor.raio * 2).toFixed(1)} + 0.5;
   alb = texture(uPano, vec2(uv.x, 1.0 - uv.y)).rgb;
+  ${i === coracao ? "" : "// Sem vento, a cinza cobre o bordado.\n  alb = mix(vec3(0.3 + 0.6 * dot(alb, vec3(0.3, 0.55, 0.15))), alb, vidaEm(vPos).x);"}
   // O relevo do bordado sai da própria cor.
   float perto = 1.0 - smoothstep(12.0, 60.0, dist);
   float l = dot(alb, vec3(0.4, 0.5, 0.1));

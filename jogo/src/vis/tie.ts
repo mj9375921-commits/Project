@@ -11,7 +11,7 @@ import {
   type SkinnedMesh,
 } from "three";
 import type { Jogador } from "../sim/jogador";
-import { amortecer, limitar, mistura, suave } from "../sim/matematica";
+import { amortecer, aproximar, limitar, mistura, suave } from "../sim/matematica";
 import type { Mundo } from "../sim/mundo";
 import { Marionete, Pose, criarCorpo } from "./corpo";
 import { pintar } from "./escultura";
@@ -93,7 +93,7 @@ export class TieVisual {
   /** Mostra a pipa: some antes de Tiê pegar na mesa. */
   temPipa = true;
   /** Mão esticada para cima, segurando a linha na despedida. */
-  segura = 0;
+  private segura = 0;
 
   constructor(pipa: string, fina: boolean) {
     this.malha = criarCorpo(fina);
@@ -138,6 +138,11 @@ export class TieVisual {
     this.assobio = 0.7;
   }
 
+  /** Mão que segura a linha, no mundo. */
+  mao(out: Vector3): Vector3 {
+    return this.onde("maoD", 0, -0.03, 0.03, out);
+  }
+
   /** Posição do osso no mundo. */
   private onde(osso: Parameters<Marionete["osso"]>[0], x: number, y: number, z: number, out: Vector3): Vector3 {
     return out.set(x, y, z).applyMatrix4(this.marionete.osso(osso).matrixWorld);
@@ -147,6 +152,7 @@ export class TieVisual {
     const j = m.jogador;
     this.relogio += dt;
     this.assobio = Math.max(0, this.assobio - dt);
+    this.segura = aproximar(this.segura, m.sinais.mao ?? 0, dt / 0.6);
     this.definirAlvo(j, m);
     const rapido = j.estado === "chao" ? 18 : 11;
     this.pose.seguir(this.alvo, rapido, dt);

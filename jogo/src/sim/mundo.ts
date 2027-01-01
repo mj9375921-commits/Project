@@ -8,6 +8,7 @@ import type {
   Montaria,
   No,
   Orelha,
+  PipaDoVo,
   PipaPerdida,
   Raia,
   Retalho,
@@ -187,6 +188,8 @@ export class Mundo {
   readonly trilhos: Trilho[] = [];
   readonly nos: No[] = [];
   readonly raias: Raia[] = [];
+  /** A pipa branca do avô, no capítulo em que ele voa junto. */
+  vo: PipaDoVo | null = null;
   readonly cortantes: Cortante[] = [];
   readonly lanternas: Lanterna[] = [];
   readonly orelhas: Orelha[] = [];
@@ -202,6 +205,8 @@ export class Mundo {
   tempo = 0;
   fitasPegas = 0;
   assobios = 0;
+  /** O botão de pular está apertado, mesmo com Tiê parada por uma cena. */
+  segurando = false;
   /** Quanto o vento sopra no mundo todo: 0 parado, 1 vivo. */
   vento = 0;
   ventoAlvo = 0;
@@ -402,6 +407,7 @@ export class Mundo {
         this.emitir({ tipo: "acordou", pos: r.pos.clone() });
       }
     }
+    this.vo?.ouvir();
     for (const c of this.cortantes) {
       if (c.pos.distanceTo(pos) < 24 * Math.max(1, c.escala * 0.7)) {
         c.atordoar(c.escala > 1.5 ? 1.2 : 3.5);
@@ -464,6 +470,7 @@ export class Mundo {
     this.tempo += dt;
     this.vento = amortecer(this.vento, this.ventoAlvo, 0.5, dt);
     this.escuro = aproximar(this.escuro, this.escuroAlvo, dt / 1.4);
+    this.segurando = entrada.pular;
     if (this.tomada) this.tomada.t = Math.min(this.tomada.dur, this.tomada.t + dt);
     this.passoRoteiro(dt);
 
@@ -484,6 +491,7 @@ export class Mundo {
       o.forma.ativo = o.aberta > 0.4;
     }
     for (const r of this.raias) r.passo(dt, this);
+    this.vo?.passo(dt, this);
     this.jogador.passo(dt, entrada, this);
     for (const t of this.teias) this.passoTeia(t, dt);
     for (const c of this.cortantes) c.passo(dt, this);

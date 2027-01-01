@@ -19,6 +19,7 @@ import { diagonalPrincipal, type Terreno } from "../sim/terreno";
 import { criarMaterial } from "./base";
 import { texturaBordado } from "./bordado";
 import { texturaEstampas } from "./estampas";
+import { texturaAlgodao } from "./nuvem";
 import { texturaRenda } from "./renda";
 import type { Tema } from "./temas";
 import { FRAGMENTO_TERRENO } from "./terreno.glsl";
@@ -167,6 +168,7 @@ export class TerrenoVisual {
         ...((tema.terreno === "morro" || tema.terreno === "cinza") && { uEstampas: { value: texturaEstampas() } }),
         ...(tema.terreno === "cinza" && { uNovelo: { value: new Vector4(...NOVELO.pos, NOVELO.raio) } }),
         ...(tema.terreno === "mata" && { uBordado: { value: texturaBordado() } }),
+        ...(tema.terreno === "nuvem" && { uAlgodao: { value: texturaAlgodao() } }),
       },
       vertexShader: VERTICE,
       fragmentShader: FRAGMENTO_TERRENO,
