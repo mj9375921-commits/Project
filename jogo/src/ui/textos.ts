@@ -74,9 +74,9 @@ export const DICAS: Record<Dica, Record<Meio, string>> = {
     controle: "Dê voltas na máquina: a pipa vem atrás e se enrola",
   },
   puxar: {
-    teclado: "Segure {Espaço} para puxar",
-    toque: "Segure {pular} para puxar",
-    controle: "Segure {A} para puxar",
+    teclado: "Corra para longe e puxe a linha",
+    toque: "Corra para longe e puxe a linha",
+    controle: "Corra para longe e puxe a linha",
   },
   acender: {
     teclado: "O assobio {E} acende a mata",

@@ -136,6 +136,8 @@ export class Arvoredo {
     vec2 uv = vec2(giro / 3.14159265 + vSorte * 7.0, vLocal.y / 9.5);
     acende = bordar(alb, uv, aceso, smoothstep(0.0, 1.6, vLocal.y) * (1.0 - smoothstep(26.0, 42.0, vLocal.y)));
   } else {
+    // Copa em cima da câmera desmancha, para não tapar Tiê.
+    if (dist < 4.0 + 16.0 * fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453)) discard;
     // Copa de lã, com flores que abrem quando a luz chega.
     vec4 la = texture(uRuido, vLocal.xz * 0.11 + vLocal.y * vec2(0.09, 0.06) + vSorte * 3.0);
     alb *= 0.55 + 0.9 * la.g;

@@ -391,13 +391,13 @@ export class Mundo {
       }
     }
     for (const t of this.termicas) {
-      if (t.dormindo && t.base.distanceTo(pos) < alcance) {
+      if (t.dormindo && !t.trancada && t.base.distanceTo(pos) < alcance) {
         t.dormindo = false;
         this.emitir({ tipo: "acordou", pos: t.base.clone() });
       }
     }
     for (const r of this.raias) {
-      if (r.estado === "dormindo" && r.pos.distanceTo(pos) < alcance) {
+      if (r.estado === "dormindo" && !r.trancada && r.pos.distanceTo(pos) < alcance) {
         r.acordar();
         this.emitir({ tipo: "acordou", pos: r.pos.clone() });
       }

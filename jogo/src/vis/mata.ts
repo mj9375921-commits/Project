@@ -187,13 +187,17 @@ vec3 corDaFlor = vec3(0.0);`,
   n = normalize(vec3(fora.x * 1.5, sqrt(max(1.0 - menor * 1.3, 0.05)), fora.y * 1.5) + (vec3(la.a, 0.5, la.g) - 0.5) * 0.7);
   n = normalize(mix(n, vec3(0.0, 1.0, 0.0), longe * 0.6));
   alb *= (0.5 + 0.8 * la.g) * mix(1.0 - smoothstep(0.1, 0.62, menor) * 0.85, 0.6, longe) * (0.8 + 0.4 * sorte);
+  // Um ipê florido aqui e ali, rosa ou amarelo.
+  float ipe = step(0.93, fract(sorte * 53.0));
+  vec3 florada = mix(vec3(0.86, 0.2, 0.44), vec3(0.95, 0.62, 0.1), step(0.5, fract(sorte * 19.0)));
+  alb = mix(alb, florada * (0.45 + 0.9 * la.g) * (1.0 - smoothstep(0.1, 0.62, menor) * 0.8), ipe);
   vec2 f = vPos.xz * 0.42;
   vec2 k = floor(f);
   float h = fract(sin(dot(k, vec2(269.5, 183.3))) * 43758.5453);
   f = fract(f) - 0.5 - (vec2(fract(h * 17.0), fract(h * 31.0)) - 0.5) * 0.6;
   float flor = smoothstep(0.22, 0.07, length(f)) * step(0.66, h) * (1.0 - smoothstep(0.2, 0.5, menor));
   flor = mix(flor, 0.05, smoothstep(150.0, 420.0, dist));
-  corDaFlor = mix(vec3(1.0, 0.36, 0.6), vec3(1.0, 0.74, 0.3), step(0.84, h)) * flor * acesoEm(vPos);`,
+  corDaFlor = mix(vec3(1.0, 0.36, 0.6), vec3(1.0, 0.74, 0.3), step(0.84, h)) * flor * acesoEm(vPos) + florada * ipe * 0.16;`,
       brilho: "cor += corDaFlor * 0.9;",
     }),
   );

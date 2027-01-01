@@ -30,6 +30,7 @@ export type TipoObjeto =
   | "raiz"
   | "cogumelo"
   | "gaveta"
+  | "bastidor"
   | "pedra"
   | "nuvemArco"
   | "ilha"
@@ -85,6 +86,8 @@ export const MEDIDAS = {
   farol: { raio: 9, altura: 58 },
   arvore: { raio: 3.6, altura: 46, copa: 13.5 },
   cogumelo: { chapeu: 2.6, altura: 2.4 },
+  /** Aro de madeira com pano esticado. A altura do objeto é a do pano. */
+  bastidor: { raio: 9, altura: 0.7 },
   tambor: { raio: 1.5, altura: 1.5 },
   poste: { altura: 7.6 },
   /** Máquina de costura: mesa, coluna, braço e cabeça, com o carretel em cima. */
@@ -318,6 +321,10 @@ export const colisoresDe = (o: Objeto): Forma[] => {
         caixa(em(o, 5.1, 1.3, 0), meia(o, 0.3, 1.3, 4), o.rot),
         caixa(em(o, -5.1, 1.3, 0), meia(o, 0.3, 1.3, 4), o.rot),
       ];
+    case "bastidor": {
+      const m = MEDIDAS.bastidor;
+      return [cilindro(em(o, 0, -m.altura, 0), m.raio * e.x, m.altura, { piso: "pano" })];
+    }
     case "pedra":
       return [esfera(em(o, 0, 0.2, 0), 1 * e.x * 0.95, { piso: "pedra" })];
     case "ilha":

@@ -60,6 +60,7 @@ export interface Termica {
   forca: number;
   dormindo: boolean;
   acordada: number;
+  trancada?: boolean;
 }
 
 // ------------------------------------------------------------ orelhas-de-pau
@@ -132,6 +133,8 @@ export class No {
   ativo = true;
   /** Nó que aperta quando é puxado. Só se desfaz afrouxando. */
   aperta = false;
+  /** A ponta não sai da mão. */
+  preso = false;
   /** Quantas vezes já apertou. */
   apertos = 0;
   /** 0 a 1: quanto já afrouxou. */
@@ -198,7 +201,7 @@ export class No {
   private apertar(m: Mundo): void {
     const j = m.jogador;
     this.apertos++;
-    this.largar();
+    if (!this.preso) this.largar();
     j.vel.addScaledVector(a.copy(this.pos).sub(j.pos).setY(0).normalize(), 9);
     m.emitir({ tipo: "som", nome: "aperta" });
     m.emitir({ tipo: "tremor", forca: 0.35 });
@@ -275,6 +278,8 @@ export class Raia implements Montaria {
   velocidade = 0;
   /** Só enfeita: acorda e sai voando, sem esperar ninguém. */
   cenario = false;
+  /** O assobio não acorda: espera o roteiro. */
+  trancada = false;
 
   private readonly desvio = new Vector3();
   private readonly querDesvio = new Vector3();

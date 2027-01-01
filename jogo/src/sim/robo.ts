@@ -61,7 +61,9 @@ export class Robo {
     );
     if (r) this.alvo.copy(r.pos);
 
-    if (no && j.estado !== "montado" && no.pega <= 3 && no.pos.distanceTo(p) < no.alcance * 1.7) {
+    // Já apertou uma vez: para de puxar e espera a linha ceder.
+    if (no?.preso && no.apertos > 0) return e;
+    if (no && j.estado !== "montado" && (no.preso || (no.pega <= 3 && no.pos.distanceTo(p) < no.alcance * 1.7))) {
       if (no.puxando >= 0) {
         this.alvo
           .copy(p)
@@ -147,9 +149,9 @@ export class Robo {
             .ponto(c.curva.maisPerto(p.x, p.y, p.z), this.aux)
             .distanceTo(p) < 50,
       ) ||
-      m.termicas.some((t) => t.dormindo && t.base.distanceTo(p) < 50) ||
+      m.termicas.some((t) => t.dormindo && !t.trancada && t.base.distanceTo(p) < 50) ||
       m.orelhas.some((o) => o.aberta < 0.9 && o.pos.distanceTo(p) < 26) ||
-      m.raias.some((q) => q.estado === "dormindo" && q.pos.distanceTo(p) < 50);
+      m.raias.some((q) => q.estado === "dormindo" && !q.trancada && q.pos.distanceTo(p) < 50);
     if (dormindo && this.relogio > this.assobiaEm) {
       this.assobiaEm = this.relogio + 2.5;
       e.assobiar = true;

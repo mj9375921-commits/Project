@@ -76,6 +76,8 @@ export class Jogador {
 
   planarLiberado = false;
   fitasMax = 0;
+  /** Quantas fitas o vento do lugar consegue acender. */
+  teto = Infinity;
   fitas = 0;
   /** O roteiro pode desligar a pipa (capítulo sem vento). */
   semVento = false;
@@ -129,6 +131,11 @@ export class Jogador {
     this.inclina = 0;
     this.mergulhando = false;
     this.tempoNoAr = 0;
+  }
+
+  /** Fitas da rabiola cheia, com o vento que há. */
+  get cheia(): number {
+    return Math.min(this.fitasMax, this.teto);
   }
 
   /** A linha do avô puxa Tiê de volta para um lugar seguro. */
@@ -207,7 +214,7 @@ export class Jogador {
       const cada = this.noChao ? 0.1 : 0.22;
       if (this.recarga >= cada) {
         this.recarga = 0;
-        if (this.fitas < this.fitasMax) this.fitas++;
+        if (this.fitas < this.cheia) this.fitas++;
       }
     } else {
       this.recarga = 0;
@@ -477,7 +484,7 @@ export class Jogador {
     this.vel.y = forca;
     this.irParaAr();
     this.quicou = true;
-    this.fitas = this.fitasMax;
+    this.fitas = this.cheia;
     m.emitir({ tipo: "quique", pos: this.pos.clone() });
   }
 
@@ -920,7 +927,7 @@ export class Jogador {
     if (t >= 1) {
       this.vel.set(0, 0, 0);
       this.irParaAr();
-      this.fitas = this.fitasMax;
+      this.fitas = this.cheia;
       m.emitir({
         tipo: "pouso",
         forca: 0.3,
